@@ -315,7 +315,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             ) : (
               <span className="flex flex-col leading-tight">
                 <span className="text-[19px] font-semibold tracking-tight text-maroon-900 transition-colors group-hover:text-brand-700">Sadhana Sang</span>
-                <span className="text-[10px] font-medium tracking-[0.08em] text-maroon-900/45">Learn. Practise. Evolve</span>
+                <span className="text-[10px] font-medium tracking-[0.08em] text-maroon-900/45">Learn. Practise. Enlighten</span>
               </span>
             )}
           </NavLink>
