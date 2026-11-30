@@ -43,6 +43,8 @@ const ChatWindow: React.FC = () => {
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [showOptionsMenu, setShowOptionsMenu] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [profileTried, setProfileTried] = useState(false);
+  const [opened, setOpened] = useState(false);
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // Common emojis for quick access
@@ -122,20 +124,24 @@ const ChatWindow: React.FC = () => {
         if (otherUserId2) {
           // Only the privacy-filtered public card is readable — never the private user node
           const paths = [`publicProfiles/${otherUserId2}`, `circleProfiles/female/${otherUserId2}`, `circleProfiles/male/${otherUserId2}`];
-          const offs = paths.map((p) =>
+          const offs = paths.map((p, i) =>
             onValueFn(
               dbRef(database, p),
               (snapshot) => {
                 const data = snapshot.val();
                 if (data?.userName) setOtherUser((prev) => ({ ...(prev || {}), ...data, uid: otherUserId2 }));
+                if (i === 0) setProfileTried(true);
               },
-              () => undefined
+              () => {
+                if (i === 0) setProfileTried(true);
+              }
             )
           );
           const unsubscribeProfile = () => offs.forEach((off) => off());
           return unsubscribeProfile;
         }
       }
+      setProfileTried(true);
     };
 
     let unsubscribeProfile: (() => void) | undefined;
@@ -248,7 +254,23 @@ const ChatWindow: React.FC = () => {
     ([userId, typing]) => userId !== user?.uid && typing
   );
 
+  // Open the chat only once messages are decrypted and the other devotee's
+  // latest profile has arrived - never show "…" bubbles or a changing name
+  useEffect(() => {
+    if (opened) return;
+    if (!loading && profileTried && messages.every((m) => decryptedMessages.has(m.id))) setOpened(true);
+  }, [opened, loading, profileTried, messages, decryptedMessages]);
+  // land on the newest message once the chat appears
+  useEffect(() => {
+    if (opened) requestAnimationFrame(() => messagesEndRef.current?.scrollIntoView({ behavior: 'auto' }));
+  }, [opened]);
+  useEffect(() => {
+    const t = setTimeout(() => setOpened(true), 6000); // never get stuck on the loader
+    return () => clearTimeout(t);
+  }, [chatId]);
+
   if (!user) return null;
+  if (!opened) return <PageLoader label="Opening chat…" />;
 
   const dayLabel = (ts: number) =>
     new Date(ts).toDateString() === new Date().toDateString()
@@ -314,10 +336,7 @@ const ChatWindow: React.FC = () => {
           <PageLoader label="Opening chat…" />
         ) : messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
-            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-3xl shadow-card ring-1 ring-sandal-200" aria-hidden="true">
-              🙏
-            </span>
-            <p className="mt-4 text-base font-semibold text-maroon-900">Say Hare Krishna</p>
+            <p className="text-base font-semibold text-maroon-900">Say Hare Krishna</p>
             <p className="mt-1 max-w-[16rem] text-sm leading-relaxed text-maroon-900/55">Start your chat with {otherUser?.userName || 'this devotee'}</p>
           </div>
         ) : (

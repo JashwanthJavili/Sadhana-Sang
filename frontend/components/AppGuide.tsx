@@ -15,13 +15,9 @@ interface Step {
 
 const STEPS: Step[] = [
   { target: 'menu', title: 'Your menu', text: 'Everything in Sadhana Sang lives here. Tap Next and we will open it for you.' },
-  { target: '/chanting', title: 'Japa Counter', text: 'Your space for chanting. Count your beads and rounds, track your time, and see your recent japa and daily goal.' },
-  { target: '/planner', title: 'Weekly Planner', text: 'Plan your sadhana for the week: wake-up time, study hours and chanting goal for each day.' },
-  { target: '/journal', title: 'Journal', text: 'A private place for your reflections. Write what went well and what to improve. Only you can read it.' },
-  { target: '/slokas', title: 'Mantras & Kirtans', text: 'A library of prayers and songs that you can read in English, Hindi, Telugu and more.' },
-  { target: '/festivals', title: 'Vaishnava Calendar', text: 'Festivals and Ekadashis with their dates, timings and stories, so you never miss one.' },
-  { target: '/chats', title: 'Messages', text: 'Your private conversations with devotees you are connected to.' },
-  { target: '/community', title: 'Devotees', text: 'Find devotees by name, temple or guru, and send connection requests to build your sangha.' },
+  { target: '/chanting', title: 'Japa, Planner & Journal', text: 'Your daily sadhana: count your rounds in the Japa Counter, plan your week in the Weekly Planner, and write private reflections in the Journal.' },
+  { target: '/slokas', title: 'Mantras & Vaishnava Calendar', text: 'Read prayers and songs in many languages, and keep track of festivals and Ekadashis with their dates and stories.' },
+  { target: '/chats', title: 'Messages & Devotees', text: 'Chat privately with devotees you are connected to, and find new devotees by name or temple to build your sangha.' },
   { target: '/questions', title: 'Forum', text: 'Ask spiritual questions and read answers from the community.' },
   { target: '/settings', title: 'Settings', text: 'Your profile, privacy and preferences. You can replay this guide from here any time.' },
 ];

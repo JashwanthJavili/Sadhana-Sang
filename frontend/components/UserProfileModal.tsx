@@ -31,7 +31,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({ profile, isOpen, on
   const showCenter = profile.showIskconCenter !== false;
 
   const rows = [
-    showGuru && { Icon: UserRound, label: 'Teacher', value: known(profile.guruName) || 'Not shared' },
+    showGuru && { Icon: UserRound, label: 'Spiritual guide', value: known(profile.guruName) || 'Not shared' },
     showCenter && { Icon: MapPin, label: 'Temple', value: known(profile.iskconCenter) || 'Not shared' },
     profile.createdAt && { Icon: Calendar, label: 'Joined', value: new Date(profile.createdAt).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) },
   ].filter(Boolean) as { Icon: React.ComponentType<any>; label: string; value: string }[];

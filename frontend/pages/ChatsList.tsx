@@ -155,9 +155,6 @@ const ChatsList: React.FC = () => {
         <div className="mt-2 flex flex-col items-center rounded-3xl bg-white px-6 py-14 text-center shadow-soft ring-1 ring-sandal-200">
           <span className="relative flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-sandal-100 to-sandal-200 text-brand-600">
             <MessageCircle size={34} strokeWidth={1.6} />
-            <span className="absolute -right-0.5 -top-0.5 flex h-7 w-7 items-center justify-center rounded-full bg-white text-sm shadow-soft ring-1 ring-sandal-200" aria-hidden="true">
-              🙏
-            </span>
           </span>
           <h2 className="mt-5 text-lg font-semibold text-maroon-900">No messages yet</h2>
           <p className="mt-1.5 max-w-[17rem] text-sm leading-relaxed text-maroon-900/60">

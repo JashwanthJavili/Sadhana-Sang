@@ -20,6 +20,14 @@ import {
 import { useToast } from '../contexts/ToastContext';
 import { listenBlocked, canSendRequestTo } from '../services/privacy';
 
+/** Connection status for every devotee, fetched in parallel */
+const loadAllStatuses = async (uid: string, list: UserProfile[]) => {
+  const entries = await Promise.all(
+    list.map(async (u) => [u.uid, await getConnectionStatus(uid, u.uid).catch(() => 'none' as ConnectionStatus)] as const)
+  );
+  return Object.fromEntries(entries) as { [key: string]: ConnectionStatus };
+};
+
 const Community: React.FC = () => {
   const { user } = useAuth();
   const { userSettings } = useUserData();
@@ -42,6 +50,9 @@ const Community: React.FC = () => {
   );
   const [connectionStatuses, setConnectionStatuses] = useState<{ [key: string]: ConnectionStatus }>({});
   const [connectedUserIds, setConnectedUserIds] = useState<string[]>([]);
+  // the page waits for these so buttons never flip from "Connect" to "Message"
+  const [connectionsReady, setConnectionsReady] = useState(false);
+  const [statusesReady, setStatusesReady] = useState(false);
   const [pendingRequestCount, setPendingRequestCount] = useState(0);
   const [selectedProfile, setSelectedProfile] = useState<UserProfile | null>(null);
   const [showProfileModal, setShowProfileModal] = useState(false);
@@ -161,20 +172,17 @@ const Community: React.FC = () => {
     // Listen to connections in real-time
     const unsubscribeConnections = listenToUserConnections(user.uid, (connectionIds) => {
       setConnectedUserIds(connectionIds);
-      
+      setConnectionsReady(true);
+
       // Also refresh connection statuses when connections change
-      if (users.length > 0) {
-        const loadStatuses = async () => {
-          const statuses: { [key: string]: ConnectionStatus } = {};
-          for (const u of users) {
-            const status = await getConnectionStatus(user.uid, u.uid);
-            statuses[u.uid] = status;
-          }
-          setConnectionStatuses(statuses);
-        };
-        loadStatuses();
-      }
+      if (users.length > 0) loadAllStatuses(user.uid, users).then(setConnectionStatuses);
     });
+
+    // never leave the page stuck on the loader if the listener can't answer
+    const readyTimeout = setTimeout(() => {
+      setConnectionsReady(true);
+      setStatusesReady(true);
+    }, 6000);
 
     // Get pending requests count
     const unsubscribePending = getPendingRequests(user.uid, (requests) => {
@@ -182,6 +190,7 @@ const Community: React.FC = () => {
     });
 
     return () => {
+      clearTimeout(readyTimeout);
       unsubscribeConnections();
       unsubscribePending();
     };
@@ -189,19 +198,19 @@ const Community: React.FC = () => {
 
   // Load connection status for each user
   useEffect(() => {
-    if (!user?.uid || users.length === 0) return;
-
-    const loadStatuses = async () => {
-      const statuses: { [key: string]: ConnectionStatus } = {};
-      for (const u of users) {
-        const status = await getConnectionStatus(user.uid, u.uid);
-        statuses[u.uid] = status;
-      }
-      setConnectionStatuses(statuses);
+    if (!user?.uid || loading) return;
+    if (users.length === 0) {
+      setStatusesReady(true);
+      return;
+    }
+    let cancelled = false;
+    loadAllStatuses(user.uid, users)
+      .then((s) => !cancelled && setConnectionStatuses(s))
+      .finally(() => !cancelled && setStatusesReady(true));
+    return () => {
+      cancelled = true;
     };
-
-    loadStatuses();
-  }, [user?.uid, users]);
+  }, [user?.uid, users, loading]);
 
   const handleStartChat = async (otherUserId: string) => {
     if (!user) return;
@@ -352,7 +361,7 @@ const Community: React.FC = () => {
   const canSeeStatus = (u: UserProfile) => connectionStatuses[u.uid] === 'connected' && u.showLastSeen !== false;
   const onlineCount = users.filter((u) => u.isOnline && canSeeStatus(u)).length;
 
-  if (loading) return <PageLoader label="Finding devotees…" />;
+  if (loading || !connectionsReady || !statusesReady) return <PageLoader label="Finding devotees…" />;
 
   return (
     <div className="mx-auto w-full max-w-5xl animate-rise-in motion-reduce:animate-none">

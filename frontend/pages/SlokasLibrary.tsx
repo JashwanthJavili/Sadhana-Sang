@@ -404,7 +404,6 @@ const SlokasLibrary: React.FC = () => {
                       ) : (
                         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-amber-50 via-white to-sandal-50 px-4 pb-6 pt-8 shadow-soft ring-1 ring-sandal-200 sm:px-8 sm:pb-7 sm:pt-9">
                           <div className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full bg-marigold-400/10 blur-2xl" aria-hidden="true" />
-                          <Lotus className="absolute left-1/2 top-2.5 h-4 w-8 -translate-x-1/2 text-marigold-400/60" />
                           <div key={v.lang} className="relative break-words text-center font-medium text-maroon-900 motion-safe:animate-fadeIn">
                             <MantraText text={v.mantra} lines={v.lang === 'en' ? s.lines : 0} maxSize={24} />
                           </div>
@@ -554,16 +553,5 @@ const SlokasLibrary: React.FC = () => {
     </div>
   );
 };
-
-/** A small lotus drawn in thin lines, used as a quiet ornament */
-const Lotus: React.FC<{ className?: string }> = ({ className = '' }) => (
-  <svg viewBox="0 0 64 32" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" className={className} aria-hidden="true">
-    <path d="M32 30C26.5 24 26.5 12 32 3c5.5 9 5.5 21 0 27Z" />
-    <path d="M32 30c-6-2.5-13.5-9-15.5-19 8 .5 14 7 15.5 19Z" />
-    <path d="M32 30c6-2.5 13.5-9 15.5-19-8 .5-14 7-15.5 19Z" />
-    <path d="M32 30C24 30.5 12 28 5 20.5c8.5-2.5 18.5 1.5 27 9.5Z" />
-    <path d="M32 30c8 .5 20-2 27-9.5-8.5-2.5-18.5 1.5-27 9.5Z" />
-  </svg>
-);
 
 export default SlokasLibrary;

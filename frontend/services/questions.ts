@@ -49,8 +49,11 @@ export const getAllQuestions = (callback: (questions: Question[]) => void, limit
     // Sort by timestamp descending (newest first)
     questions.sort((a, b) => b.timestamp - a.timestamp);
     callback(questions);
+  }, (error) => {
+    console.error('Could not read questions:', error);
+    callback([]);
   });
-  
+
   return () => off(questionsRef);
 };
 

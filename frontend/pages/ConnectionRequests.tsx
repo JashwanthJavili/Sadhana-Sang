@@ -26,6 +26,8 @@ const ConnectionRequests: React.FC = () => {
   const [userDetails, setUserDetails] = useState<{ [key: string]: any }>({});
   const [loading, setLoading] = useState(true);
   const [processingId, setProcessingId] = useState<string | null>(null);
+  const [pendingLoaded, setPendingLoaded] = useState(false);
+  const [resolvedIds, setResolvedIds] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     if (!currentUser?.uid) return;
@@ -43,6 +45,7 @@ const ConnectionRequests: React.FC = () => {
       uniqueRequests.forEach(request => {
         loadUserDetails(request.fromUserId);
       });
+      setPendingLoaded(true);
     });
 
     // Listen to sent requests (outgoing)
@@ -73,8 +76,15 @@ const ConnectionRequests: React.FC = () => {
       if (profile) setUserDetails((prev) => ({ ...prev, [userId]: profile }));
     } catch (error) {
       console.error('Error loading user details:', error);
+    } finally {
+      setResolvedIds((prev) => (prev[userId] ? prev : { ...prev, [userId]: true }));
     }
   };
+
+  // Show the page only once both lists and every devotee's name have arrived
+  const namesReady = [...pendingRequests.map((r) => r.fromUserId), ...sentRequests.map((r) => r.toUserId)].every(
+    (id) => resolvedIds[id] || userDetails[id]
+  );
 
   const handleAccept = async (requestId: string) => {
     if (!currentUser?.uid) return;
@@ -123,7 +133,7 @@ const ConnectionRequests: React.FC = () => {
     }
   };
 
-  if (loading) return <PageLoader label="Loading requests…" />;
+  if (loading || !pendingLoaded || !namesReady) return <PageLoader label="Loading requests…" />;
 
   const when = (ts: number) =>
     new Date(ts).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });

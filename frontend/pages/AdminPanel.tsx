@@ -43,6 +43,7 @@ import {
   revokeAdminAccess,
 } from '../services/admin';
 import { migrateAllUserProfiles } from '../scripts/migrateUserProfiles';
+import { backfillPublicProfiles } from '../scripts/backfillPublicProfiles';
 
 /* ------------------------------------------------------------------ */
 /* Types                                                               */
@@ -551,13 +552,14 @@ const AdminPanel: React.FC = () => {
   /* ----------------------------- system ----------------------------- */
 
   const runMigration = async () => {
-    const ok = await ask({ title: 'Create chat profiles?', message: 'Adds a chat profile for every existing user who does not have one yet. Existing profiles are left alone.', confirmLabel: 'Run' });
+    const ok = await ask({ title: 'Create chat profiles?', message: 'Adds a chat profile and an Explore listing for every existing user who does not have one yet. Existing ones are left alone.', confirmLabel: 'Run' });
     if (!ok) return;
     setMigration('running');
     try {
       const r = await migrateAllUserProfiles();
+      const b = await backfillPublicProfiles();
       setMigration('success');
-      toast.showSuccess('Chat profiles updated', `${r.migratedCount} created · ${r.skippedCount} skipped · ${r.errorCount} errors`);
+      toast.showSuccess('Profiles updated', `${r?.migratedCount ?? 0} chat profiles created · ${b.published} devotees added to Explore`);
       loadMain();
     } catch (e: any) {
       setMigration('error');

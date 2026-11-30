@@ -8,6 +8,9 @@ interface NamaskarGreetingProps {
   onClose: () => void;
 }
 
+const GOLD = '#C9A24A';
+const GOLD_DARK = '#9A7424';
+
 /** Welcome card shown once, after a new devotee finishes the app guide.  */
 const NamaskarGreeting: React.FC<NamaskarGreetingProps> = ({ open, name, onClose }) => {
   const [shown, setShown] = useState(false);
@@ -39,27 +42,26 @@ const NamaskarGreeting: React.FC<NamaskarGreetingProps> = ({ open, name, onClose
         }`}
       >
         <div className="overflow-hidden rounded-[32px] bg-white shadow-lift">
-          <div className="relative overflow-hidden bg-gradient-to-br from-marigold-400 to-brand-500 px-6 pb-7 pt-8 text-center">
-            <div className="halo-breathe pointer-events-none absolute left-1/2 top-0 -ml-24 h-48 w-48 rounded-full bg-white/20 blur-2xl" />
-            <h1 className="soft-reveal relative font-serif text-4xl font-bold text-white">नमस्कार</h1>
-            <p className="soft-reveal relative mt-1 text-sm font-medium text-white/85" style={{ animationDelay: '0.3s' }}>
-              Namaskar{name ? `, ${name}` : ''}
+          <div className="relative overflow-hidden px-6 pb-7 pt-8 text-center" style={{ background: 'linear-gradient(135deg, #F6EBC8 0%, #EBD59A 100%)' }}>
+            <div className="halo-breathe pointer-events-none absolute left-1/2 top-0 -ml-24 h-48 w-48 rounded-full bg-white/40 blur-2xl" />
+            <h1 className="soft-reveal relative font-serif text-3xl font-bold text-maroon-900">Welcome{name ? `, ${name}` : ''}</h1>
+            <p className="soft-reveal relative mt-1 text-sm font-medium text-maroon-900/65" style={{ animationDelay: '0.3s' }}>
+              We are so glad you are here
             </p>
           </div>
 
           <div className="space-y-4 px-6 pb-6 pt-5 text-center">
             <p className="soft-reveal text-[15px] leading-relaxed text-maroon-900/75" style={{ animationDelay: '0.5s' }}>
-              You have seen your new home. Welcome to <span className="font-semibold text-brand-700">Sadhana Sang</span> — may every
-              round bring you closer to Krishna.
+              Sadhana Sang is a quiet place to keep your daily practice, learn from scripture and walk together with devotees who share your path.
             </p>
-            <div className="soft-reveal rounded-2xl bg-amber-50 px-4 py-3 ring-1 ring-amber-200/70" style={{ animationDelay: '0.7s' }}>
-              <p className="text-sm font-medium text-maroon-900/70">हरे कृष्ण हरे कृष्ण कृष्ण कृष्ण हरे हरे</p>
-              <p className="text-sm font-medium text-maroon-900/70">हरे राम हरे राम राम राम हरे हरे</p>
-            </div>
+            <p className="soft-reveal text-[15px] leading-relaxed text-maroon-900/75" style={{ animationDelay: '0.7s' }}>
+              Start small, stay steady, and let each day carry you a little closer to Krishna.
+            </p>
             <button
               type="button"
               onClick={close}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-marigold-400 to-brand-500 py-3.5 text-[15px] font-semibold text-white shadow-lg transition active:scale-[0.99]"
+              className="flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-[15px] font-semibold text-white shadow-lg transition active:scale-[0.99]"
+              style={{ background: `linear-gradient(90deg, ${GOLD} 0%, ${GOLD_DARK} 100%)` }}
             >
               Begin your journey <ArrowRight size={18} />
             </button>

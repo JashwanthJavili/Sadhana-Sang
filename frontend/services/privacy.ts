@@ -22,7 +22,13 @@ const clean = <T extends Record<string, unknown>>(o: T) =>
   Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null && v !== '')) as T;
 
 /** Publish (or move) this user's public card according to their privacy settings. */
-export const publishProfile = async (uid: string, s: UserSettings, extra: { photoURL?: string | null; createdAt?: number } = {}) => {
+export const publishProfile = async (
+  uid: string,
+  s: UserSettings,
+  extra: { photoURL?: string | null; createdAt?: number } = {},
+  /** backfill = an admin publishing someone else's card: no presence, no side effects on the admin's own session */
+  opts: { backfill?: boolean; lastSeen?: number } = {}
+) => {
   if (!s.userName || !s.gender) return;
   const visibility = s.profileVisibility || 'everyone';
   const showLastSeen = s.showLastSeen ?? s.gender !== 'female';
@@ -40,8 +46,8 @@ export const publishProfile = async (uid: string, s: UserSettings, extra: { phot
     requestsFrom: s.requestsFrom || 'everyone',
     profileVisibility: visibility,
     joinedDate: extra.createdAt || undefined,
-    isOnline: showLastSeen ? true : undefined,
-    lastSeen: showLastSeen ? Date.now() : undefined,
+    isOnline: showLastSeen && !opts.backfill ? true : undefined,
+    lastSeen: showLastSeen ? (opts.backfill ? opts.lastSeen : Date.now()) : undefined,
   });
 
   const publicPath = `publicProfiles/${uid}`;
@@ -51,7 +57,7 @@ export const publishProfile = async (uid: string, s: UserSettings, extra: { phot
 
   await set(ref(database, target), card);
   await Promise.all(stale.map((p) => remove(ref(database, p)).catch(() => undefined)));
-  presencePath = showLastSeen ? target : null;
+  if (!opts.backfill) presencePath = showLastSeen ? target : null;
 };
 
 export const unpublishProfile = async (uid: string) => {
