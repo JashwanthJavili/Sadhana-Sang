@@ -243,7 +243,7 @@ const Dashboard: React.FC = () => {
   /* -------------------------------- render -------------------------------- */
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-4 sm:space-y-5">
+    <div className="mx-auto w-full max-w-5xl space-y-3 sm:space-y-4">
       {/* 1. Greeting */}
       <section className="relative animate-rise-in overflow-hidden rounded-3xl bg-gradient-to-br from-amber-50 via-white to-orange-50 text-maroon-900 shadow-soft ring-1 ring-amber-200/70">
         <img
@@ -252,17 +252,17 @@ const Dashboard: React.FC = () => {
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 right-0 h-full w-[50%] object-cover object-[45%_20%] opacity-80 [mask-image:linear-gradient(to_right,transparent,black_70%)] sm:w-[42%] sm:opacity-100"
         />
-        <div className="relative p-5 sm:p-7">
+        <div className="relative p-4 sm:p-6">
           <div className="max-w-[62%] sm:max-w-md">
             <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brand-700/80">{dateLabel}</p>
-            <h1 className="mt-2 break-words text-2xl font-semibold leading-tight sm:text-[28px]">
+            <h1 className="mt-1.5 break-words text-2xl font-semibold leading-tight sm:text-[28px]">
               {timeGreeting}, {name}
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-maroon-900/65">{nudge}</p>
           </div>
           <button
             onClick={() => navigate('/planner')}
-            className="btn-primary mt-5 h-11 rounded-xl px-5 transition active:scale-[0.98]"
+            className="btn-primary mt-3 h-10 rounded-xl px-5 transition active:scale-[0.98]"
           >
             <PenLine size={16} /> Log today's sadhana
           </button>
@@ -270,7 +270,7 @@ const Dashboard: React.FC = () => {
       </section>
 
       {/* 2. Today's japa — compact */}
-      <section className="animate-rise-in rounded-3xl bg-white p-4 shadow-soft ring-1 ring-sandal-200 sm:p-5">
+      <section className="animate-rise-in rounded-3xl bg-white p-3.5 shadow-soft ring-1 ring-sandal-200 sm:p-4">
         <div className="flex items-center gap-4">
           <div className="relative h-16 w-16 shrink-0">
             <svg viewBox="0 0 36 36" className="h-16 w-16 -rotate-90">
@@ -336,7 +336,7 @@ const Dashboard: React.FC = () => {
       ) : nextItem ? (
         <Link
           to={nextItem.to}
-          className="group block animate-rise-in rounded-3xl bg-white p-5 shadow-soft ring-1 ring-sandal-200 transition hover:-translate-y-0.5 hover:ring-brand-300 sm:p-6"
+          className="group block animate-rise-in rounded-3xl bg-white p-4 shadow-soft ring-1 ring-sandal-200 transition hover:-translate-y-0.5 hover:ring-brand-300 sm:p-5"
           style={{ minHeight: 0 }}
         >
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brand-700/80">
@@ -357,7 +357,7 @@ const Dashboard: React.FC = () => {
               {nextItem.parana.end ? ` - ${nextItem.parana.end}` : ''}
             </p>
           )}
-          {nextItem.note && <p className="mt-2 line-clamp-2 break-words text-sm text-maroon-900/60">{nextItem.note}</p>}
+          {nextItem.note && <p className="mt-1.5 line-clamp-1 break-words text-sm text-maroon-900/60">{nextItem.note}</p>}
         </Link>
       ) : (
         <p className="animate-rise-in rounded-2xl bg-sandal-50 px-4 py-3 text-sm text-maroon-900/55 ring-1 ring-sandal-200">
@@ -371,7 +371,7 @@ const Dashboard: React.FC = () => {
           <Link
             key={q.to}
             to={q.to}
-            className="flex h-12 items-center justify-center gap-2 rounded-xl bg-white text-sm font-medium text-maroon-900 shadow-soft ring-1 ring-sandal-200 transition hover:ring-brand-300 active:scale-[0.98]"
+            className="flex h-11 items-center justify-center gap-2 rounded-xl bg-white text-sm font-medium text-maroon-900 shadow-soft ring-1 ring-sandal-200 transition hover:ring-brand-300 active:scale-[0.98]"
             style={{ minHeight: 0 }}
           >
             <span className="text-brand-600">{q.icon}</span>

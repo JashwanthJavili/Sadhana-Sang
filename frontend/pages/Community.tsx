@@ -165,6 +165,11 @@ const Community: React.FC = () => {
     applyFilters();
   }, [searchTerm, filters, users, connectedUserIds, view, connectionStatuses, blockedIds]);
 
+  // `users` is re-created on every presence update; only a change in WHO is listed should refetch statuses
+  const usersRef = React.useRef<UserProfile[]>(users);
+  usersRef.current = users;
+  const userIdsKey = users.map((u) => u.uid).sort().join(',');
+
   // Load connections and statuses
   useEffect(() => {
     if (!user?.uid) return;
@@ -175,7 +180,7 @@ const Community: React.FC = () => {
       setConnectionsReady(true);
 
       // Also refresh connection statuses when connections change
-      if (users.length > 0) loadAllStatuses(user.uid, users).then(setConnectionStatuses);
+      if (usersRef.current.length > 0) loadAllStatuses(user.uid, usersRef.current).then((s) => setConnectionStatuses((prev) => ({ ...prev, ...s })));
     });
 
     // never leave the page stuck on the loader if the listener can't answer

@@ -506,8 +506,8 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           )}
         </header>
 
-        <main className={`flex-1 ${isChatRoute ? '' : 'pb-28 lg:pb-10'}`}>
-          <div key={location.pathname} className={`mx-auto w-full max-w-7xl animate-fadeIn ${isChatRoute ? 'p-0 sm:p-4' : 'px-4 py-5 sm:px-6 sm:py-8'}`}>
+        <main className={`flex-1 ${isChatRoute ? '' : 'pb-20 lg:pb-8'}`}>
+          <div key={location.pathname} className={`mx-auto w-full max-w-7xl animate-fadeIn ${isChatRoute ? 'p-0 sm:p-4' : 'px-4 py-3 sm:px-6 sm:py-6'}`}>
             {children}
           </div>
         </main>

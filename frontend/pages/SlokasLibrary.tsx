@@ -334,7 +334,7 @@ const SlokasLibrary: React.FC = () => {
           <p className="mt-1 text-xs text-maroon-900/55">{filtering ? 'Try a different word or category.' : 'Mantras added by devotees will appear here.'}</p>
         </div>
       ) : (
-        <ul className="divide-y divide-sandal-200 overflow-hidden rounded-3xl bg-white shadow-soft ring-1 ring-sandal-200">
+        <ul className="space-y-3">
           {shown.map((s) => {
             const v = view(s);
             const liked = !!user && s.likedBy?.includes(user.uid);
@@ -345,7 +345,7 @@ const SlokasLibrary: React.FC = () => {
             const isOpen = !!expanded[s.id];
             const toggle = () => setExpanded((x) => ({ ...x, [s.id]: !isOpen }));
             return (
-              <li key={s.id} className={`transition-colors duration-300 motion-reduce:transition-none ${isOpen ? 'bg-sandal-50/60' : ''}`}>
+              <li key={s.id} className={`overflow-hidden rounded-2xl shadow-soft ring-1 transition-all duration-300 motion-reduce:transition-none ${isOpen ? 'bg-sandal-50 ring-[#C9A24A]/50' : 'bg-white ring-sandal-200 hover:ring-[#C9A24A]/40'}`}>
                 {/* Header — tap to expand */}
                 <button
                   onClick={toggle}
@@ -402,7 +402,7 @@ const SlokasLibrary: React.FC = () => {
                           </button>
                         </div>
                       ) : (
-                        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-amber-50 via-white to-sandal-50 px-4 pb-6 pt-8 shadow-soft ring-1 ring-sandal-200 sm:px-8 sm:pb-7 sm:pt-9">
+                        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-amber-50 via-white to-sandal-50 px-4 py-4 shadow-soft ring-1 ring-sandal-200 sm:px-8 sm:py-5">
                           <div className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full bg-marigold-400/10 blur-2xl" aria-hidden="true" />
                           <div key={v.lang} className="relative break-words text-center font-medium text-maroon-900 motion-safe:animate-fadeIn">
                             <MantraText text={v.mantra} lines={v.lang === 'en' ? s.lines : 0} maxSize={24} />

@@ -25,6 +25,8 @@ const seg = (active: boolean) =>
     active ? 'bg-white text-maroon-900 shadow-soft' : 'text-maroon-900/55 hover:text-maroon-900'
   }`;
 
+const previewCache = new Map<string, string>();
+
 const ChatsList: React.FC = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -46,20 +48,33 @@ const ChatsList: React.FC = () => {
     };
   }, [user]);
 
-  // readable last-message text, keyed by chat id + timestamp
-  const [previews, setPreviews] = useState<Record<string, string>>({});
+  // readable last-message text — cached per chat + timestamp so revisits show it instantly
+  const [, bump] = useState(0);
+  const [giveUp, setGiveUp] = useState(false);
   const fetched = React.useRef<Set<string>>(new Set());
+  const needsPreview = (c: Chat) => !!c.lastMessage && (c.lastMessage.text === '[Encrypted Message]' || isEncrypted(c.lastMessage.text || ''));
+  const cached = (c: Chat) => previewCache.get(c.id + ':' + c.lastMessage?.timestamp);
   useEffect(() => {
     allChats.forEach((c) => {
-      if (!c.lastMessage) return;
+      if (!c.lastMessage || !needsPreview(c)) return;
       const key = c.id + ':' + c.lastMessage.timestamp;
-      if (fetched.current.has(key)) return;
+      if (previewCache.has(key) || fetched.current.has(key)) return;
       fetched.current.add(key);
       getLastMessagePreview(c.id)
-        .then((t) => t && setPreviews((p) => ({ ...p, [c.id]: t })))
+        .then((t) => {
+          if (t) {
+            previewCache.set(key, t);
+            bump((n) => n + 1);
+          }
+        })
         .catch(() => fetched.current.delete(key));
     });
   }, [allChats]);
+  // never hold the list back for long if a preview cannot be read
+  useEffect(() => {
+    const t = setTimeout(() => setGiveUp(true), 3000);
+    return () => clearTimeout(t);
+  }, []);
 
   // Explore → Connections when the user has any, otherwise straight to Explore
   const goToCommunity = async () => {
@@ -96,7 +111,7 @@ const ChatsList: React.FC = () => {
     return matchesSearch;
   });
 
-  if (loading) return <PageLoader label="Opening your messages…" />;
+  if (loading || (!giveUp && allChats.some((c) => needsPreview(c) && !cached(c)))) return <PageLoader label="Opening your messages…" />;
 
   return (
     <div className="mx-auto w-full max-w-3xl animate-rise-in motion-reduce:animate-none">
@@ -179,7 +194,7 @@ const ChatsList: React.FC = () => {
             if (!o) return null;
             const unread = unreadOf(chat);
             const last = chat.lastMessage;
-            const text = previews[chat.id];
+            const text = cached(chat);
             const locked = !!last && !text && (last.text === '[Encrypted Message]' || isEncrypted(last.text || ''));
             const temple = !isBlank(o.iskconCenter) ? o.iskconCenter : '';
             return (

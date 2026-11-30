@@ -83,9 +83,9 @@ const MantraText: React.FC<Props> = ({ text, lines: wanted, className = '', maxS
   size = Math.max(MIN_SIZE, Math.floor(size * 10) / 10);
 
   return (
-    <div ref={box} className={`scrollbar-none w-full overflow-x-auto ${className}`}>
+    <div ref={box} className={`scrollbar-none w-full overflow-x-auto text-center ${className}`}>
       {lines.map((l, i) => (
-        <div key={i} className="whitespace-nowrap" style={{ fontFamily: FONT_STACK, fontSize: size, lineHeight: l ? 1.85 : 0.9 }}>
+        <div key={i} className="whitespace-nowrap" style={{ fontFamily: FONT_STACK, fontSize: size, lineHeight: l ? 1.55 : 0.7 }}>
           {l || '\u00a0'}
         </div>
       ))}
