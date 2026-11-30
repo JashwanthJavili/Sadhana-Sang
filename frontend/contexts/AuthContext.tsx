@@ -12,6 +12,7 @@ import {
 import { auth, googleProvider, db } from '../services/firebase';
 import { ref, update } from 'firebase/database';
 import { setUserOnlineStatus } from '../services/chat';
+import { setGuestMode } from '../services/guest';
 
 interface AuthContextType {
   user: User | null;
@@ -27,6 +28,27 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
+/** A local stand-in user for guest mode. It carries no Firebase credentials at all. */
+const makeGuestUser = () =>
+  ({
+    uid: 'guest',
+    displayName: 'Guest',
+    email: null,
+    photoURL: null,
+    emailVerified: false,
+    isAnonymous: true,
+    metadata: {},
+    providerData: [],
+    refreshToken: '',
+    tenantId: null,
+    delete: async () => {},
+    getIdToken: async () => '',
+    getIdTokenResult: async () => ({} as any),
+    reload: async () => {},
+    toJSON: () => ({}),
+    phoneNumber: null,
+  } as unknown as User);
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -34,8 +56,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      // If we are already in guest mode, don't overwrite with null
-      if (user?.uid === 'guest') return;
+      // Nobody signed in: open the app straight away as a guest (never signed in to Firebase,
+      // so the database rules keep all user data out of reach)
+      if (!currentUser) {
+        setGuestMode(true);
+        setUser(makeGuestUser());
+        setLoading(false);
+        return;
+      }
+      setGuestMode(false);
 
       // CRITICAL: Clear ALL localStorage data for authenticated users
       if (currentUser && currentUser.uid !== 'guest') {
@@ -172,38 +201,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const loginAsGuest = () => {
-    // Create a mock user object for guest mode
-    const guestUser = {
-      uid: 'guest',
-      displayName: 'Guest Devotee',
-      email: 'guest@example.com',
-      photoURL: null,
-      emailVerified: true,
-      isAnonymous: true,
-      metadata: {},
-      providerData: [],
-      refreshToken: '',
-      tenantId: null,
-      delete: async () => { },
-      getIdToken: async () => '',
-      getIdTokenResult: async () => ({} as any),
-      reload: async () => { },
-      toJSON: () => ({}),
-      phoneNumber: null,
-    } as User;
-
-    setUser(guestUser);
-    setIsNewUser(true); // Guest users always see the tour
+    setGuestMode(true);
+    setUser(makeGuestUser());
+    setIsNewUser(false);
     setLoading(false);
   };
 
   const logout = async () => {
     try {
-      if (user?.uid === 'guest') {
-        setUser(null);
-        setIsNewUser(false);
-        return;
-      }
+      if (user?.uid === 'guest') return; // a guest simply stays a guest
 
       // For authenticated users: set offline, sign out and clear user state
       if (user) {
@@ -215,12 +221,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       await signOut(auth);
-      setUser(null);
       setIsNewUser(false);
+      // onAuthStateChanged now switches the app to guest mode
     } catch (error) {
       console.error("Error signing out:", error);
-      // swallow error; caller can decide navigation
-      setUser(null);
+      setGuestMode(true);
+      setUser(makeGuestUser());
     }
   };
 

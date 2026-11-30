@@ -628,7 +628,7 @@ const Settings: React.FC = () => {
     });
     if (!ok) return;
     await logout();
-    navigate('/login');
+    navigate('/');
   };
 
   const handleGoogleSignIn = async () => {
@@ -1015,11 +1015,11 @@ const Settings: React.FC = () => {
       {/* Account */}
       <Section title="Account">
         {isGuest ? (
-          <Row icon={LogIn} label="Sign in with Google" helper="Save your progress and join the community" onClick={handleGoogleSignIn} />
+          <Row icon={LogIn} label="Sign in or create an account" helper="Save your progress and join the community" onClick={() => navigate('/login')} />
         ) : (
           <Row icon={Download} label="Download my data" helper="Save a copy of your settings as a file" onClick={handleExportData} />
         )}
-        <Row icon={LogOut} label={isGuest ? 'Leave guest mode' : 'Sign out'} onClick={handleSignOut} />
+        {!isGuest && <Row icon={LogOut} label="Sign out" onClick={handleSignOut} />}
       </Section>
 
       {/* Danger zone */}

@@ -18,6 +18,7 @@ from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import config, firebase
+from app.public_mirror import refresh_public_content
 from app.queue import listener_alive, process_queue, start_listener
 from app.reminders import send_due_reminders
 
@@ -47,6 +48,13 @@ def tick() -> dict:
   return out
 
 
+def mirror_tick() -> None:
+  try:
+    refresh_public_content()
+  except Exception as err:
+    log.error('public content refresh failed: %s', err)
+
+
 @app.on_event('startup')
 def startup():
   try:
@@ -55,8 +63,10 @@ def startup():
   except Exception as err:
     log.error('startup: %s', err)
   _scheduler.add_job(tick, 'interval', minutes=1, id='tick', max_instances=1, coalesce=True)
+  _scheduler.add_job(mirror_tick, 'interval', minutes=10, id='mirror', max_instances=1, coalesce=True)
   _scheduler.start()
   tick()
+  mirror_tick()
 
 
 @app.get('/')
@@ -78,6 +88,7 @@ def cron(x_cron_secret: str | None = Header(None), secret: str | None = None, fo
   if not config.CRON_SECRET or not hmac.compare_digest(provided, config.CRON_SECRET):
     raise HTTPException(status_code=403, detail='Forbidden')
   out = tick()
+  mirror_tick()
   if force_reminders:
     out['forced'] = send_due_reminders(force=True)
   return {'status': 'ok', **out}

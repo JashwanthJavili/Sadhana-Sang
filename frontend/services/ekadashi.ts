@@ -11,6 +11,7 @@
 
 import { ref, get, set, update, remove } from 'firebase/database';
 import { db, auth } from './firebase';
+import { contentPath } from './guest';
 import { EKADASHI_CONTENT } from '../utils/ekadashi/content';
 import type { EkadashiContent, ObservanceRecord } from '../utils/ekadashi/types';
 import type { EkadashiLocation } from '../utils/ekadashi/calendar';
@@ -28,7 +29,7 @@ export async function loadEkadashiContent(force = false): Promise<Record<string,
   const merged: Record<string, EkadashiContent> = {};
   for (const c of EKADASHI_CONTENT) merged[c.slug] = c;
   try {
-    const snap = await get(ref(db, 'ekadashi/content'));
+    const snap = await get(ref(db, contentPath('ekadashi/content')));
     if (snap.exists()) {
       const val = snap.val() as Record<string, Partial<EkadashiContent>>;
       for (const [slug, data] of Object.entries(val)) {
@@ -87,7 +88,7 @@ const sameObservance = (a: ObservanceRecord, b: ObservanceRecord) =>
 export async function loadObservanceSources(locationId: string): Promise<{ db: ObservanceRecord[]; seed: ObservanceRecord[]; dbError?: string }> {
   const seed = OFFICIAL_SEED.filter((r) => r.locationId === locationId);
   try {
-    const snap = await get(ref(db, `ekadashi/observances/${locationId}`));
+    const snap = await get(ref(db, contentPath(`ekadashi/observances/${locationId}`)));
     const list = snap.exists() ? Object.values(snap.val() as Record<string, ObservanceRecord>) : [];
     return { db: list, seed };
   } catch (err) {

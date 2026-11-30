@@ -27,7 +27,7 @@ interface OnboardingModalProps {
   prefillName?: string;
 }
 
-const TOTAL = 6;
+const TOTAL = 5;
 
 const DURATIONS = ['Just starting', 'Less than 1 year', '1–5 years', 'More than 5 years'];
 export const REFERRAL_SOURCES = ['A devotee', 'My temple', 'A friend or family', 'Social media', 'Found it myself'];
@@ -56,8 +56,6 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onComplete, p
   const [guruName, setGuruName] = useState('');
   const [iskconCenter, setIskconCenter] = useState('');
   const [duration, setDuration] = useState<string | null>(null);
-  const [seeking, setSeeking] = useState<string[]>([]);
-  const [sankalpa, setSankalpa] = useState('');
 
   // The name from sign-in can arrive after this component mounted — fill it in
   // as soon as it is known, unless the user has already typed something.
@@ -99,8 +97,6 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onComplete, p
       guruName: guruName.trim() || 'N/A',
       iskconCenter: iskconCenter.trim() || 'N/A',
       practiceDuration: duration || undefined,
-      seeking: seeking.length ? seeking : undefined,
-      sankalpa: sankalpa.trim() || undefined,
     });
   };
 
@@ -115,15 +111,10 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onComplete, p
     if (step === 3) setGuruName('');
     if (step === 4) setIskconCenter('');
     if (step === 5) setDuration(null);
-    if (step === 6) {
-      setSeeking([]);
-      setSankalpa('');
-    }
     if (step < TOTAL) setStep(step + 1);
     else finish();
   };
 
-  const toggleSeeking = (s: string) => setSeeking((cur) => (cur.includes(s) ? cur.filter((x) => x !== s) : [...cur, s]));
 
   const titles = [
     'What should we call you?',
@@ -131,7 +122,6 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onComplete, p
     'Who is your spiritual guide?',
     'Are you connected to a temple?',
     'How long have you been practising?',
-    'What do you hope to gain?',
   ];
   const pill = (label: string, selected: boolean, onClick: () => void) => (
     <button
@@ -225,19 +215,6 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onComplete, p
               <input type="text" value={iskconCenter} onChange={(e) => setIskconCenter(e.target.value)} placeholder="Enter temple name and location" className={input} autoFocus onKeyDown={(e) => e.key === 'Enter' && next()} />
             )}
             {step === 5 && <div className="grid gap-2.5">{DURATIONS.map((d) => pill(d, duration === d, () => setDuration(d)))}</div>}
-            {step === 6 && (
-              <div className="grid gap-2.5">
-                {SEEKING.map((s) => pill(s, seeking.includes(s), () => toggleSeeking(s)))}
-                <textarea
-                  value={sankalpa}
-                  onChange={(e) => setSankalpa(e.target.value)}
-                  placeholder="Anything else you hope for? (optional)"
-                  rows={2}
-                  maxLength={200}
-                  className={`${input} resize-none`}
-                />
-              </div>
-            )}
           </div>
 
           <div className="mt-5 flex gap-2">

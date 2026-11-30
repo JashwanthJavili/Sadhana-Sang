@@ -71,18 +71,8 @@ const Community: React.FC = () => {
     if (!user) return;
 
     const unsubscribe = getAllUsers((fetchedUsers) => {
-      console.log('✅ Fetched users with profiles:', fetchedUsers.length, 'users');
-      console.log('📋 User details:', fetchedUsers.map(u => ({ 
-        uid: u.uid, 
-        name: u.userName, 
-        guru: u.guruName, 
-        center: u.iskconCenter,
-        messagingPrivacy: u.messagingPrivacy 
-      })));
-      
       // Exclude current user (getAllUsers already filters for valid profiles)
       const validUsers = fetchedUsers.filter(u => u.uid !== user.uid && !blockedRef.current.includes(u.uid));
-      console.log('👥 Valid users (excluding current user):', validUsers.length);
       
       setUsers(validUsers);
       setFilteredUsers(validUsers);
@@ -149,9 +139,6 @@ const Community: React.FC = () => {
           }
         }
 
-        console.log(`🔍 ${view === 'connected' ? 'Connected' : 'Explore'} tab: ${filtered.length} users match criteria (from ${view === 'connected' ? connected.length : explore.length} total in this tab)`);
-      } else {
-        console.log(`👥 ${view === 'connected' ? 'Connected' : 'Explore'} tab: Showing all ${filtered.length} users (no filters active)`);
       }
 
       // Explore lists devotees alphabetically

@@ -281,6 +281,10 @@
         ".write": "auth != null && auth.uid == $uid"
       }
     },
+    "publicContent": {
+      ".read": true,
+      ".write": false
+    },
     "pushQueue": {
       "$id": {
         ".write": "auth != null && !data.exists() && newData.child('from').val() == auth.uid",

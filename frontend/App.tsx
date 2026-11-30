@@ -8,6 +8,7 @@ import { publishProfile } from './services/privacy';
 import GenderSelectionModal from './components/GenderSelectionModal';
 import NamaskarGreeting from './components/NamaskarGreeting';
 import { startGuide, GUIDE_DONE_EVENT } from './components/AppGuide';
+import GuestPreview, { GuestFeature } from './components/GuestPreview';
 import FeedbackPrompt from './components/FeedbackPrompt';
 import LoadingScreen, { PageLoader } from './components/LoadingScreen';
 import VersionChecker from './components/VersionChecker';
@@ -46,10 +47,16 @@ const PrivateRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => 
 
   if (loading) return <LoadingScreen />;
 
-  if (!user) {
-    return <Navigate to="/login" replace />;
-  }
+  if (!user) return <LoadingScreen />; // the auth provider opens guest mode on its own
 
+  return <>{children}</>;
+};
+
+/** Features that involve other devotees: guests see a blurred preview and a sign-in prompt instead */
+const MemberRoute: React.FC<{ feature: GuestFeature; children: React.ReactNode }> = ({ feature, children }) => {
+  const { user, loading } = useAuth();
+  if (loading || !user) return <LoadingScreen />;
+  if (user.uid === 'guest') return <GuestPreview feature={feature} />;
   return <>{children}</>;
 };
 
@@ -58,7 +65,8 @@ const PublicOnlyRoute: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
   if (loading) return <LoadingScreen />;
 
-  if (user) {
+  // guests may open the sign-in page; signed-in devotees go home
+  if (user && user.uid !== 'guest') {
     return <Navigate to="/" replace />;
   }
 
@@ -71,8 +79,7 @@ const DefaultRedirect: React.FC = () => {
 
   if (loading) return <LoadingScreen />;
 
-  // If logged in, go to dashboard; otherwise go to login
-  return <Navigate to={user ? "/" : "/login"} replace />;
+  return <Navigate to="/" replace />;
 };
 
 function App() {
@@ -314,22 +321,22 @@ function AppContent() {
 
             <Route path="/" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
             <Route path="/planner" element={<PrivateRoute><DailyPlanner /></PrivateRoute>} />
-            <Route path="/journal" element={<PrivateRoute><DevotionalJournal /></PrivateRoute>} />
+            <Route path="/journal" element={<MemberRoute feature="journal"><DevotionalJournal /></MemberRoute>} />
             <Route path="/settings" element={<PrivateRoute><Settings /></PrivateRoute>} />
             <Route path="/about" element={<PrivateRoute><About /></PrivateRoute>} />
-            <Route path="/community" element={<PrivateRoute><Community /></PrivateRoute>} />
-            <Route path="/connection-requests" element={<PrivateRoute><ConnectionRequests /></PrivateRoute>} />
-            <Route path="/chats" element={<PrivateRoute><ChatsList /></PrivateRoute>} />
-            <Route path="/chat/:chatId" element={<PrivateRoute><ChatWindow /></PrivateRoute>} />
+            <Route path="/community" element={<MemberRoute feature="devotees"><Community /></MemberRoute>} />
+            <Route path="/connection-requests" element={<MemberRoute feature="requests"><ConnectionRequests /></MemberRoute>} />
+            <Route path="/chats" element={<MemberRoute feature="messages"><ChatsList /></MemberRoute>} />
+            <Route path="/chat/:chatId" element={<MemberRoute feature="messages"><ChatWindow /></MemberRoute>} />
             <Route path="/questions" element={<PrivateRoute><QuestionsPage /></PrivateRoute>} />
-            <Route path="/questions/ask" element={<PrivateRoute><AskQuestionPage /></PrivateRoute>} />
-            <Route path="/questions/:questionId" element={<PrivateRoute><QuestionDetailPage /></PrivateRoute>} />
+            <Route path="/questions/ask" element={<MemberRoute feature="ask"><AskQuestionPage /></MemberRoute>} />
+            <Route path="/questions/:questionId" element={<MemberRoute feature="answers"><QuestionDetailPage /></MemberRoute>} />
             <Route path="/chanting" element={<PrivateRoute><ChantingCounter /></PrivateRoute>} />
             <Route path="/slokas" element={<PrivateRoute><SlokasLibrary /></PrivateRoute>} />
             <Route path="/festivals" element={<PrivateRoute><FestivalsPage /></PrivateRoute>} />
             <Route path="/festival/:festivalId" element={<PrivateRoute><FestivalDetailPage /></PrivateRoute>} />
             <Route path="/ekadashi/:slug" element={<PrivateRoute><EkadashiDetailPage /></PrivateRoute>} />
-            <Route path="/admin" element={<PrivateRoute><AdminPanel /></PrivateRoute>} />
+            <Route path="/admin" element={<MemberRoute feature="devotees"><AdminPanel /></MemberRoute>} />
 
             {/* Catch-all: redirect to dashboard if logged in, login if not */}
             <Route path="*" element={<DefaultRedirect />} />

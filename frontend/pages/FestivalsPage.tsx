@@ -2,6 +2,7 @@ import CollapsibleSearch from '../components/CollapsibleSearch';
 import React, { useState, useEffect, lazy, Suspense, useMemo } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { db } from '../services/firebase';
+import { contentPath } from '../services/guest';
 import { ref, get, push, update } from 'firebase/database';
 import { Plus, X, Moon, Sparkles, ChevronRight, CalendarHeart } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -66,7 +67,7 @@ const FestivalsPage: React.FC = () => {
   const loadFestivals = async () => {
     try {
       setLoading(true);
-      const snapshot = await get(ref(db, 'festivals'));
+      const snapshot = await get(ref(db, contentPath('festivals')));
       const list: Festival[] = [];
       if (snapshot.exists()) snapshot.forEach((child) => void list.push({ id: child.key!, ...child.val() }));
       setFestivals(list.sort((a, b) => a.date.localeCompare(b.date)));

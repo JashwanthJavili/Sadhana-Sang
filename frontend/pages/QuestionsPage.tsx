@@ -102,6 +102,7 @@ const QuestionsPage: React.FC = () => {
   const handleUpvote = async (questionId: string, e: React.MouseEvent) => {
     e.stopPropagation();
     if (!user) return;
+    if (user.uid === 'guest') return navigate('/login');
     await upvoteQuestion(questionId, user.uid);
   };
 

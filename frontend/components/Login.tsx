@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import { useNavigate } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2, Lock, Mail, User, UserCircle } from 'lucide-react';
 
 // @ts-ignore
@@ -41,6 +42,7 @@ const secondaryBtn =
 
 const Login: React.FC = () => {
   const { signInWithGoogle, signInWithEmail, signUpWithEmail, resetPassword, loginAsGuest } = useAuth();
+  const navigate = useNavigate();
 
   const [mode, setMode] = useState<Mode>('signin');
   const [name, setName] = useState('');
@@ -85,9 +87,10 @@ const Login: React.FC = () => {
     });
   };
 
-  const handleGuest = async () => {
-    setBusy('guest');
-    await loginAsGuest();
+  // Guests are already in the app: just go back to it
+  const handleGuest = () => {
+    loginAsGuest();
+    navigate('/');
   };
 
   const disabled = busy !== null;

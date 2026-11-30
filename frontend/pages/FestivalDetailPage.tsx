@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { PageLoader } from '../components/LoadingScreen';
 import { useParams, useNavigate } from 'react-router-dom';
 import { db } from '../services/firebase';
+import { contentPath } from '../services/guest';
 import { ref, get } from 'firebase/database';
 import { ArrowLeft, Calendar, Heart, Users, BookOpen, Flower2, Star, Languages } from 'lucide-react';
 import { translateText, SUPPORTED_LANGUAGES } from '../services/translator';
@@ -46,7 +47,7 @@ const FestivalDetailPage: React.FC = () => {
     if (!festivalId) return;
 
     try {
-      const festivalRef = ref(db, `festivals/${festivalId}`);
+      const festivalRef = ref(db, contentPath(`festivals/${festivalId}`));
       const snapshot = await get(festivalRef);
       
       if (snapshot.exists()) {

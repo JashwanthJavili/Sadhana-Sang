@@ -161,7 +161,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
   const handleLogout = async () => {
     await logout();
-    navigate('/login');
+    navigate('/');
   };
 
   const isGuest = user?.uid === 'guest';
@@ -173,12 +173,12 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         title: g.title,
         items: g.items
           .filter((i) => !i.adminOnly || isAdmin)
-          .map((i) => ({ ...i, locked: isGuest && !i.guestAllowed })) as ResolvedNavItem[],
+          .map((i) => ({ ...i, locked: false })) as ResolvedNavItem[],
       })).filter((g) => g.items.some((i) => !i.hidden)),
     [isGuest, isAdmin]
   );
 
-  if (!user) return <>{children}</>;
+  if (!user || location.pathname === '/login') return <>{children}</>;
 
   const plainName = settings?.userName || user.displayName || 'Devotee';
   const displayName = plainName;
@@ -225,9 +225,15 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         )}
       </div>
       <div className="border-t border-sandal-200 p-1.5">
-        <button onClick={handleLogout} className="menu-row text-rose-700 hover:bg-rose-50 hover:text-rose-800">
-          <LogOut size={16} /> {isGuest ? 'Exit guest mode' : 'Sign out'}
-        </button>
+        {isGuest ? (
+          <button onClick={() => navigate('/login')} className="menu-row">
+            <LogOut size={16} className="rotate-180 text-maroon-900/40" /> Sign in
+          </button>
+        ) : (
+          <button onClick={handleLogout} className="menu-row text-rose-700 hover:bg-rose-50 hover:text-rose-800">
+            <LogOut size={16} /> Sign out
+          </button>
+        )}
       </div>
     </div>
   );
@@ -497,9 +503,9 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
               <Lock size={14} className="shrink-0 text-brand-700" />
               <p className="flex-1 text-maroon-800">
                 <span className="font-semibold">Guest mode</span>
-                <span className="hidden sm:inline"> · Sign in to unlock Journal and Sangha.</span>
+                <span className="hidden sm:inline"> · Sign in to connect with devotees and save your journal.</span>
               </p>
-              <button onClick={handleLogout} className="btn-primary btn-sm">
+              <button onClick={() => navigate('/login')} className="btn-primary btn-sm">
                 Sign in
               </button>
             </div>

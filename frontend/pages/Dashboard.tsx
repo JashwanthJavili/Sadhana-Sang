@@ -7,6 +7,7 @@ import { useEkadashiCalendar } from '../components/ekadashi/useEkadashiCalendar'
 import { ekadashiName } from '../components/ekadashi/shared';
 import { paranaLabel } from '../utils/ekadashi/merge';
 import { db } from '../services/firebase';
+import { contentPath } from '../services/guest';
 import { getAllEntries } from '../services/storage';
 import { DailyEntry } from '../types';
 import { useAuth } from '../contexts/AuthContext';
@@ -92,12 +93,10 @@ const Dashboard: React.FC = () => {
       if (!cancelled) setLoading(false);
 
       // 2) Shared calendar - loads in the background
-      if (!isGuest) {
-        const festivalsVal = await safeGet('festivals');
-        update({
-          festivals: festivalsVal ? Object.entries(festivalsVal).map(([id, v]: [string, any]) => ({ id, ...v })) : [],
-        });
-      }
+      const festivalsVal = await safeGet(contentPath('festivals'));
+      update({
+        festivals: festivalsVal ? Object.entries(festivalsVal).map(([id, v]: [string, any]) => ({ id, ...v })) : [],
+      });
     };
 
     load();
@@ -199,7 +198,7 @@ const Dashboard: React.FC = () => {
         ? festivalItem
         : nextEkadasi
       : nextEkadasi || festivalItem;
-  const upcomingLoading = !nextItem && (ekadashi.loading || (!isGuest && festivals === null));
+  const upcomingLoading = !nextItem && (ekadashi.loading || festivals === null);
 
   /* ------------------------------- greeting ------------------------------- */
 
@@ -223,7 +222,7 @@ const Dashboard: React.FC = () => {
   const dateLabel = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
 
   // wait for everything on the page (incl. the upcoming Ekadashi / festival) before painting
-  if (loading || ekadashi.loading || (!isGuest && festivals === null)) return <PageLoader label="Preparing your day…" />;
+  if (loading || ekadashi.loading || festivals === null) return <PageLoader label="Preparing your day…" />;
 
   const formatCountdown = (key: string, kind: 'ekadashi' | 'festival') => {
     const d = daysUntil(key);

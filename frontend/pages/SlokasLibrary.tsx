@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { db } from '../services/firebase';
+import { contentPath } from '../services/guest';
 import { isAdmin } from '../services/admin';
 import SlokaRequestForm from '../components/SlokaRequestForm';
 import MantraForm, { MantraFormValues } from '../components/MantraForm';
@@ -93,7 +94,7 @@ const SlokasLibrary: React.FC = () => {
 
   // Languages an admin has approved
   useEffect(() => {
-    get(ref(db, 'slokaLanguages'))
+    get(ref(db, contentPath('slokaLanguages')))
       .then((snap) => {
         const out: LangOption[] = [];
         snap.forEach((c) => {
@@ -107,7 +108,7 @@ const SlokasLibrary: React.FC = () => {
 
   const load = async () => {
     try {
-      const snap = await get(ref(db, 'slokas'));
+      const snap = await get(ref(db, contentPath('slokas')));
       const list: Sloka[] = [];
       if (snap.exists()) {
         snap.forEach((c) => {

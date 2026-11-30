@@ -7,19 +7,49 @@ export const startGuide = () => window.dispatchEvent(new CustomEvent(START_GUIDE
 /** Fired when the guide finishes (Done or Esc). */
 export const GUIDE_DONE_EVENT = 'ss:guide-done';
 
-interface Step {
+interface GroupItem {
   target: string; // matches data-tour="…" on a menu item
-  title: string;
+  label: string;
   text: string;
 }
 
+interface Step {
+  /** one or more menu items highlighted together as a single section */
+  targets: string[];
+  title: string;
+  text?: string;
+  /** shown as a short numbered list when a step covers several items */
+  items?: GroupItem[];
+}
+
 const STEPS: Step[] = [
-  { target: 'menu', title: 'Your menu', text: 'Everything in Sadhana Sang lives here. Tap Next and we will open it for you.' },
-  { target: '/chanting', title: 'Japa, Planner & Journal', text: 'Your daily sadhana: count your rounds in the Japa Counter, plan your week in the Weekly Planner, and write private reflections in the Journal.' },
-  { target: '/slokas', title: 'Mantras & Vaishnava Calendar', text: 'Read prayers and songs in many languages, and keep track of festivals and Ekadashis with their dates and stories.' },
-  { target: '/chats', title: 'Messages & Devotees', text: 'Chat privately with devotees you are connected to, and find new devotees by name or temple to build your sangha.' },
-  { target: '/questions', title: 'Forum', text: 'Ask spiritual questions and read answers from the community.' },
-  { target: '/settings', title: 'Settings', text: 'Your profile, privacy and preferences. You can replay this guide from here any time.' },
+  { targets: ['menu'], title: 'Your menu', text: 'Everything in Sadhana Sang lives here. Tap Next and we will open it for you.' },
+  {
+    targets: ['/chanting', '/planner', '/journal'],
+    title: 'Your daily sadhana',
+    items: [
+      { target: '/chanting', label: 'Japa Counter', text: 'Count your rounds' },
+      { target: '/planner', label: 'Weekly Planner', text: 'Plan each day of the week' },
+      { target: '/journal', label: 'Journal', text: 'Private reflections' },
+    ],
+  },
+  {
+    targets: ['/slokas', '/festivals'],
+    title: 'Learn and remember',
+    items: [
+      { target: '/slokas', label: 'Mantras & Kirtans', text: 'Prayers in many languages' },
+      { target: '/festivals', label: 'Vaishnava Calendar', text: 'Festivals and Ekadashis' },
+    ],
+  },
+  {
+    targets: ['/chats', '/community'],
+    title: 'Your sangha',
+    items: [
+      { target: '/chats', label: 'Messages', text: 'Private chats with devotees' },
+      { target: '/community', label: 'Devotees', text: 'Find and connect' },
+    ],
+  },
+  { targets: ['/questions'], title: 'Forum', text: 'Ask spiritual questions and read answers from the community.' },
 ];
 
 type Box = { top: number; left: number; width: number; height: number };
@@ -46,6 +76,7 @@ const AppGuide: React.FC<AppGuideProps> = ({ active, onClose, available, onStepC
   const [steps, setSteps] = useState<Step[]>([]);
   const [i, setI] = useState(0);
   const [box, setBox] = useState<Box | null>(null);
+  const [marks, setMarks] = useState<({ top: number; left: number } | null)[]>([]);
   const [vw, setVw] = useState(window.innerWidth);
   const [vh, setVh] = useState(window.innerHeight);
   const cardRef = React.useRef<HTMLDivElement>(null);
@@ -60,7 +91,9 @@ const AppGuide: React.FC<AppGuideProps> = ({ active, onClose, available, onStepC
     setI(0);
     setBox(null);
     const hasMenuButton = !!findTarget('menu'); // only on phones / tablets
-    setSteps(STEPS.filter((s) => (s.target === 'menu' ? hasMenuButton : available.includes(s.target))));
+    setSteps(
+      STEPS.map((s) => ({ ...s, targets: s.targets.filter((t) => (t === 'menu' ? hasMenuButton : available.includes(t))) })).filter((s) => s.targets.length > 0)
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active]);
 
@@ -70,20 +103,25 @@ const AppGuide: React.FC<AppGuideProps> = ({ active, onClose, available, onStepC
     setVw(window.innerWidth);
     setVh(window.innerHeight);
     if (!step) return;
-    const el = findTarget(step.target);
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    const pad = 4;
-    setBox({ top: r.top - pad, left: r.left - pad, width: r.width + pad * 2, height: r.height + pad * 2 });
+    // one spotlight around every item of the step, so a section is lit as a whole
+    const rects = step.targets.map(findTarget).filter(Boolean).map((el) => el!.getBoundingClientRect());
+    if (!rects.length) return;
+    const pad = 6;
+    const top = Math.min(...rects.map((r) => r.top)) - pad;
+    const left = Math.min(...rects.map((r) => r.left)) - pad;
+    const bottom = Math.max(...rects.map((r) => r.bottom)) + pad;
+    const right = Math.max(...rects.map((r) => r.right)) + pad;
+    setBox({ top, left, width: right - left, height: bottom - top });
+    setMarks(step.items ? step.items.map((it) => findTarget(it.target)?.getBoundingClientRect()).map((r) => (r ? { top: r.top + r.height / 2, left: r.right - 14 } : null)) : []);
   }, [step]);
 
   useLayoutEffect(() => {
     if (!active || !step) return;
-    onStepChange?.(step.target);
+    onStepChange?.(step.targets[0]);
     // The menu may still be sliding in — measure a few times until it settles
     const timers = [0, 120, 350, 700].map((d) =>
       window.setTimeout(() => {
-        findTarget(step.target)?.scrollIntoView({ block: 'nearest' });
+        findTarget(step.targets[0])?.scrollIntoView({ block: 'nearest' });
         measure();
       }, d)
     );
@@ -139,6 +177,19 @@ const AppGuide: React.FC<AppGuideProps> = ({ active, onClose, available, onStepC
         style={{ ...box, transition: move, boxShadow: '0 0 0 9999px rgba(20,10,5,0.62)' }}
       />
 
+      {/* numbered marks on each item of a section, matching the list in the card */}
+      {marks.map((m, n) =>
+        m ? (
+          <span
+            key={`${i}-${n}`}
+            className="pointer-events-none absolute flex h-5 w-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-[11px] font-bold text-maroon-900 shadow"
+            style={{ top: m.top, left: m.left, background: '#F5CB5C', animation: `guideIn 300ms ease-out ${n * 90}ms both` }}
+          >
+            {n + 1}
+          </span>
+        ) : null
+      )}
+
       {/* Card */}
       <div
         ref={cardRef}
@@ -158,7 +209,22 @@ const AppGuide: React.FC<AppGuideProps> = ({ active, onClose, available, onStepC
 
         <div key={i} style={{ animation: 'guideIn 300ms ease-out both' }}>
           <p className="mt-1 text-[15px] font-semibold text-maroon-900">{step.title}</p>
-          <p className="mt-1 text-sm leading-relaxed text-maroon-900/65">{step.text}</p>
+          {step.text && <p className="mt-1 text-sm leading-relaxed text-maroon-900/65">{step.text}</p>}
+          {step.items && (
+            <ol className="mt-2.5 space-y-2">
+              {step.items.map((it, n) => (
+                <li key={it.target} className="flex items-center gap-2.5" style={{ animation: `guideIn 300ms ease-out ${n * 90}ms both` }}>
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-maroon-900" style={{ background: '#F5CB5C' }}>
+                    {n + 1}
+                  </span>
+                  <span className="min-w-0 text-sm leading-tight">
+                    <span className="font-semibold text-maroon-900">{it.label}</span>
+                    <span className="text-maroon-900/55"> · {it.text}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )}
         </div>
 
         <div className="mt-3.5 flex items-center justify-end gap-2">

@@ -1,5 +1,6 @@
 import { ref, push, set, get, onValue, off, update, query, orderByChild, limitToLast } from 'firebase/database';
 import { database } from './firebase';
+import { isGuestMode } from './guest';
 import { Question, Answer, Reply } from '../types/questions';
 
 // ============= QUESTIONS =============
@@ -35,7 +36,35 @@ export const createQuestion = async (
   return newQuestionRef.key!;
 };
 
+/** Guests read the public copy of the forum: no names, no ids — shown as "A devotee" */
+const fromPublic = (id: string, q: any): Question => ({
+  id,
+  userId: '',
+  userName: 'A devotee',
+  title: q.title || '',
+  content: q.content || '',
+  category: q.category || 'general',
+  tags: q.tags || [],
+  timestamp: q.timestamp || 0,
+  upvotes: Array.from({ length: q.upvoteCount || 0 }, () => ''),
+  viewCount: q.viewCount || 0,
+  answerCount: q.answerCount || 0,
+});
+
 export const getAllQuestions = (callback: (questions: Question[]) => void, limit?: number) => {
+  if (isGuestMode()) {
+    const publicRef = ref(database, 'publicContent/questions');
+    onValue(
+      publicRef,
+      (snapshot) => {
+        const list: Question[] = [];
+        snapshot.forEach((c) => void list.push(fromPublic(c.key!, c.val())));
+        callback(list.sort((a, b) => b.timestamp - a.timestamp));
+      },
+      () => callback([])
+    );
+    return () => off(publicRef);
+  }
   const questionsRef = limit 
     ? query(ref(database, 'questions'), orderByChild('timestamp'), limitToLast(limit))
     : ref(database, 'questions');
@@ -58,6 +87,10 @@ export const getAllQuestions = (callback: (questions: Question[]) => void, limit
 };
 
 export const getQuestionById = async (questionId: string): Promise<Question | null> => {
+  if (isGuestMode()) {
+    const snap = await get(ref(database, `publicContent/questions/${questionId}`));
+    return snap.exists() ? fromPublic(questionId, snap.val()) : null;
+  }
   const snapshot = await get(ref(database, `questions/${questionId}`));
   if (!snapshot.exists()) return null;
   const q = snapshot.val() as Question;
