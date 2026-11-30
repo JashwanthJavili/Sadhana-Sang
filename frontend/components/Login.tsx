@@ -34,7 +34,7 @@ const friendlyError = (err: any): string => {
 };
 
 const inputCls =
-  'block h-12 w-full rounded-xl border border-sandal-300 bg-white pl-11 pr-4 text-[15px] text-maroon-900 placeholder:text-maroon-900/35 transition duration-200 focus:border-marigold-400 focus:outline-none focus:ring-4 focus:ring-marigold-400/20';
+  'block h-12 w-full rounded-xl border border-sandal-300 bg-white pl-11 pr-4 text-[15px] text-maroon-900 placeholder:text-maroon-900/35 transition duration-200 focus:border-[#E5B93E] focus:outline-none focus:ring-4 focus:ring-[#F5D77A]/30';
 const iconCls = 'pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-maroon-900/35';
 const secondaryBtn =
   'flex h-12 items-center justify-center gap-2 rounded-xl border border-sandal-300 bg-white text-sm font-semibold text-maroon-900 transition duration-200 hover:bg-sandal-50 active:scale-[0.99] disabled:opacity-60';

@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   Heart,
-  Flower2,
   ChevronDown,
   Mail,
   MessageCircle,
@@ -52,7 +51,14 @@ const Section: React.FC<{ title: string; children: React.ReactNode }> = ({ title
   </section>
 );
 
-const PETALS = ['🌸', '🌺', '🌼', '🌷', '🪷', '🌹'];
+// soft petal tints: blush, rose, cream, gold
+const PETALS = [
+  'linear-gradient(135deg, #FFE3EA, #F7A8BC)',
+  'linear-gradient(135deg, #FFF1D6, #F3C97A)',
+  'linear-gradient(135deg, #FFFFFF, #F9D5DF)',
+  'linear-gradient(135deg, #FFD9E2, #E98AA5)',
+  'linear-gradient(135deg, #FFF8E1, #E8CE8A)',
+];
 
 /** A guru card: large square portrait in a golden frame, with a falling-flower offering */
 const GuruCard: React.FC<{ image: string; name: string; role: string }> = ({ image, name, role }) => {
@@ -69,39 +75,48 @@ const GuruCard: React.FC<{ image: string; name: string; role: string }> = ({ ima
   return (
     <div className="relative overflow-hidden rounded-[32px] bg-white p-3 shadow-card ring-1 ring-sandal-200">
       {/* golden frame + square portrait */}
-      <div className="relative rounded-[28px] bg-gradient-to-br from-marigold-300 via-amber-100 to-brand-400 p-1.5">
+      <div className="relative rounded-[28px] bg-gradient-to-br from-[#E8D5A0] via-[#FBF5E1] to-[#C9A24A] p-1.5">
         <div className={`relative aspect-square w-full overflow-hidden rounded-[22px] bg-sandal-100 ${showing ? 'animate-[portraitGlow_1.6s_ease-out]' : ''}`} key={offered}>
           <img src={image} alt={name} className="h-full w-full object-cover object-top" />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-maroon-900/55 to-transparent" />
-          <p className="absolute bottom-3 left-4 right-4 text-left text-base font-semibold leading-tight text-white drop-shadow">{name}</p>
+          <p className="absolute bottom-3 left-4 right-4 text-center text-base font-semibold leading-tight text-white drop-shadow">{name}</p>
         </div>
 
         {showing && (
           <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[28px]" aria-hidden="true" key={'f' + offered}>
-            {Array.from({ length: 14 }).map((_, i) => {
-              const size = 16 + ((i * 7) % 4) * 4; // 16–28px
+            {Array.from({ length: 22 }).map((_, i) => {
+              const w = 9 + ((i * 5) % 4) * 2.5; // 9–16px wide
               return (
                 <span
                   key={i}
                   className="absolute inset-y-0 motion-reduce:hidden"
                   style={{
-                    left: `${(i * 29 + 6) % 88}%`,
+                    left: `${(i * 37 + 5) % 92}%`,
                     opacity: 0,
-                    animation: `petalDrop ${5 + (i % 4) * 0.7}s cubic-bezier(.35,.1,.45,1) ${(i % 7) * 0.3}s forwards`,
+                    animation: `petalDrop ${6.5 + (i % 5) * 0.8}s cubic-bezier(.3,.15,.5,1) ${(i % 9) * 0.28}s forwards`,
                     willChange: 'transform, opacity',
                   }}
                 >
                   <span
-                    className="inline-block"
+                    className="block"
                     style={
                       {
-                        fontSize: size,
-                        '--dx': `${(i % 2 ? 1 : -1) * (10 + ((i * 11) % 18))}px`,
-                        animation: `petalSway ${2.4 + (i % 3) * 0.5}s ease-in-out infinite alternate`,
+                        '--dx': `${(i % 2 ? 1 : -1) * (14 + ((i * 11) % 22))}px`,
+                        animation: `petalSway ${3 + (i % 4) * 0.6}s ease-in-out infinite alternate`,
                       } as React.CSSProperties
                     }
                   >
-                    {PETALS[i % PETALS.length]}
+                    <span
+                      className="block"
+                      style={{
+                        width: w,
+                        height: w * 1.45,
+                        background: PETALS[i % PETALS.length],
+                        borderRadius: '70% 0 70% 0',
+                        boxShadow: 'inset 0 0 0 0.5px rgba(255,255,255,0.7), 0 1px 2px rgba(120,60,40,0.18)',
+                        animation: `petalTumble ${2.2 + (i % 3) * 0.5}s linear infinite`,
+                      }}
+                    />
                   </span>
                 </span>
               );
@@ -112,8 +127,12 @@ const GuruCard: React.FC<{ image: string; name: string; role: string }> = ({ ima
 
       <div className="px-2 pb-1 pt-3 text-center">
         <p className="text-sm text-maroon-900/60">{role}</p>
-        <button onClick={offer} className="btn-secondary btn-sm mt-3 w-full">
-          <Flower2 size={15} className="text-rose-500" /> Offer flowers
+        <button
+          onClick={offer}
+          className="mt-3 w-full rounded-full border border-[#C9A24A]/60 bg-[#FBF5E1] py-2 text-sm font-semibold text-[#7A5A16] transition hover:bg-[#F6EBC8] active:scale-[0.98]"
+          style={{ minHeight: 0 }}
+        >
+          Offer flowers
         </button>
       </div>
     </div>
@@ -127,14 +146,18 @@ const About: React.FC = () => {
     <div className="mx-auto max-w-2xl animate-fadeIn space-y-8 pb-10">
       <style>{`
         @keyframes petalDrop {
-          0%   { transform: translateY(-15%); opacity: 0 }
-          12%  { opacity: .95 }
-          80%  { opacity: .9 }
+          0%   { transform: translateY(-12%); opacity: 0 }
+          10%  { opacity: .95 }
+          85%  { opacity: .9 }
           100% { transform: translateY(100%); opacity: 0 }
         }
         @keyframes petalSway {
-          from { transform: translateX(calc(var(--dx) * -1)) rotate(-25deg) }
-          to   { transform: translateX(var(--dx)) rotate(25deg) }
+          from { transform: translateX(calc(var(--dx) * -1)) }
+          to   { transform: translateX(var(--dx)) }
+        }
+        @keyframes petalTumble {
+          from { transform: rotateZ(-30deg) rotateX(0deg) rotateY(0deg) }
+          to   { transform: rotateZ(30deg) rotateX(360deg) rotateY(180deg) }
         }
         @keyframes portraitGlow { 0% { filter: brightness(1) } 25% { filter: brightness(1.12) saturate(1.1) } 100% { filter: brightness(1) } }
       `}</style>
