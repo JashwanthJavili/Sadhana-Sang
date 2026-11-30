@@ -3,7 +3,7 @@ import { layoutMantra, typedLines } from '../utils/mantraText';
 
 const FONT_STACK = "Poppins, 'Noto Sans Devanagari', 'Noto Sans Telugu', system-ui, sans-serif";
 const MAX_SIZE = 22;
-const MIN_SIZE = 11;
+const MIN_SIZE = 12;
 const MIN_COMFORT = 15; // in Auto, below this size try 4 lines instead of 2
 
 let canvas: HTMLCanvasElement | null = null;
@@ -80,12 +80,14 @@ const MantraText: React.FC<Props> = ({ text, lines: wanted, className = '', maxS
       }
     }
   }
+  // too long to fit even at the smallest readable size: wrap instead of scrolling sideways
+  const wrap = size < MIN_SIZE;
   size = Math.max(MIN_SIZE, Math.floor(size * 10) / 10);
 
   return (
-    <div ref={box} className={`scrollbar-none w-full overflow-x-auto text-center ${className}`}>
+    <div ref={box} className={`w-full overflow-hidden text-center ${className}`}>
       {lines.map((l, i) => (
-        <div key={i} className="whitespace-nowrap" style={{ fontFamily: FONT_STACK, fontSize: size, lineHeight: l ? 1.55 : 0.7 }}>
+        <div key={i} className={wrap ? 'whitespace-normal break-words' : 'whitespace-nowrap'} style={{ fontFamily: FONT_STACK, fontSize: size, lineHeight: l ? 1.55 : 0.7 }}>
           {l || '\u00a0'}
         </div>
       ))}

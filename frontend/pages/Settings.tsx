@@ -462,35 +462,33 @@ const Settings: React.FC = () => {
   const handleCheckForUpdates = async () => {
     setCheckingUpdate(true);
     try {
-      if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
-        const registration = await navigator.serviceWorker.getRegistration();
-        if (registration) {
-          await registration.update();
-          // Wait a bit for the update check to complete
-          setTimeout(() => {
-            if (registration.waiting) {
-              setUpdateAvailable(true);
-              ask({ title: 'A new version is ready', message: 'The app will reload to update.', confirmLabel: 'Update now' }).then((yes) => {
-                if (!yes) return;
-                registration.waiting?.postMessage({ type: 'SKIP_WAITING' });
-                window.location.reload();
-              });
-            } else {
-              showSuccess('You are on the latest version', `Version ${versionData.version} · ${versionData.buildDate}`);
-            }
-            setCheckingUpdate(false);
-          }, 2000);
-        } else {
-          showInfo('Running in browser mode', `Version ${versionData.version}. Install the app for automatic updates.`);
-          setCheckingUpdate(false);
-        }
-      } else {
-        showInfo('Updates are automatic in browser mode', `Version ${versionData.version}. Refresh the page to get the latest.`);
-        setCheckingUpdate(false);
+      // Ask the server (bypassing every cache) which build is live, and compare it with the build running now
+      const res = await fetch(`/index.html?_=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const html = await res.text();
+      const liveEntry = html.match(/<script[^>]+type="module"[^>]+src="([^"]+)"/)?.[1] || html.match(/<script[^>]+src="([^"]+)"[^>]+type="module"/)?.[1];
+      const runningEntry = document.querySelector('script[type="module"][src]')?.getAttribute('src');
+
+      // Let the service worker fetch its own update at the same time
+      const registration = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : undefined;
+      await registration?.update().catch(() => undefined);
+
+      const hasUpdate = !!registration?.waiting || (!!liveEntry && !!runningEntry && liveEntry !== runningEntry);
+      if (!hasUpdate) {
+        showSuccess('You are on the latest version', `Version ${versionData.version} · ${versionData.buildDate}`);
+        return;
       }
+      setUpdateAvailable(true);
+      const yes = await ask({ title: 'A new version is ready', message: 'The app will reload with the latest changes.', confirmLabel: 'Update now', plain: true });
+      if (!yes) return;
+      registration?.waiting?.postMessage({ type: 'SKIP_WAITING' });
+      // Drop stored copies so nothing old can be served, then load the new build
+      if ('caches' in window) await Promise.all((await caches.keys()).map((k) => caches.delete(k)));
+      window.location.reload();
     } catch (error) {
       console.error('Update check failed:', error);
-      showError('Could not check for updates', 'Please try again.');
+      showError('Could not check for updates', 'Please check your connection and try again.');
+    } finally {
       setCheckingUpdate(false);
     }
   };

@@ -20,7 +20,7 @@ interface Props {
  * clipped by (or drawn behind) the mantra card it belongs to.
  */
 const LangPicker: React.FC<Props> = ({ value, options, onChange, onRequest }) => {
-  const [pos, setPos] = useState<{ top?: number; bottom?: number; right: number } | null>(null);
+  const [pos, setPos] = useState<{ top?: number; bottom?: number; right: number; maxHeight: number } | null>(null);
   const btn = useRef<HTMLButtonElement>(null);
 
   const close = () => setPos(null);
@@ -29,8 +29,10 @@ const LangPicker: React.FC<Props> = ({ value, options, onChange, onRequest }) =>
     const r = btn.current?.getBoundingClientRect();
     if (!r) return;
     const right = Math.max(window.innerWidth - r.right, 8);
-    // open upwards when there is not enough room below
-    setPos(window.innerHeight - r.bottom < 260 ? { bottom: window.innerHeight - r.top + 6, right } : { top: r.bottom + 6, right });
+    // open on the side with more room, and never taller than that room (so no edge is cut off)
+    const below = window.innerHeight - r.bottom - 14;
+    const above = r.top - 14;
+    setPos(below < 260 && above > below ? { bottom: window.innerHeight - r.top + 6, right, maxHeight: above } : { top: r.bottom + 6, right, maxHeight: below });
   };
 
   useEffect(() => {
@@ -79,8 +81,8 @@ const LangPicker: React.FC<Props> = ({ value, options, onChange, onRequest }) =>
             data-lang-menu
             role="listbox"
             aria-label="Choose language"
-            style={{ top: pos.top, bottom: pos.bottom, right: pos.right }}
-            className="fixed z-[110] max-h-[60vh] min-w-[10rem] animate-scale-in overflow-y-auto rounded-2xl bg-white p-1.5 shadow-lift ring-1 ring-sandal-200"
+            style={{ top: pos.top, bottom: pos.bottom, right: pos.right, maxHeight: pos.maxHeight }}
+            className="fixed z-[110] min-w-[10rem] animate-scale-in overflow-y-auto rounded-2xl bg-white p-1.5 shadow-lift ring-1 ring-sandal-200"
           >
             {options.map((l) => {
               const on = l.code === value;

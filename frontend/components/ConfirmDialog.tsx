@@ -9,6 +9,8 @@ export interface AskOptions {
   cancelLabel?: string;
   /** red button for things that cannot be undone */
   danger?: boolean;
+  /** no icon, soft gold button */
+  plain?: boolean;
   /** the person must type this text before they can confirm (e.g. their email) */
   requireText?: string;
 }
@@ -50,10 +52,10 @@ export function useConfirm() {
             style={{ paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}
             className="relative w-full animate-rise-in rounded-t-[28px] bg-white px-6 pt-6 shadow-lift sm:max-w-sm sm:rounded-[28px]"
           >
-            <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${opts.danger ? 'bg-rose-50 text-rose-600' : 'bg-amber-50 text-brand-600'}`}>
+            {!opts.plain && <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${opts.danger ? 'bg-rose-50 text-rose-600' : 'bg-amber-50 text-brand-600'}`}>
               {opts.danger ? <AlertTriangle size={22} /> : <ShieldQuestion size={22} />}
-            </span>
-            <h3 className="mt-4 text-lg font-semibold text-maroon-900">{opts.title}</h3>
+            </span>}
+            <h3 className={`${opts.plain ? '' : 'mt-4 '}text-lg font-semibold text-maroon-900`}>{opts.title}</h3>
             {opts.message && <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-maroon-900/65">{opts.message}</p>}
             {opts.requireText && (
               <label className="mt-4 block">
@@ -74,7 +76,8 @@ export function useConfirm() {
                 type="button"
                 onClick={() => finish(true)}
                 disabled={!canConfirm}
-                className={`w-full justify-center text-center disabled:opacity-40 sm:flex-1 ${opts.danger ? 'inline-flex min-h-[2.75rem] items-center rounded-xl bg-rose-600 px-4 py-2 font-semibold leading-tight text-white transition hover:bg-rose-700 active:scale-[0.98]' : 'btn-primary'}`}
+                className={`w-full justify-center text-center disabled:opacity-40 sm:flex-1 ${opts.danger ? 'inline-flex min-h-[2.75rem] items-center rounded-xl bg-rose-600 px-4 py-2 font-semibold leading-tight text-white transition hover:bg-rose-700 active:scale-[0.98]' : opts.plain ? 'inline-flex min-h-[2.75rem] items-center rounded-xl px-4 py-2 font-semibold leading-tight text-white transition active:scale-[0.98]' : 'btn-primary'}`}
+                style={opts.plain && !opts.danger ? { background: 'linear-gradient(90deg, #C9A24A 0%, #9A7424 100%)' } : undefined}
               >
                 {opts.confirmLabel || 'Confirm'}
               </button>

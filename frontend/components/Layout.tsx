@@ -192,7 +192,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   const renderAccountMenu = (placement: 'up' | 'down') => (
     <div
       className={`absolute z-50 overflow-hidden rounded-2xl bg-white shadow-[0_20px_50px_-15px_rgba(67,27,17,0.35)] ring-1 ring-sandal-300/70 animate-scale-in ${
-        placement === 'up' ? 'inset-x-0 bottom-full mb-2' : 'right-0 top-full mt-2 w-64'
+        placement === 'up' ? 'inset-x-0 bottom-full mb-2 max-h-[calc(100dvh-120px)] overflow-y-auto' : 'right-0 top-full mt-2 w-64'
       }`}
     >
       <div className="flex items-center gap-3 border-b border-sandal-200 px-4 py-3.5">

@@ -67,7 +67,7 @@ const NotificationPrompt: React.FC<{ open: boolean; onClose: () => void }> = ({ 
         style={{ paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}
         className="relative w-full animate-rise-in rounded-t-[28px] bg-white px-6 pt-6 shadow-lift sm:max-w-sm sm:rounded-[28px]"
       >
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-marigold-400 to-brand-500 text-white shadow-glow">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl text-white shadow-soft" style={{ background: 'linear-gradient(135deg, #D9BC6A 0%, #9A7424 100%)' }}>
           <Bell size={26} />
         </div>
         <h3 className="mt-4 text-center text-xl font-semibold text-maroon-900">Stay close to your sangha</h3>
@@ -75,7 +75,7 @@ const NotificationPrompt: React.FC<{ open: boolean; onClose: () => void }> = ({ 
         <ul className="mt-4 space-y-2.5">
           {rows.map(({ Icon, text }) => (
             <li key={text} className="flex items-center gap-3 rounded-2xl bg-sandal-50 px-3.5 py-2.5 text-sm font-medium text-maroon-900/80 ring-1 ring-sandal-200">
-              <Icon size={17} className="shrink-0 text-brand-600" /> {text}
+              <Icon size={17} className="shrink-0 text-[#9A7424]" /> {text}
             </li>
           ))}
         </ul>
@@ -85,7 +85,7 @@ const NotificationPrompt: React.FC<{ open: boolean; onClose: () => void }> = ({ 
             On iPhone, first add Sadhana Sang to your Home Screen (Share → Add to Home Screen), then open it from there to turn on notifications.
           </p>
         ) : (
-          <button type="button" onClick={allow} disabled={busy} className="btn-primary mt-5 h-12 w-full rounded-2xl text-[15px]">
+          <button type="button" onClick={allow} disabled={busy} className="mt-5 h-12 w-full rounded-2xl text-[15px] font-semibold text-white shadow-lg transition active:scale-[0.99] disabled:opacity-60" style={{ background: 'linear-gradient(90deg, #C9A24A 0%, #9A7424 100%)' }}>
             {busy ? 'Turning on…' : 'Allow notifications'}
           </button>
         )}

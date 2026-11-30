@@ -70,6 +70,11 @@
                 });
               });
 
+              // Also check whenever the app comes back to the foreground
+              document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) reg.update();
+              });
+
               // Check immediately on load
               reg.update();
             })
@@ -78,85 +83,38 @@
             });
         });
 
-        // Show update notification
+        // Show update popup
         function showUpdateNotification(reg) {
-          // Create update banner
-          const updateBanner = document.createElement('div');
-          updateBanner.id = 'update-banner';
-          updateBanner.style.cssText = `
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 9999;
-            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
-            color: white;
-            padding: 12px 16px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            animation: slideDown 0.3s ease-out;
-          `;
-
-          updateBanner.innerHTML = `
-            <div style="flex: 1; display: flex; align-items: center; gap: 8px;">
-              <span style="font-size: 20px;">🎉</span>
-              <div>
-                <div style="font-weight: 600; font-size: 14px;">New Version Available!</div>
-                <div style="font-size: 12px; opacity: 0.9;">Update now to get the latest features</div>
+          if (document.getElementById('update-banner')) return;
+          const overlay = document.createElement('div');
+          overlay.id = 'update-banner';
+          overlay.setAttribute('role', 'alertdialog');
+          overlay.setAttribute('aria-modal', 'true');
+          overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(67,27,17,0.35);backdrop-filter:blur(2px);animation:ssFade .25s ease-out;font-family:Poppins,system-ui,sans-serif;';
+          overlay.innerHTML = `
+            <div style="width:100%;max-width:360px;background:#fff;border-radius:28px;padding:24px;box-shadow:0 24px 60px -15px rgba(67,27,17,0.4);animation:ssRise .3s ease-out;">
+              <h3 style="margin:0;font-size:18px;font-weight:600;color:#431b11;">A new version is ready</h3>
+              <p style="margin:8px 0 0;font-size:14px;line-height:1.55;color:rgba(67,27,17,0.65);">Update now to get the latest improvements. The app will reload.</p>
+              <div style="margin-top:22px;display:flex;gap:8px;">
+                <button id="dismiss-btn" style="flex:1;height:44px;border-radius:14px;border:1px solid #e7dcc8;background:#fff;color:#431b11;font-size:14px;font-weight:500;cursor:pointer;">Later</button>
+                <button id="update-btn" style="flex:1;height:44px;border-radius:14px;border:none;background:linear-gradient(90deg,#C9A24A 0%,#9A7424 100%);color:#fff;font-size:14px;font-weight:600;cursor:pointer;">Update now</button>
               </div>
-            </div>
-            <button id="update-btn" style="
-              background: white;
-              color: #ea580c;
-              border: none;
-              padding: 8px 16px;
-              border-radius: 6px;
-              font-weight: 600;
-              font-size: 14px;
-              cursor: pointer;
-              white-space: nowrap;
-              box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-            ">Update Now</button>
-            <button id="dismiss-btn" style="
-              background: transparent;
-              color: white;
-              border: 1px solid rgba(255,255,255,0.5);
-              padding: 8px 12px;
-              border-radius: 6px;
-              font-size: 12px;
-              cursor: pointer;
-              white-space: nowrap;
-            ">Later</button>
-          `;
+            </div>`;
 
-          // Add animation
           const style = document.createElement('style');
-          style.textContent = `
-            @keyframes slideDown {
-              from { transform: translateY(-100%); }
-              to { transform: translateY(0); }
-            }
-          `;
+          style.textContent = '@keyframes ssFade{from{opacity:0}to{opacity:1}}@keyframes ssRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}';
           document.head.appendChild(style);
+          document.body.appendChild(overlay);
 
-          document.body.appendChild(updateBanner);
-
-          // Update button click
           document.getElementById('update-btn').addEventListener('click', () => {
-            const waiting = reg.waiting;
-            if (waiting) {
-              waiting.postMessage({ type: 'SKIP_WAITING' });
-              updateBanner.remove();
-            }
+            overlay.remove();
+            if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+            else window.location.reload();
           });
 
-          // Dismiss button click
           document.getElementById('dismiss-btn').addEventListener('click', () => {
-            updateBanner.remove();
-            // Show again after 1 hour
+            overlay.remove();
+            // Ask again after 1 hour
             setTimeout(() => showUpdateNotification(reg), 60 * 60 * 1000);
           });
         }
