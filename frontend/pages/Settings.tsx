@@ -20,7 +20,7 @@ import {
   UserX,
   ShieldAlert,
   ChevronRight,
-  Flower2,
+  UserRound,
   Compass,
   Bell,
   Eye,
@@ -46,6 +46,7 @@ import { db, auth } from '../services/firebase';
 import { signOut } from 'firebase/auth';
 import LoadingSpinner from '../components/LoadingSpinner';
 import Avatar from '../components/Avatar';
+import { known } from '../utils/profileText';
 
 // @ts-ignore
 import versionData from '../version.json';
@@ -377,7 +378,8 @@ const Settings: React.FC = () => {
   /* ----- Profile ----- */
 
   const handleEdit = () => {
-    setEditedSettings({ ...settings! });
+    // placeholders like "N/A" open as empty fields
+    setEditedSettings({ ...settings!, guruName: known(settings!.guruName), iskconCenter: known(settings!.iskconCenter) });
     setIsEditing(true);
   };
 
@@ -394,8 +396,9 @@ const Settings: React.FC = () => {
         // Optimistic update via context - instant UI, background sync
         await updateUserSettings({
           userName: editedSettings.userName,
-          guruName: editedSettings.guruName,
-          iskconCenter: editedSettings.iskconCenter,
+          // stored as N/A when left empty (other parts of the app expect a value); never shown
+          guruName: known(editedSettings.guruName) || 'N/A',
+          iskconCenter: known(editedSettings.iskconCenter) || 'N/A',
           gender: editedSettings.gender,
           city: editedSettings.city || '',
           sankalpa: editedSettings.sankalpa || '',
@@ -650,7 +653,9 @@ const Settings: React.FC = () => {
 
   const displayName = settings.userName || user?.displayName || 'Devotee';
   const genderLabel = settings.gender === 'male' ? 'Prabhuji' : settings.gender === 'female' ? 'Mataji' : '';
-  const profileLine = [genderLabel, settings.iskconCenter].filter(Boolean).join(' · ');
+  const guide = known(settings.guruName);
+  const temple = known(settings.iskconCenter);
+  const profileLine = [genderLabel, temple].filter(Boolean).join(' · ');
 
   return (
     <div className="mx-auto w-full max-w-2xl animate-rise-in space-y-6 pb-10">
@@ -661,10 +666,12 @@ const Settings: React.FC = () => {
           <div className="min-w-0 flex-1">
             <p className="break-words text-lg font-bold leading-tight text-maroon-900">{displayName}</p>
             {profileLine && <p className="mt-0.5 break-words text-sm text-maroon-900/60">{profileLine}</p>}
-            <p className="mt-1 flex items-start gap-1.5 text-xs text-maroon-900/55">
-              <Flower2 size={13} className="mt-0.5 shrink-0 text-marigold-500" />
-              <span className="min-w-0 break-words">{settings.guruName ? `Guided by ${settings.guruName}` : 'Spiritual guide not set'}</span>
-            </p>
+            {guide && <p className="mt-1 break-words text-xs text-maroon-900/55">Guided by {guide}</p>}
+            {(!guide || !temple) && !isGuest && (
+              <button type="button" onClick={handleEdit} className="mt-1 text-left text-xs font-semibold text-[#B8860B] hover:underline" style={{ minHeight: 0 }}>
+                {!guide && !temple ? 'Add your spiritual guide and temple' : !guide ? 'Add your spiritual guide' : 'Add your temple'}
+              </button>
+            )}
             {user?.email && !isGuest && <p className="mt-1 break-all text-xs text-maroon-900/45">{user.email}</p>}
           </div>
         </div>
@@ -906,7 +913,7 @@ const Settings: React.FC = () => {
             />
           </ChoiceRow>
           <Row
-            icon={Flower2}
+            icon={UserRound}
             label="Show spiritual guide"
             helper="Let other devotees see your guide"
             right={<Toggle label="Show spiritual guide" checked={privacy.showGuruName} onChange={(v) => setPrivacy({ ...privacy, showGuruName: v })} />}

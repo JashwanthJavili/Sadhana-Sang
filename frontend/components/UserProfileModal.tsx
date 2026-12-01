@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { UserProfile } from '../types/chat';
 import { X, MessageCircle, MapPin, Calendar, BookOpen, UserRound } from 'lucide-react';
 import Avatar from './Avatar';
+import { known } from '../utils/profileText';
 
 interface UserProfileModalProps {
   profile: UserProfile | null;
@@ -14,7 +15,6 @@ interface UserProfileModalProps {
   showStatus?: boolean;
 }
 
-const known = (v?: string) => (v && v.toLowerCase() !== 'n/a' && v !== 'Not Specified' ? v : '');
 
 const timeAgo = (ts: number) => {
   const s = Math.floor((Date.now() - ts) / 1000);
@@ -31,8 +31,8 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({ profile, isOpen, on
   const showCenter = profile.showIskconCenter !== false;
 
   const rows = [
-    showGuru && { Icon: UserRound, label: 'Spiritual guide', value: known(profile.guruName) || 'Not shared' },
-    showCenter && { Icon: MapPin, label: 'Temple', value: known(profile.iskconCenter) || 'Not shared' },
+    showGuru && known(profile.guruName) && { Icon: UserRound, label: 'Spiritual guide', value: known(profile.guruName) },
+    showCenter && known(profile.iskconCenter) && { Icon: MapPin, label: 'Temple', value: known(profile.iskconCenter) },
     profile.createdAt && { Icon: Calendar, label: 'Joined', value: new Date(profile.createdAt).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) },
   ].filter(Boolean) as { Icon: React.ComponentType<any>; label: string; value: string }[];
 

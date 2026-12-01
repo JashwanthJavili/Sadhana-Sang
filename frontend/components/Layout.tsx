@@ -27,6 +27,7 @@ import ConnectionRequestsIcon from './ConnectionRequestsIcon';
 import AppGuide, { START_GUIDE_EVENT, GUIDE_DONE_EVENT } from './AppGuide';
 import BackgroundMusic from './BackgroundMusic';
 import Avatar from './Avatar';
+import { known } from '../utils/profileText';
 import MalaIcon from './MalaIcon';
 import { NAV_GROUPS, ACCOUNT_ITEMS, ADMIN_EMAIL, NavItem, getPageMeta } from './navigation';
 import { useSyncChatProfile } from '../hooks/useSyncChatProfile';
@@ -182,7 +183,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
   const plainName = settings?.userName || user.displayName || 'Devotee';
   const displayName = plainName;
-  const subtitle = isGuest ? 'Guest mode' : settings?.iskconCenter || user.email || '';
+  const subtitle = isGuest ? 'Guest mode' : known(settings?.iskconCenter) || user.email || '';
   const { title: pageTitle, section: pageSection } = getPageMeta(location.pathname);
   const isChatRoute = location.pathname.startsWith('/chat/');
 
