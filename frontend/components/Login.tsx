@@ -35,7 +35,7 @@ const friendlyError = (err: any): string => {
 };
 
 const inputCls =
-  'block h-12 w-full rounded-xl border border-sandal-300 bg-white pl-11 pr-4 text-[15px] text-maroon-900 placeholder:text-maroon-900/35 transition duration-200 focus:border-[#E5B93E] focus:outline-none focus:ring-4 focus:ring-[#F5D77A]/30';
+  'block h-12 w-full rounded-xl border border-sandal-300 bg-white pl-11 pr-4 text-[15px] text-maroon-900 placeholder:text-[#7A6A64] transition duration-200 focus:border-[#8C5D3A] focus:outline-none focus:ring-4 focus:ring-[#D6A878]/30';
 const iconCls = 'pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-maroon-900/35';
 const secondaryBtn =
   'flex h-12 items-center justify-center gap-2 rounded-xl border border-sandal-300 bg-white text-sm font-semibold text-maroon-900 transition duration-200 hover:bg-sandal-50 active:scale-[0.99] disabled:opacity-60';
@@ -112,7 +112,7 @@ const Login: React.FC = () => {
 
       <section className="flex justify-center px-4 py-8 lg:items-center lg:px-14">
         <div className="w-full max-w-[420px] animate-rise-in overflow-hidden rounded-3xl bg-white shadow-soft ring-1 ring-sandal-200">
-          <div className="bg-gradient-to-br from-amber-50 via-white to-orange-50 px-6 pb-5 pt-7 text-center sm:px-8">
+          <div className="bg-gradient-to-br from-brand-50 via-white to-brand-100 px-6 pb-5 pt-7 text-center sm:px-8">
             <img src="/logo.png" alt="" aria-hidden="true" className="mx-auto mb-2 h-24 w-24 rounded-full object-cover shadow-soft ring-1 ring-sandal-200" />
             <p className="font-elegant text-3xl font-semibold text-maroon-900">Sadhana Sang</p>
             <p className="mt-1 text-sm text-maroon-900/60">Practise, learn and grow together in devotion.</p>
@@ -131,7 +131,7 @@ const Login: React.FC = () => {
                   type="button"
                   onClick={() => switchMode(m)}
                   className={`relative z-10 h-10 rounded-lg text-sm font-semibold transition-colors duration-300 ${
-                    mode === m ? 'text-brand-700' : 'text-maroon-900/55 hover:text-maroon-900/80'
+                    mode === m ? 'text-brand-700' : 'text-[#6B5D58] hover:text-maroon-900/80'
                   }`}
                 >
                   {m === 'signin' ? 'Sign in' : 'Create account'}
@@ -181,7 +181,7 @@ const Login: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowPassword((s) => !s)}
-                  className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-maroon-900/40 transition hover:bg-sandal-100 hover:text-maroon-700"
+                  className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[#6B5D58] transition hover:bg-sandal-100 hover:text-maroon-700"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                   style={{ minHeight: 0 }}
                 >
@@ -222,7 +222,7 @@ const Login: React.FC = () => {
               </button>
             </form>
 
-            <div className="my-5 flex items-center gap-3 text-xs text-maroon-900/55">
+            <div className="my-5 flex items-center gap-3 text-xs text-[#6B5D58]">
               <span className="h-px flex-1 bg-sandal-200" />
               or
               <span className="h-px flex-1 bg-sandal-200" />
@@ -238,7 +238,7 @@ const Login: React.FC = () => {
                 Continue with Google
               </button>
               <button onClick={handleGuest} disabled={disabled} className={`${secondaryBtn} text-maroon-900/70`}>
-                {busy === 'guest' ? <Loader2 size={18} className="animate-spin text-brand-600" /> : <UserCircle size={18} className="text-maroon-900/50" />}
+                {busy === 'guest' ? <Loader2 size={18} className="animate-spin text-brand-600" /> : <UserCircle size={18} className="text-[#6B5D58]" />}
                 Continue as guest
               </button>
             </div>

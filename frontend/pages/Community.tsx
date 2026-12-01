@@ -302,7 +302,7 @@ const Community: React.FC = () => {
           <button
             onClick={() => handleRemoveConnection(profile.uid, profile.userName)}
             disabled={removingConnection === profile.uid}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-maroon-900/45 ring-1 ring-sandal-200 transition hover:bg-sandal-100 hover:text-maroon-700 disabled:opacity-40"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#6B5D58] ring-1 ring-sandal-200 transition hover:bg-sandal-100 hover:text-maroon-700 disabled:opacity-40"
             title="Remove connection"
             aria-label="Remove connection"
             style={{ minHeight: 0 }}
@@ -327,7 +327,7 @@ const Community: React.FC = () => {
     if (!canSendRequestTo(profile, userSettings?.gender)) {
       return (
         <div className="flex gap-2">
-          <span className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-sandal-50 px-3 text-center text-xs font-semibold text-maroon-900/55 ring-1 ring-sandal-200">
+          <span className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-sandal-50 px-3 text-center text-xs font-semibold text-[#6B5D58] ring-1 ring-sandal-200">
             Not accepting requests
           </span>
           {sideMessageBtn}
@@ -372,7 +372,7 @@ const Community: React.FC = () => {
               aria-selected={view === t.id}
               onClick={() => setView(t.id)}
               className={`flex h-10 min-w-0 items-center justify-center gap-1.5 rounded-xl px-1.5 text-[13.5px] font-semibold transition-colors duration-200 motion-reduce:transition-none sm:px-4 sm:text-sm ${
-                view === t.id ? 'bg-white text-maroon-900 shadow-soft' : 'text-maroon-900/55 hover:text-maroon-900'
+                view === t.id ? 'bg-white text-maroon-900 shadow-soft' : 'text-[#6B5D58] hover:text-maroon-900'
               }`}
               style={{ minHeight: 0 }}
             >
@@ -380,7 +380,7 @@ const Community: React.FC = () => {
               {t.id === 'connected' && t.count > 0 && (
                 <span
                   className={`flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full px-1 text-[10.5px] font-bold leading-none ${
-                    view === t.id ? 'bg-brand-100 text-brand-700' : 'bg-white/70 text-maroon-900/50'
+                    view === t.id ? 'bg-brand-100 text-brand-700' : 'bg-white/70 text-[#6B5D58]'
                   }`}
                 >
                   {t.count}
@@ -407,7 +407,7 @@ const Community: React.FC = () => {
 
       {/* Online filter + search (search is an icon until tapped) */}
       <div className="mt-3 flex items-center justify-between gap-2">
-        <p className="hidden min-w-0 truncate pl-1 text-xs font-medium text-maroon-900/50 min-[400px]:block">
+        <p className="hidden min-w-0 truncate pl-1 text-xs font-medium text-[#6B5D58] min-[400px]:block">
           {view === 'connected' ? 'Your connections' : 'Devotees in the community'}
         </p>
         <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
@@ -481,11 +481,11 @@ const Community: React.FC = () => {
                     <div className="min-w-0 flex-1">
                       <h3 className="truncate text-[15px] font-semibold leading-tight text-maroon-900">{profile.userName || 'Devotee'}</h3>
                       {canSeeStatus(profile) ? (
-                        <p className={`mt-0.5 truncate text-xs leading-tight ${profile.isOnline ? 'font-medium text-brand-700' : 'text-maroon-900/50'}`}>
+                        <p className={`mt-0.5 truncate text-xs leading-tight ${profile.isOnline ? 'font-medium text-brand-700' : 'text-[#6B5D58]'}`}>
                           {profile.isOnline ? 'Online now' : profile.lastSeen ? `Active ${getTimeAgo(profile.lastSeen)}` : 'Connected'}
                         </p>
                       ) : (
-                        <p className="mt-0.5 flex min-w-0 items-center gap-1 text-xs leading-tight text-maroon-900/50">
+                        <p className="mt-0.5 flex min-w-0 items-center gap-1 text-xs leading-tight text-[#6B5D58]">
                           {temple && <MapPin size={11} className="shrink-0" />}
                           <span className="truncate">{temple || 'Devotee'}</span>
                         </p>
@@ -523,7 +523,7 @@ const Community: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setOpenUid(open ? null : profile.uid)}
-                    className="flex h-9 w-8 shrink-0 items-center justify-center rounded-full text-maroon-900/40 transition-colors hover:bg-sandal-100 hover:text-maroon-800"
+                    className="flex h-9 w-8 shrink-0 items-center justify-center rounded-full text-[#6B5D58] transition-colors hover:bg-sandal-100 hover:text-maroon-800"
                     aria-label={open ? 'Collapse' : 'Expand'}
                     style={{ minHeight: 0 }}
                   >
@@ -551,7 +551,7 @@ const Community: React.FC = () => {
                             </span>
                           </p>
                         )}
-                        {!teacher && !temple && <p className="text-maroon-900/45">No details shared yet</p>}
+                        {!teacher && !temple && <p className="text-[#6B5D58]">No details shared yet</p>}
                       </div>
                       {profile.bio && (
                         <p className="rounded-xl bg-sandal-50 px-3 py-2 text-[13px] italic leading-relaxed text-maroon-900/65 ring-1 ring-sandal-200/60">“{profile.bio}”</p>

@@ -15,6 +15,9 @@ export async function clearAllChats(): Promise<void> {
     await remove(messagesRef);
     console.log('✓ Cleared all chat messages');
 
+    for (const node of ['messages', 'userChats', 'typing']) await remove(ref(database, node));
+    console.log('✓ Cleared messages, chat index and typing state');
+
     // Remove all chat lists
     const chatsRef = ref(database, 'chats');
     await remove(chatsRef);

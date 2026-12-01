@@ -6,6 +6,7 @@ export default defineConfig(({ mode }) => {
     const env = loadEnv(mode, '.', '');
     // Unique per build: the app compares it with /version.json to detect a new release
     const buildId = String(Date.now());
+    const buildDate = new Date().toISOString().slice(0, 10);
     return {
       server: {
         port: 3000,
@@ -21,6 +22,7 @@ export default defineConfig(({ mode }) => {
         },
       ],
       define: {
+        __BUILD_DATE__: JSON.stringify(buildDate),
         __BUILD_ID__: JSON.stringify(mode === 'production' ? buildId : 'dev'),
         'process.env.API_KEY': JSON.stringify(env.GEMINI_API_KEY),
         'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY)

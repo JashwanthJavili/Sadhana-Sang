@@ -170,11 +170,11 @@ const FeedbackModal: React.FC<FeedbackModalProps> = ({ onClose, initialRating = 
             <div className="flex items-start justify-between gap-3 px-6 pb-2 pt-5 sm:pt-6">
               <div>
                 <h2 className="font-elegant text-[1.75rem] font-semibold leading-tight text-maroon-900">{t.title}</h2>
-                <p className="mt-1 text-sm text-maroon-900/55">{t.subtitle}</p>
+                <p className="mt-1 text-sm text-[#6B5D58]">{t.subtitle}</p>
               </div>
               <button
                 onClick={close}
-                className="-mr-2 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-maroon-900/40 transition hover:bg-sandal-200/70 hover:text-maroon-800"
+                className="-mr-2 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#6B5D58] transition hover:bg-sandal-200/70 hover:text-maroon-800"
                 aria-label="Close"
               >
                 <X size={19} />
@@ -239,7 +239,7 @@ const FeedbackModal: React.FC<FeedbackModalProps> = ({ onClose, initialRating = 
                   placeholder={t.messagePlaceholder}
                   rows={3}
                   maxLength={1000}
-                  className="block w-full resize-none rounded-2xl border border-sandal-300/80 bg-white/80 px-4 py-3 text-sm text-maroon-900 placeholder:text-maroon-900/35 transition focus:border-marigold-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-marigold-400/20"
+                  className="block w-full resize-none rounded-2xl border border-sandal-300/80 bg-white/80 px-4 py-3 text-sm text-maroon-900 placeholder:text-[#7A6A64] transition focus:border-marigold-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-marigold-400/20"
                 />
                 {message.length > 0 && (
                   <span className="absolute bottom-2.5 right-3 text-[11px] text-maroon-900/35">{message.length}/1000</span>

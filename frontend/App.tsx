@@ -412,7 +412,7 @@ function AppContent() {
                     return (
                       <div key={version.version} className="border-l-2 border-stone-200 pl-3">
                         <p className="text-sm font-semibold text-stone-800">
-                          v{version.version} <span className="font-normal text-stone-400">· {version.date}</span>
+                          v{version.version} <span className="font-normal text-[#7A6A64]">· {version.date}</span>
                         </p>
                         <ul className="mt-1 space-y-0.5 text-xs text-stone-600">
                           {filteredFeatures.map((feature, idx) => (

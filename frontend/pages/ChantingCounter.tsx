@@ -437,7 +437,7 @@ export default function ChantingCounter() {
       <span key={pulse} className={`font-semibold leading-none tabular-nums text-maroon-900 animate-[japaPop_160ms_ease-out] ${big ? 'text-8xl' : 'text-6xl'}`}>
         {live.beads}
       </span>
-      <span className="mt-1.5 text-xs font-medium text-maroon-900/50">
+      <span className="mt-1.5 text-xs font-medium text-[#6B5D58]">
         of {settings.perRound}
       </span>
     </>
@@ -462,7 +462,7 @@ export default function ChantingCounter() {
             aria-label="Beads — tap to set the count"
             style={{ minHeight: 0 }}
           >
-            <p className="text-xs font-medium text-maroon-900/55">Beads</p>
+            <p className="text-xs font-medium text-[#6B5D58]">Beads</p>
             <p className="mt-1 truncate text-2xl font-semibold tabular-nums text-maroon-900">
               {pad(todayTotal, 3)}
               <span className="px-0.5 text-maroon-900/30">:</span>
@@ -481,7 +481,7 @@ export default function ChantingCounter() {
             aria-label="Time — tap to start or pause, hold to reset"
             style={{ minHeight: 0 }}
           >
-            <p className="flex items-center gap-1.5 text-xs font-medium text-maroon-900/55">
+            <p className="flex items-center gap-1.5 text-xs font-medium text-[#6B5D58]">
               Time {runStart && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-500" />}
             </p>
             <p className="mt-1 truncate text-2xl font-semibold tabular-nums text-maroon-900">{clock(timeMs)}</p>
@@ -489,7 +489,7 @@ export default function ChantingCounter() {
         </div>
         {goal > 0 && (
           <div className="border-t border-sandal-200/70 px-4 py-2.5">
-            <div className="flex items-center justify-between gap-2 text-xs text-maroon-900/55">
+            <div className="flex items-center justify-between gap-2 text-xs text-[#6B5D58]">
               <span>Daily goal</span>
               <span className="font-medium text-maroon-900/70">{left ? `${todayTotal} of ${goal} rounds` : 'Reached for today'}</span>
             </div>
@@ -502,13 +502,13 @@ export default function ChantingCounter() {
           type="button"
           onClick={() => setShowInfo((v) => !v)}
           aria-expanded={showInfo}
-          className="flex w-full items-center justify-between border-t border-sandal-200/70 px-4 py-2 text-left text-xs font-medium text-maroon-900/55 transition active:bg-sandal-50"
+          className="flex w-full items-center justify-between border-t border-sandal-200/70 px-4 py-2 text-left text-xs font-medium text-[#6B5D58] transition active:bg-sandal-50"
           style={{ minHeight: 0 }}
         >
           <span className="flex items-center gap-1.5">
             <Info size={14} /> What do these mean?
           </span>
-          <span className={`text-maroon-900/40 transition-transform ${showInfo ? 'rotate-180' : ''}`}>▾</span>
+          <span className={`text-[#6B5D58] transition-transform ${showInfo ? 'rotate-180' : ''}`}>▾</span>
         </button>
         {showInfo && (
           <div className="animate-fadeIn space-y-1.5 border-t border-sandal-200/70 bg-sandal-50/60 px-4 py-3 text-xs leading-relaxed text-maroon-900/70">
@@ -541,7 +541,7 @@ export default function ChantingCounter() {
           </TapCircle>
         </button>
 
-        <p className="mt-3 h-4 text-center text-xs text-maroon-900/45">{!hasCount ? 'Tap the circle to start counting' : ''}</p>
+        <p className="mt-3 h-4 text-center text-xs text-[#6B5D58]">{!hasCount ? 'Tap the circle to start counting' : ''}</p>
 
         <div className="mt-3 grid grid-cols-2 gap-2">
           <button
@@ -572,7 +572,7 @@ export default function ChantingCounter() {
             <div className="h-4 animate-pulse rounded bg-sandal-100" />
           </div>
         )}
-        {sessionsLoaded && recent.length === 0 && <p className="py-4 text-center text-sm text-maroon-900/55">No recent activity</p>}
+        {sessionsLoaded && recent.length === 0 && <p className="py-4 text-center text-sm text-[#6B5D58]">No recent activity</p>}
         <ul className="mt-1 divide-y divide-sandal-200/70">
           {recent.map((s) => (
             <li key={s.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
@@ -581,7 +581,7 @@ export default function ChantingCounter() {
               </span>
               <span className="shrink-0 text-right font-semibold text-maroon-900">
                 {s.rounds > 0 ? `${s.rounds} round${s.rounds === 1 ? '' : 's'}` : `${s.beads} beads`}
-                {s.duration ? <span className="ml-1.5 font-normal text-maroon-900/45">({mins(s.duration)})</span> : null}
+                {s.duration ? <span className="ml-1.5 font-normal text-[#6B5D58]">({mins(s.duration)})</span> : null}
               </span>
             </li>
           ))}
@@ -620,7 +620,7 @@ export default function ChantingCounter() {
                 </TapCircle>
               </div>
             </div>
-            <p className="pb-8 text-center text-sm text-maroon-900/45">Tap the circle to count</p>
+            <p className="pb-8 text-center text-sm text-[#6B5D58]">Tap the circle to count</p>
           </div>,
           document.body
         )}
@@ -644,7 +644,7 @@ export default function ChantingCounter() {
               <div className="space-y-5">
                 <div>
                   <p className="text-sm font-semibold text-maroon-900">Daily goal</p>
-                  <p className="mb-2 text-xs text-maroon-900/50">Optional — choose what feels right for you</p>
+                  <p className="mb-2 text-xs text-[#6B5D58]">Optional — choose what feels right for you</p>
                   <div className="flex flex-wrap gap-2">
                     {[0, 1, 2, 4, 8, 16].map((n) => (
                       <button
@@ -733,7 +733,7 @@ export default function ChantingCounter() {
                   <X size={18} />
                 </button>
               </div>
-              <p className="mb-2 text-xs text-maroon-900/50">Scroll to choose rounds and the bead you are on.</p>
+              <p className="mb-2 text-xs text-[#6B5D58]">Scroll to choose rounds and the bead you are on.</p>
               <WheelGroup>
                 <Wheel
                   label="Rounds"
@@ -745,7 +745,7 @@ export default function ChantingCounter() {
                     setLive({ ...liveRef.current, rounds, laps: liveRef.current.laps.slice(0, rounds) });
                   }}
                 />
-                <span className="relative px-1 text-xl font-semibold text-maroon-900/40">:</span>
+                <span className="relative px-1 text-xl font-semibold text-[#6B5D58]">:</span>
                 <Wheel
                   label="Beads"
                   width={96}
@@ -754,7 +754,7 @@ export default function ChantingCounter() {
                   onChange={(v) => setLive({ ...liveRef.current, beads: Number(v) })}
                 />
               </WheelGroup>
-              <div className="mt-1 flex justify-around text-xs font-medium text-maroon-900/45">
+              <div className="mt-1 flex justify-around text-xs font-medium text-[#6B5D58]">
                 <span>Rounds</span>
                 <span>Beads</span>
               </div>

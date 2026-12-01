@@ -2,7 +2,7 @@ import { getJapaGoal } from '../utils/japaGoal';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ref, get } from 'firebase/database';
-import { PenLine, ChevronRight, ArrowRight, Flame, BookOpen, CalendarDays } from 'lucide-react';
+import { PenLine, ChevronRight, ArrowRight, Flame, Heart, Users, MessagesSquare } from 'lucide-react';
 import { useEkadashiCalendar } from '../components/ekadashi/useEkadashiCalendar';
 import { ekadashiName } from '../components/ekadashi/shared';
 import { paranaLabel } from '../utils/ekadashi/merge';
@@ -13,7 +13,6 @@ import { DailyEntry } from '../types';
 import { useAuth } from '../contexts/AuthContext';
 import { useUserData } from '../contexts/UserDataContext';
 import { PageLoader } from '../components/LoadingScreen';
-import MalaIcon from '../components/MalaIcon';
 import { localDateKey, shiftDateKey, parseDateKey, daysUntil } from '../utils/date';
 // @ts-ignore
 import heroImage from '../utils/Images/krishna-embrace.jpg';
@@ -234,9 +233,9 @@ const Dashboard: React.FC = () => {
 
   const quickLinks = [
     { to: '/planner', label: 'Planner', icon: <PenLine size={18} /> },
-    { to: '/chanting', label: 'Chanting', icon: <MalaIcon size={18} /> },
-    { to: '/slokas', label: 'Slokas', icon: <BookOpen size={18} /> },
-    { to: '/festivals', label: 'Calendar', icon: <CalendarDays size={18} /> },
+    { to: '/journal', label: 'Journal', icon: <Heart size={18} /> },
+    { to: '/community', label: 'Devotees', icon: <Users size={18} /> },
+    { to: '/questions', label: 'Forum', icon: <MessagesSquare size={18} /> },
   ];
 
   /* -------------------------------- render -------------------------------- */
@@ -253,7 +252,7 @@ const Dashboard: React.FC = () => {
         />
         <div className="relative p-4 sm:p-6">
           <div className="max-w-[62%] sm:max-w-md">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brand-700/80">{dateLabel}</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brand-600">{dateLabel}</p>
             <h1 className="mt-1.5 break-words text-2xl font-semibold leading-tight sm:text-[28px]">
               {timeGreeting}, {name}
             </h1>
@@ -279,7 +278,7 @@ const Dashboard: React.FC = () => {
                 cy="18"
                 r="15.5"
                 fill="none"
-                stroke="#C28D5C"
+                stroke="#8C5D3A"
                 strokeWidth="3.5"
                 strokeLinecap="round"
                 strokeDasharray={`${goal > 0 ? Math.min(roundsToday / goal, 1) * 97.4 : roundsToday > 0 ? 97.4 : 0} 97.4`}
@@ -288,7 +287,7 @@ const Dashboard: React.FC = () => {
             </svg>
             <span className="absolute inset-0 flex flex-col items-center justify-center leading-none">
               <span className="text-lg font-semibold tabular-nums text-maroon-900">{roundsToday}</span>
-              {goal > 0 && <span className="text-[9px] font-medium text-maroon-900/45">/ {goal}</span>}
+              {goal > 0 && <span className="text-[9px] font-medium text-[#6B5D58]">/ {goal}</span>}
             </span>
           </div>
           <div className="min-w-0 flex-1">
@@ -300,7 +299,7 @@ const Dashboard: React.FC = () => {
                 </span>
               )}
             </div>
-            <p className="mt-0.5 truncate text-xs text-maroon-900/55">
+            <p className="mt-0.5 truncate text-xs text-[#6B5D58]">
               {goal > 0
                 ? roundsToday >= goal
                   ? `Goal of ${goal} reached`
@@ -338,7 +337,7 @@ const Dashboard: React.FC = () => {
           className="group block animate-rise-in rounded-3xl bg-white p-4 shadow-soft ring-1 ring-sandal-200 transition hover:-translate-y-0.5 hover:ring-brand-300 sm:p-5"
           style={{ minHeight: 0 }}
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brand-700/80">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brand-600">
             Coming up · {nextItem.kind === 'ekadashi' ? 'Ekadashi' : 'Festival'}
           </p>
           <div className="mt-2 flex items-start justify-between gap-3">
@@ -351,15 +350,15 @@ const Dashboard: React.FC = () => {
             {formatDate(nextItem.date)}
           </p>
           {nextItem.parana && (
-            <p className="mt-2 break-words text-xs text-maroon-900/55">
+            <p className="mt-2 break-words text-xs text-[#6B5D58]">
               Break fast: {nextItem.parana.start}
-              {nextItem.parana.end ? ` - ${nextItem.parana.end}` : ''}
+              {nextItem.parana.end ? ` - ${nextItem.parana.end}` : ''} · {ekadashi.location.name}
             </p>
           )}
           {nextItem.note && <p className="mt-1.5 line-clamp-1 break-words text-sm text-maroon-900/60">{nextItem.note}</p>}
         </Link>
       ) : (
-        <p className="animate-rise-in rounded-2xl bg-sandal-50 px-4 py-3 text-sm text-maroon-900/55 ring-1 ring-sandal-200">
+        <p className="animate-rise-in rounded-2xl bg-sandal-50 px-4 py-3 text-sm text-[#6B5D58] ring-1 ring-sandal-200">
           No upcoming dates yet.
         </p>
       )}

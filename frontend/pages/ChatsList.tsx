@@ -6,7 +6,7 @@ import { getUserChats, getLastMessagePreview } from '../services/chat';
 import { Search, UserPlus, Lock, X, Users, MessageCircle, CheckCheck } from 'lucide-react';
 import Avatar from '../components/Avatar';
 import { PageLoader } from '../components/LoadingScreen';
-import { isEncrypted } from '../services/encryption';
+import { isChatCiphertext } from '../services/e2ee';
 import { getUserConnections } from '../services/connections';
 
 const isBlank = (v?: string) => !v || v.toLowerCase() === 'n/a' || v === 'Not Specified';
@@ -22,7 +22,7 @@ const timeLabel = (ts: number) => {
 
 const seg = (active: boolean) =>
   `relative inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[10px] px-4 text-sm font-semibold transition-colors duration-200 motion-reduce:transition-none sm:flex-none ${
-    active ? 'bg-white text-maroon-900 shadow-soft' : 'text-maroon-900/55 hover:text-maroon-900'
+    active ? 'bg-white text-maroon-900 shadow-soft' : 'text-[#6B5D58] hover:text-maroon-900'
   }`;
 
 const previewCache = new Map<string, string>();
@@ -52,7 +52,7 @@ const ChatsList: React.FC = () => {
   const [, bump] = useState(0);
   const [giveUp, setGiveUp] = useState(false);
   const fetched = React.useRef<Set<string>>(new Set());
-  const needsPreview = (c: Chat) => !!c.lastMessage && (c.lastMessage.text === '[Encrypted Message]' || isEncrypted(c.lastMessage.text || ''));
+  const needsPreview = (c: Chat) => !!c.lastMessage && (c.lastMessage.text === '[Encrypted Message]' || isChatCiphertext(c.lastMessage.text || ''));
   const cached = (c: Chat) => previewCache.get(c.id + ':' + c.lastMessage?.timestamp);
   useEffect(() => {
     allChats.forEach((c) => {
@@ -60,7 +60,7 @@ const ChatsList: React.FC = () => {
       const key = c.id + ':' + c.lastMessage.timestamp;
       if (previewCache.has(key) || fetched.current.has(key)) return;
       fetched.current.add(key);
-      getLastMessagePreview(c.id)
+      getLastMessagePreview(c.id, user!.uid)
         .then((t) => {
           if (t) {
             previewCache.set(key, t);
@@ -141,19 +141,19 @@ const ChatsList: React.FC = () => {
         {chats.length > 0 && (
         <div className={`flex items-center gap-2 ${unreadChats > 0 ? 'mt-2.5' : ''}`}>
           <label className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-white px-4 shadow-soft ring-1 ring-sandal-200 transition focus-within:ring-2 focus-within:ring-marigold-400">
-              <Search size={17} className="shrink-0 text-maroon-900/40" />
+              <Search size={17} className="shrink-0 text-[#6B5D58]" />
               <input
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search chats"
                 aria-label="Search chats"
-                className="h-full w-full min-w-0 bg-transparent text-[15px] text-maroon-900 outline-none placeholder:text-maroon-900/40"
+                className="h-full w-full min-w-0 bg-transparent text-[15px] text-maroon-900 outline-none placeholder:text-[#7A6A64]"
               />
               {searchTerm && (
                 <button
                   type="button"
                   onClick={() => setSearchTerm('')}
-                  className="-mr-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-maroon-900/45 transition hover:bg-sandal-100 hover:text-maroon-900"
+                  className="-mr-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#6B5D58] transition hover:bg-sandal-100 hover:text-maroon-900"
                   aria-label="Clear search"
                   style={{ minHeight: 0 }}
                 >
@@ -187,11 +187,11 @@ const ChatsList: React.FC = () => {
         </div>
       ) : shown.length === 0 ? (
         <div className="mt-2 flex flex-col items-center rounded-3xl bg-white px-6 py-12 text-center shadow-soft ring-1 ring-sandal-200">
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-sandal-100 text-maroon-900/45">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-sandal-100 text-[#6B5D58]">
             {unreadOnly ? <CheckCheck size={24} /> : <Search size={22} />}
           </span>
           <p className="mt-4 text-[15px] font-semibold text-maroon-900">{unreadOnly ? 'You are all caught up' : 'No conversation found'}</p>
-          <p className="mt-1 text-sm text-maroon-900/55">{unreadOnly ? 'There are no unread messages.' : 'Try a different search.'}</p>
+          <p className="mt-1 text-sm text-[#6B5D58]">{unreadOnly ? 'There are no unread messages.' : 'Try a different search.'}</p>
         </div>
       ) : (
         <ul className="mt-1 overflow-hidden rounded-3xl bg-white py-1 shadow-soft ring-1 ring-sandal-200">
@@ -201,7 +201,7 @@ const ChatsList: React.FC = () => {
             const unread = unreadOf(chat);
             const last = chat.lastMessage;
             const text = cached(chat);
-            const locked = !!last && !text && (last.text === '[Encrypted Message]' || isEncrypted(last.text || ''));
+            const locked = !!last && !text && (last.text === '[Encrypted Message]' || isChatCiphertext(last.text || ''));
             const temple = !isBlank(o.iskconCenter) ? o.iskconCenter : '';
             return (
               <li key={chat.id} className="group">
@@ -218,16 +218,16 @@ const ChatsList: React.FC = () => {
                         {o.userName}
                       </span>
                       {last && (
-                        <span className={`shrink-0 text-[11.5px] tabular-nums ${unread ? 'font-semibold text-brand-600' : 'text-maroon-900/45'}`}>
+                        <span className={`shrink-0 text-[11.5px] tabular-nums ${unread ? 'font-semibold text-brand-600' : 'text-[#6B5D58]'}`}>
                           {timeLabel(last.timestamp)}
                         </span>
                       )}
                     </span>
                     <span className="flex items-center gap-2">
-                      <span className={`flex min-w-0 flex-1 items-center gap-1 text-[13.5px] leading-snug ${unread ? 'font-medium text-maroon-900/80' : 'text-maroon-900/55'}`}>
+                      <span className={`flex min-w-0 flex-1 items-center gap-1 text-[13.5px] leading-snug ${unread ? 'font-medium text-maroon-900/80' : 'text-[#6B5D58]'}`}>
                         {last ? (
                           <>
-                            {last.senderId === user?.uid && <span className="shrink-0 text-maroon-900/45">You:</span>}
+                            {last.senderId === user?.uid && <span className="shrink-0 text-[#6B5D58]">You:</span>}
                             {locked ? (
                               <>
                                 <Lock size={12} className="shrink-0 opacity-70" />

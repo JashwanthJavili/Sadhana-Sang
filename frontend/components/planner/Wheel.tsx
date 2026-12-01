@@ -73,7 +73,7 @@ export const Wheel: React.FC<{ options: WheelOption[]; value: string; onChange: 
             aria-selected={i === active}
             onClick={() => goTo(i)}
             className={`flex cursor-pointer snap-center items-center justify-center tabular-nums transition-[color,font-size] duration-100 ${
-              i === active ? 'text-[24px] font-semibold text-maroon-900' : Math.abs(i - active) === 1 ? 'text-[18px] text-maroon-900/45' : 'text-[16px] text-maroon-900/25'
+              i === active ? 'text-[24px] font-semibold text-maroon-900' : Math.abs(i - active) === 1 ? 'text-[18px] text-[#6B5D58]' : 'text-[16px] text-maroon-900/25'
             }`}
             style={{ height: ITEM_H }}
           >
@@ -135,7 +135,7 @@ export const TimeWheels: React.FC<{ value: string; onChange: (v: string) => void
   return (
     <WheelGroup>
       <Wheel label="Hour" options={HOURS} value={String(t.h12)} onChange={(v) => set({ h12: Number(v) })} />
-      <span className="relative pb-0.5 text-xl font-semibold text-maroon-900/40">:</span>
+      <span className="relative pb-0.5 text-xl font-semibold text-[#6B5D58]">:</span>
       <Wheel label="Minute" options={MINUTES} value={String(t.min)} onChange={(v) => set({ min: Number(v) })} />
       <Wheel label="AM or PM" options={AMPM} value={t.period} onChange={(v) => set({ period: v })} />
     </WheelGroup>
@@ -163,9 +163,9 @@ export const DurationWheels: React.FC<{ value: number; onChange: (v: number) => 
   return (
     <WheelGroup>
       <Wheel label="Hours" options={DUR_HOURS} value={String(h)} onChange={(v) => set({ h: Number(v) })} />
-      <span className="relative text-sm font-medium text-maroon-900/45">hr</span>
+      <span className="relative text-sm font-medium text-[#6B5D58]">hr</span>
       <Wheel label="Minutes" options={MINUTES} value={String(m)} onChange={(v) => set({ m: Number(v) })} />
-      <span className="relative pr-2 text-sm font-medium text-maroon-900/45">min</span>
+      <span className="relative pr-2 text-sm font-medium text-[#6B5D58]">min</span>
     </WheelGroup>
   );
 };
@@ -175,6 +175,6 @@ const ROUNDS = range(0, 64).map((r) => ({ value: String(r), label: String(r) }))
 export const NumberWheel: React.FC<{ value: number; onChange: (v: number) => void; unit?: string }> = ({ value, onChange, unit = 'rounds' }) => (
   <WheelGroup>
     <Wheel label={unit} options={ROUNDS} value={String(Math.min(64, value))} onChange={(v) => onChange(Number(v))} />
-    <span className="relative pr-2 text-sm font-medium text-maroon-900/45">{unit}</span>
+    <span className="relative pr-2 text-sm font-medium text-[#6B5D58]">{unit}</span>
   </WheelGroup>
 );

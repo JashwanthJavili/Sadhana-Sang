@@ -66,7 +66,7 @@ const moodLabels = {
 };
 
 const field =
-  'block w-full rounded-2xl border border-sandal-300 bg-white px-4 py-3 text-[15px] text-maroon-900 placeholder:text-maroon-900/30 transition focus:border-marigold-400 focus:outline-none focus:ring-4 focus:ring-marigold-400/20';
+  'block w-full rounded-2xl border border-sandal-300 bg-white px-4 py-3 text-[15px] text-maroon-900 placeholder:text-[#7A6A64] transition focus:border-marigold-400 focus:outline-none focus:ring-4 focus:ring-marigold-400/20';
 
 const DevotionalJournal: React.FC = () => {
   const { user } = useAuth();
@@ -236,7 +236,7 @@ const DevotionalJournal: React.FC = () => {
             <h2 className="truncate text-base font-semibold text-maroon-900">
               {editingId ? L('Edit entry', 'प्रविष्टि संपादित करें', 'ఎంట్రీని సవరించండి') : L('New entry', 'नई प्रविष्टि', 'క్రొత్త ఎంట్రీ')}
             </h2>
-            <p className="truncate text-xs text-maroon-900/55">
+            <p className="truncate text-xs text-[#6B5D58]">
               {new Date().toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })}
             </p>
           </div>
@@ -300,11 +300,11 @@ const DevotionalJournal: React.FC = () => {
             >
               <span className="flex items-center gap-2">
                 {L('Tags', 'टैग', 'ట్యాగ్‌లు')}
-                <span className="font-normal text-maroon-900/55">
+                <span className="font-normal text-[#6B5D58]">
                   {currentEntry.tags?.length ? `(${currentEntry.tags.length})` : L('Optional', 'वैकल्पिक', 'ఐచ్ఛికం')}
                 </span>
               </span>
-              <ChevronDown size={17} className={`text-maroon-900/55 transition-transform ${showTags ? 'rotate-180' : ''}`} />
+              <ChevronDown size={17} className={`text-[#6B5D58] transition-transform ${showTags ? 'rotate-180' : ''}`} />
             </button>
             {showTags && (
               <div className="animate-fadeIn space-y-3 border-t border-sandal-200 p-4">
@@ -380,7 +380,7 @@ const DevotionalJournal: React.FC = () => {
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
             <h3 className="break-words text-[15px] font-semibold leading-snug text-maroon-900">{entry.title}</h3>
-            <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-maroon-900/55">
+            <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#6B5D58]">
               <span>{formatDay(entry.timestamp)} · {formatTime(entry.timestamp)}</span>
               <span className={`rounded-full px-2 py-0.5 font-medium ${moodTint[mood]}`}>{moodLabels[language][mood]}</span>
             </p>
@@ -465,7 +465,7 @@ const DevotionalJournal: React.FC = () => {
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-sm font-semibold text-maroon-900">
               {L('Past entries', 'पिछली प्रविष्टियां', 'గత ఎంట్రీలు')}
-              <span className="ml-1.5 font-normal text-maroon-900/55">{entries.length}</span>
+              <span className="ml-1.5 font-normal text-[#6B5D58]">{entries.length}</span>
             </h2>
             <CollapsibleSearch value={search} onChange={setSearch} placeholder={L('Search your entries', 'प्रविष्टियां खोजें', 'ఎంట్రీలను వెతకండి')} />
           </div>

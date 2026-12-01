@@ -6,7 +6,7 @@ import { useToast } from '../contexts/ToastContext';
 import { ArrowLeft, Send, Check, Loader2, UserRound } from 'lucide-react';
 
 const fieldCls =
-  'block w-full rounded-xl border border-sandal-300 bg-white px-3.5 py-2.5 text-base text-maroon-900 placeholder:text-maroon-900/30 focus:border-marigold-400 focus:outline-none focus:ring-4 focus:ring-marigold-400/20 sm:text-sm';
+  'block w-full rounded-xl border border-sandal-300 bg-white px-3.5 py-2.5 text-base text-maroon-900 placeholder:text-[#7A6A64] focus:border-marigold-400 focus:outline-none focus:ring-4 focus:ring-marigold-400/20 sm:text-sm';
 
 const AskQuestionPage: React.FC = () => {
   const { user } = useAuth();
@@ -97,7 +97,7 @@ const AskQuestionPage: React.FC = () => {
               className={fieldCls}
               required
             />
-            <div className="mt-1.5 flex justify-between gap-2 text-xs text-maroon-900/50">
+            <div className="mt-1.5 flex justify-between gap-2 text-xs text-[#6B5D58]">
               <span>Keep it short, in one line.</span>
               <span className="shrink-0">{title.length}/200</span>
             </div>
@@ -117,13 +117,13 @@ const AskQuestionPage: React.FC = () => {
               className={`${fieldCls} resize-none leading-relaxed`}
               required
             />
-            <p className="mt-1.5 text-xs text-maroon-900/50">A little background helps others give a good answer.</p>
+            <p className="mt-1.5 text-xs text-[#6B5D58]">A little background helps others give a good answer.</p>
           </div>
 
           {/* Tags */}
           <div>
             <label htmlFor="q-tags" className="mb-1.5 block text-sm font-semibold text-maroon-900">
-              Keywords <span className="font-normal text-maroon-900/45">(optional)</span>
+              Keywords <span className="font-normal text-[#6B5D58]">(optional)</span>
             </label>
             <input
               id="q-tags"
@@ -133,7 +133,7 @@ const AskQuestionPage: React.FC = () => {
               placeholder="e.g. japa, focus, morning"
               className={fieldCls}
             />
-            <p className="mt-1.5 text-xs text-maroon-900/50">Up to 5 words, separated by commas. They help others find your question.</p>
+            <p className="mt-1.5 text-xs text-[#6B5D58]">Up to 5 words, separated by commas. They help others find your question.</p>
             {tagPreview.length > 0 && (
               <div className="mt-2.5 flex flex-wrap gap-1.5">
                 {tagPreview.map((tag, idx) => (

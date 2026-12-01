@@ -27,7 +27,7 @@ const iconFor = (n: UserNotification) => {
   if (n.type.endsWith('approved')) return { Icon: CheckCircle2, tone: 'bg-brand-50 text-brand-600' };
   if (n.type.endsWith('rejected')) return { Icon: XCircle, tone: 'bg-rose-50 text-rose-600' };
   if (n.type.includes('festival')) return { Icon: CalendarDays, tone: 'bg-brand-50 text-brand-600' };
-  return { Icon: Music2, tone: 'bg-violet-50 text-violet-600' };
+  return { Icon: Music2, tone: 'bg-brand-50 text-brand-600' };
 };
 
 export default function NotificationBell() {
@@ -93,7 +93,7 @@ export default function NotificationBell() {
           <div className="flex items-center justify-between gap-3 px-5 pb-3 pt-4">
             <div>
               <h3 className="text-base font-semibold text-maroon-900">Notifications</h3>
-              <p className="text-xs text-maroon-900/50">{unreadCount ? `${unreadCount} unread` : 'You are all caught up'}</p>
+              <p className="text-xs text-[#6B5D58]">{unreadCount ? `${unreadCount} unread` : 'You are all caught up'}</p>
             </div>
             <div className="flex items-center gap-1">
               {unreadCount > 0 && (
@@ -107,7 +107,7 @@ export default function NotificationBell() {
               )}
               <button
                 onClick={() => setOpen(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-xl text-maroon-900/40 transition hover:bg-sandal-100 hover:text-maroon-900 sm:hidden"
+                className="flex h-8 w-8 items-center justify-center rounded-xl text-[#6B5D58] transition hover:bg-sandal-100 hover:text-maroon-900 sm:hidden"
                 aria-label="Close"
                 style={{ minHeight: 0 }}
               >
@@ -124,7 +124,7 @@ export default function NotificationBell() {
                   key={t}
                   onClick={() => setTab(t)}
                   className={`rounded-lg px-3 py-1 text-xs font-semibold capitalize transition ${
-                    tab === t ? 'bg-white text-maroon-900 shadow-sm' : 'text-maroon-900/50 hover:text-maroon-900'
+                    tab === t ? 'bg-white text-maroon-900 shadow-sm' : 'text-[#6B5D58] hover:text-maroon-900'
                   }`}
                   style={{ minHeight: 0 }}
                 >
@@ -143,7 +143,7 @@ export default function NotificationBell() {
                   <Bell size={22} />
                 </span>
                 <p className="text-sm font-medium text-maroon-900">{tab === 'unread' ? 'No unread notifications' : 'No notifications yet'}</p>
-                <p className="text-xs text-maroon-900/45">Updates from the community will appear here.</p>
+                <p className="text-xs text-[#6B5D58]">Updates from the community will appear here.</p>
               </div>
             ) : (
               <ul className="divide-y divide-sandal-200/60">
@@ -164,7 +164,7 @@ export default function NotificationBell() {
                             <span className={`text-sm leading-snug ${n.read ? 'font-medium text-maroon-900/75' : 'font-semibold text-maroon-900'}`}>
                               {n.title}
                             </span>
-                            <span className="shrink-0 pt-0.5 text-[11px] text-maroon-900/40">{timeAgo(n.timestamp)}</span>
+                            <span className="shrink-0 pt-0.5 text-[11px] text-[#6B5D58]">{timeAgo(n.timestamp)}</span>
                           </span>
                           <span className="mt-0.5 block text-[13px] leading-relaxed text-maroon-900/60">{n.message}</span>
                           {n.adminComment && (

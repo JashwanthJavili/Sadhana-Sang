@@ -146,7 +146,7 @@ const csvCell = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
 
 const card = 'rounded-2xl border border-sandal-200 bg-white shadow-soft';
 const field =
-  'h-11 w-full rounded-xl border border-sandal-200 bg-white px-3.5 text-[15px] text-maroon-900 outline-none transition placeholder:text-maroon-900/35 focus:border-marigold-400 focus:ring-4 focus:ring-marigold-400/20';
+  'h-11 w-full rounded-xl border border-sandal-200 bg-white px-3.5 text-[15px] text-maroon-900 outline-none transition placeholder:text-[#7A6A64] focus:border-marigold-400 focus:ring-4 focus:ring-marigold-400/20';
 
 const Panel: React.FC<{ title: string; icon?: React.ElementType; action?: React.ReactNode; children: React.ReactNode }> = ({ title, icon: Icon, action, children }) => (
   <section className={`${card} p-4 sm:p-5`}>
@@ -168,7 +168,7 @@ const StatTile: React.FC<{ label: string; value: React.ReactNode; icon: React.El
     </span>
     <div className="min-w-0">
       <p className="text-xl font-bold leading-none text-maroon-900">{value}</p>
-      <p className="mt-1 truncate text-[11px] font-medium text-maroon-900/50">{label}</p>
+      <p className="mt-1 truncate text-[11px] font-medium text-[#6B5D58]">{label}</p>
     </div>
   </div>
 );
@@ -179,7 +179,7 @@ const EmptyState: React.FC<{ icon: React.ElementType; title: string; hint?: stri
       <Icon size={22} />
     </span>
     <p className="mt-3 text-[15px] font-semibold text-maroon-900">{title}</p>
-    {hint && <p className="mx-auto mt-1 max-w-xs text-sm text-maroon-900/55">{hint}</p>}
+    {hint && <p className="mx-auto mt-1 max-w-xs text-sm text-[#6B5D58]">{hint}</p>}
   </div>
 );
 
@@ -192,7 +192,7 @@ const Segmented: React.FC<{ value: string; onChange: (v: string) => void; option
         aria-selected={value === o.id}
         onClick={() => onChange(o.id)}
         className={`h-8 whitespace-nowrap rounded-lg px-3.5 text-sm font-semibold transition ${
-          value === o.id ? 'bg-white text-maroon-900 shadow-soft' : 'text-maroon-900/55 hover:text-maroon-900'
+          value === o.id ? 'bg-white text-maroon-900 shadow-soft' : 'text-[#6B5D58] hover:text-maroon-900'
         }`}
         style={{ minHeight: 0 }}
       >
@@ -217,7 +217,7 @@ const Sheet: React.FC<{ onClose: () => void; label: string; children: React.Reac
 
 const Row: React.FC<{ label: string; value: React.ReactNode }> = ({ label, value }) => (
   <div className="flex items-start justify-between gap-4 rounded-xl bg-sandal-50 px-3.5 py-2.5 text-sm">
-    <span className="shrink-0 text-maroon-900/55">{label}</span>
+    <span className="shrink-0 text-[#6B5D58]">{label}</span>
     <span className="min-w-0 break-words text-right font-medium text-maroon-900">{value}</span>
   </div>
 );
@@ -617,7 +617,7 @@ const AdminPanel: React.FC = () => {
           </span>
           <div className="min-w-0">
             <h1 className="text-xl font-bold leading-tight text-maroon-900">Admin</h1>
-            <p className="break-all text-xs text-maroon-900/50">{user?.email}</p>
+            <p className="break-all text-xs text-[#6B5D58]">{user?.email}</p>
           </div>
         </div>
         <button
@@ -675,7 +675,7 @@ const AdminPanel: React.FC = () => {
           <div className={`${card} space-y-3 p-3 sm:p-4`}>
             <div className="flex flex-col gap-2 sm:flex-row">
               <div className="relative flex-1">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-maroon-900/40" size={17} />
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6B5D58]" size={17} />
                 <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name, email, guru or temple" className={`${field} pl-10`} />
               </div>
               <button onClick={exportUsers} className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white transition hover:bg-brand-700" style={{ minHeight: 0 }}>
@@ -692,7 +692,7 @@ const AdminPanel: React.FC = () => {
                   { id: 'inactive', label: 'Inactive' },
                 ]}
               />
-              <p className="text-xs text-maroon-900/50">
+              <p className="text-xs text-[#6B5D58]">
                 {filteredUsers.length} of {users.length}
               </p>
             </div>
@@ -714,9 +714,9 @@ const AdminPanel: React.FC = () => {
                           <span className="break-words text-[15px] font-semibold leading-tight text-maroon-900">{u.userName}</span>
                           {u.isAdmin && <Badge tone="bg-red-100 text-red-700">Admin</Badge>}
                         </span>
-                        <span className="block break-all text-xs text-maroon-900/55">{u.email}</span>
+                        <span className="block break-all text-xs text-[#6B5D58]">{u.email}</span>
                         {subtitle && <span className="mt-0.5 block break-words text-xs text-maroon-900/60">{subtitle}</span>}
-                        <span className={`mt-1 block text-[11px] font-medium ${online ? 'text-brand-600' : 'text-maroon-900/40'}`}>
+                        <span className={`mt-1 block text-[11px] font-medium ${online ? 'text-brand-600' : 'text-[#6B5D58]'}`}>
                           {online && <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-brand-500 align-middle" />}
                           Active {fmtAgo(u.lastActive).toLowerCase()}
                         </span>
@@ -742,11 +742,11 @@ const AdminPanel: React.FC = () => {
                     <span className="break-words">{name}</span>
                     <Badge tone={a.isSuperAdmin ? 'bg-brand-600 text-white' : 'bg-red-100 text-red-700'}>{a.isSuperAdmin ? 'Super admin' : 'Admin'}</Badge>
                   </p>
-                  <p className="break-all text-xs text-maroon-900/55">{a.email}</p>
-                  {!a.isSuperAdmin && <p className="mt-0.5 text-xs text-maroon-900/40">Since {fmtDate(a.grantedAt)}</p>}
+                  <p className="break-all text-xs text-[#6B5D58]">{a.email}</p>
+                  {!a.isSuperAdmin && <p className="mt-0.5 text-xs text-[#6B5D58]">Since {fmtDate(a.grantedAt)}</p>}
                 </div>
                 {a.isSuperAdmin ? (
-                  <span className="text-xs font-medium text-maroon-900/40">Cannot be removed</span>
+                  <span className="text-xs font-medium text-[#6B5D58]">Cannot be removed</span>
                 ) : (
                   <button
                     onClick={() => {
@@ -782,11 +782,11 @@ const AdminPanel: React.FC = () => {
                 ]}
               />
               <div className="relative flex-1">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-maroon-900/40" size={17} />
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6B5D58]" size={17} />
                 <input value={contentSearch} onChange={(e) => setContentSearch(e.target.value)} placeholder="Search" className={`${field} pl-10`} />
               </div>
             </div>
-            <p className="text-xs text-maroon-900/50">Hidden items disappear from the Forum for everyone. Deleting is permanent.</p>
+            <p className="text-xs text-[#6B5D58]">Hidden items disappear from the Forum for everyone. Deleting is permanent.</p>
           </div>
 
           {!contentLoaded ? (
@@ -806,11 +806,11 @@ const AdminPanel: React.FC = () => {
                       {isQ ? (
                         <h4 className="break-words font-semibold text-maroon-900">{q.title}</h4>
                       ) : (
-                        <p className="break-words text-xs text-maroon-900/50">On: {a.questionTitle}</p>
+                        <p className="break-words text-xs text-[#6B5D58]">On: {a.questionTitle}</p>
                       )}
                       <p className={`mt-1 line-clamp-3 break-words text-sm ${isQ ? 'text-maroon-900/65' : 'text-maroon-900'}`}>{item.content}</p>
                       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-maroon-900/50">
+                        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#6B5D58]">
                           <span>{item.userName}</span>
                           <span>{fmtDate(item.timestamp)}</span>
                           {isQ && <span>{q.answerCount || 0} answers</span>}
@@ -859,25 +859,25 @@ const AdminPanel: React.FC = () => {
             <Panel title="New announcement" icon={Megaphone}>
               <div className="space-y-3">
                 <label className="block">
-                  <span className="mb-1.5 block text-xs font-medium text-maroon-900/55">Title</span>
+                  <span className="mb-1.5 block text-xs font-medium text-[#6B5D58]">Title</span>
                   <input value={annTitle} onChange={(e) => setAnnTitle(e.target.value)} maxLength={80} placeholder="e.g. New Ekadashi calendar" className={field} />
                 </label>
                 <label className="block">
-                  <span className="mb-1.5 block text-xs font-medium text-maroon-900/55">Message</span>
+                  <span className="mb-1.5 block text-xs font-medium text-[#6B5D58]">Message</span>
                   <textarea
                     value={annMessage}
                     onChange={(e) => setAnnMessage(e.target.value)}
                     maxLength={400}
                     rows={5}
                     placeholder="Write a short message for every devotee"
-                    className="w-full resize-none rounded-xl border border-sandal-200 bg-white px-3.5 py-3 text-[15px] text-maroon-900 outline-none transition placeholder:text-maroon-900/35 focus:border-marigold-400 focus:ring-4 focus:ring-marigold-400/20"
+                    className="w-full resize-none rounded-xl border border-sandal-200 bg-white px-3.5 py-3 text-[15px] text-maroon-900 outline-none transition placeholder:text-[#7A6A64] focus:border-marigold-400 focus:ring-4 focus:ring-marigold-400/20"
                   />
-                  <span className="mt-1 block text-right text-[11px] text-maroon-900/40">{annMessage.length}/400</span>
+                  <span className="mt-1 block text-right text-[11px] text-[#6B5D58]">{annMessage.length}/400</span>
                 </label>
 
                 {(annTitle || annMessage) && (
                   <div className="rounded-xl bg-sandal-50 p-3 ring-1 ring-sandal-200">
-                    <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-maroon-900/40">How it will look</p>
+                    <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[#6B5D58]">How it will look</p>
                     <div className="flex items-start gap-3 rounded-xl bg-white p-3 shadow-soft">
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
                         <Megaphone size={17} />
@@ -898,7 +898,7 @@ const AdminPanel: React.FC = () => {
                 >
                   <Send size={17} /> {sending ? 'Sending…' : `Send to all ${users.length} users`}
                 </button>
-                <p className="text-center text-xs text-maroon-900/45">Shown in each user's notifications for 24 hours.</p>
+                <p className="text-center text-xs text-[#6B5D58]">Shown in each user's notifications for 24 hours.</p>
               </div>
             </Panel>
           </div>
@@ -906,14 +906,14 @@ const AdminPanel: React.FC = () => {
           <div className="lg:col-span-2">
             <Panel title="Recently sent" icon={Inbox}>
               {history.length === 0 ? (
-                <p className="py-6 text-center text-sm text-maroon-900/50">Nothing sent yet.</p>
+                <p className="py-6 text-center text-sm text-[#6B5D58]">Nothing sent yet.</p>
               ) : (
                 <ul className="space-y-2">
                   {history.map((h) => (
                     <li key={h.id} className="rounded-xl bg-sandal-50 px-3.5 py-3">
                       <p className="break-words text-sm font-semibold text-maroon-900">{h.title}</p>
                       <p className="mt-0.5 line-clamp-2 break-words text-xs text-maroon-900/60">{h.message}</p>
-                      <p className="mt-1.5 text-[11px] text-maroon-900/40">
+                      <p className="mt-1.5 text-[11px] text-[#6B5D58]">
                         {fmtAgo(h.timestamp)}
                         {h.recipientCount ? ` · ${h.recipientCount} users` : ''}
                       </p>
@@ -943,12 +943,12 @@ const AdminPanel: React.FC = () => {
                 <div>
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="text-2xl font-bold text-maroon-900">{usage.sizeMB} MB</span>
-                    <span className="text-xs text-maroon-900/50">of {FREE_TIER_MB} MB free tier</span>
+                    <span className="text-xs text-[#6B5D58]">of {FREE_TIER_MB} MB free tier</span>
                   </div>
                   <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-sandal-200">
                     <div className={`h-full rounded-full transition-all ${usage.percent > 80 ? 'bg-red-500' : usage.percent > 50 ? 'bg-yellow-500' : 'bg-brand-500'}`} style={{ width: `${Math.max(Math.min(usage.percent, 100), 1)}%` }} />
                   </div>
-                  <p className="mt-1.5 text-xs text-maroon-900/50">{usage.percent}% used (users, questions and chats)</p>
+                  <p className="mt-1.5 text-xs text-[#6B5D58]">{usage.percent}% used (users, questions and chats)</p>
                 </div>
                 <div className="grid grid-cols-3 gap-2 text-center">
                   {[
@@ -958,13 +958,13 @@ const AdminPanel: React.FC = () => {
                   ].map(([k, v]) => (
                     <div key={k as string} className="rounded-xl bg-sandal-50 py-3">
                       <p className="text-lg font-bold text-maroon-900">{v}</p>
-                      <p className="text-[11px] text-maroon-900/50">{k}</p>
+                      <p className="text-[11px] text-[#6B5D58]">{k}</p>
                     </div>
                   ))}
                 </div>
               </div>
             ) : (
-              <p className="py-6 text-center text-sm text-maroon-900/50">{usageLoading ? 'Measuring…' : 'Tap Check to measure.'}</p>
+              <p className="py-6 text-center text-sm text-[#6B5D58]">{usageLoading ? 'Measuring…' : 'Tap Check to measure.'}</p>
             )}
           </Panel>
 
@@ -995,9 +995,9 @@ const AdminPanel: React.FC = () => {
                 <span className="break-words">{openUser.userName}</span>
                 {openUser.isAdmin && <Badge tone="bg-red-100 text-red-700">Admin</Badge>}
               </p>
-              <p className="break-all text-sm text-maroon-900/55">{openUser.email}</p>
+              <p className="break-all text-sm text-[#6B5D58]">{openUser.email}</p>
             </div>
-            <button onClick={() => setOpenUser(null)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-maroon-900/50 transition hover:bg-sandal-100" aria-label="Close" style={{ minHeight: 0 }}>
+            <button onClick={() => setOpenUser(null)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#6B5D58] transition hover:bg-sandal-100" aria-label="Close" style={{ minHeight: 0 }}>
               <X size={19} />
             </button>
           </div>
@@ -1012,7 +1012,7 @@ const AdminPanel: React.FC = () => {
           </div>
 
           {openUser.email === ADMIN_EMAIL ? (
-            <p className="mt-4 rounded-xl bg-sandal-50 px-3.5 py-3 text-center text-sm text-maroon-900/55">This is the super admin account. It is protected.</p>
+            <p className="mt-4 rounded-xl bg-sandal-50 px-3.5 py-3 text-center text-sm text-[#6B5D58]">This is the super admin account. It is protected.</p>
           ) : (
             <div className="mt-5 flex flex-col gap-2">
               <button

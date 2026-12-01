@@ -42,7 +42,7 @@ import { StatusBadge } from './shared';
 
 const inputCls = 'block w-full h-11 rounded-xl border border-sandal-200 bg-white px-3 text-sm text-maroon-900 outline-none focus:ring-2 focus:ring-marigold-400/40';
 const areaCls = 'block w-full rounded-xl border border-sandal-200 bg-white px-3 py-2 text-sm text-maroon-900 outline-none focus:ring-2 focus:ring-marigold-400/40';
-const labelCls = 'mb-1 block text-xs text-maroon-900/50';
+const labelCls = 'mb-1 block text-xs text-[#6B5D58]';
 const btnBase = 'inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-3.5 text-sm font-semibold disabled:opacity-50';
 const btnPrimary = `${btnBase} bg-brand-600 text-white`;
 const btnSecondary = `${btnBase} border border-sandal-200 bg-white text-maroon-900/80`;
@@ -53,7 +53,7 @@ const actBtn = 'inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs fon
 
 const Fact: React.FC<{ k: string; v: React.ReactNode }> = ({ k, v }) => (
   <div className="flex items-baseline justify-between gap-3 text-xs">
-    <span className="shrink-0 text-maroon-900/45">{k}</span>
+    <span className="shrink-0 text-[#6B5D58]">{k}</span>
     <span className="min-w-0 break-words text-right font-medium text-maroon-900">{v}</span>
   </div>
 );
@@ -134,7 +134,7 @@ const RecordEditor: React.FC<{
             </span>
             <div className="min-w-0">
               <h3 className="text-base font-semibold text-maroon-900">Official Ekadashi record</h3>
-              <p className="text-xs text-maroon-900/55">
+              <p className="text-xs text-[#6B5D58]">
                 {findPreset(r.locationId)?.name} · local times as printed in the source (24h)
               </p>
             </div>
@@ -441,7 +441,7 @@ const DatesAdmin: React.FC = () => {
 
       {csvOpen && (
         <div className={`${card} space-y-2.5`}>
-          <p className="break-words text-xs leading-relaxed text-maroon-900/55">
+          <p className="break-words text-xs leading-relaxed text-[#6B5D58]">
             Paste official data for <b className="text-maroon-900">{city.name}</b>, one Ekadashi per line:
             <code className="mt-1 block break-all rounded-lg bg-sandal-50 px-2.5 py-1.5 text-[11px] text-maroon-900/70">{CSV_HELP}</code>
             Times are 24h local. Records are saved as “review pending”.
@@ -464,7 +464,7 @@ const DatesAdmin: React.FC = () => {
           <div key={s.label} className={`${card} relative overflow-hidden py-3 pl-5 pr-3`}>
             <span className={`absolute inset-y-0 left-0 w-1.5 ${s.bar}`} />
             <p className={`text-2xl font-bold leading-none ${s.num}`}>{s.n}</p>
-            <p className="mt-1.5 text-xs font-medium text-maroon-900/55">{s.label}</p>
+            <p className="mt-1.5 text-xs font-medium text-[#6B5D58]">{s.label}</p>
           </div>
         ))}
       </div>
@@ -498,7 +498,7 @@ const DatesAdmin: React.FC = () => {
             <Moon size={22} />
           </span>
           <p className="mt-3 font-semibold text-maroon-900">Nothing to show</p>
-          <p className="mt-1 text-sm text-maroon-900/55">{onlyIssues ? 'Every Ekadashi this year looks fine.' : 'No Ekadashi found for this year.'}</p>
+          <p className="mt-1 text-sm text-[#6B5D58]">{onlyIssues ? 'Every Ekadashi this year looks fine.' : 'No Ekadashi found for this year.'}</p>
         </div>
       ) : (
         <div className="grid gap-3 xl:grid-cols-2">
@@ -508,13 +508,13 @@ const DatesAdmin: React.FC = () => {
                 <div className="flex w-14 shrink-0 flex-col items-center rounded-2xl bg-gradient-to-b from-marigold-100 to-amber-50 py-2 ring-1 ring-amber-200">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-brand-700">{formatDateKey(r.fastDate, { month: 'short' })}</span>
                   <span className="text-2xl font-bold leading-none text-maroon-900">{formatDateKey(r.fastDate, { day: 'numeric' })}</span>
-                  <span className="mt-0.5 text-[10px] font-medium text-maroon-900/50">{formatDateKey(r.fastDate, { weekday: 'short' })}</span>
+                  <span className="mt-0.5 text-[10px] font-medium text-[#6B5D58]">{formatDateKey(r.fastDate, { weekday: 'short' })}</span>
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="break-words text-[15px] font-semibold leading-snug text-maroon-900">{nameOf(r.slug)}</p>
                   <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
                     <StatusBadge status={r.status} />
-                    {r.record?.verifiedBy && <span className="text-[11px] text-maroon-900/50">by {r.record.verifiedBy}</span>}
+                    {r.record?.verifiedBy && <span className="text-[11px] text-[#6B5D58]">by {r.record.verifiedBy}</span>}
                   </div>
                 </div>
                 {r.record && (
@@ -529,7 +529,7 @@ const DatesAdmin: React.FC = () => {
 
               <div className="grid grid-cols-1 gap-2.5 px-4 pb-4 sm:grid-cols-2">
                 <div className="min-w-0 space-y-1.5 rounded-xl bg-sandal-50 p-3">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-maroon-900/40">Calculated</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-[#6B5D58]">Calculated</p>
                   {r.calc ? (
                     <>
                       <Fact k="Fast" v={r.calc.fastDate} />
@@ -542,11 +542,11 @@ const DatesAdmin: React.FC = () => {
                       )}
                     </>
                   ) : (
-                    <p className="text-sm text-maroon-900/40">—</p>
+                    <p className="text-sm text-[#6B5D58]">—</p>
                   )}
                 </div>
                 <div className="min-w-0 space-y-1.5 rounded-xl bg-sandal-50 p-3">
-                  <p className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wide text-maroon-900/40">
+                  <p className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wide text-[#6B5D58]">
                     <span>Official</span>
                     {r.record && (
                       <span className="flex items-center gap-1 font-medium normal-case tracking-normal">
@@ -566,7 +566,7 @@ const DatesAdmin: React.FC = () => {
                       {r.record.mahadvadashi && <p className="break-words text-xs font-medium text-brand-700">{r.record.mahadvadashi}</p>}
                     </>
                   ) : (
-                    <p className="text-sm text-maroon-900/40">No official record</p>
+                    <p className="text-sm text-[#6B5D58]">No official record</p>
                   )}
                 </div>
               </div>
@@ -606,7 +606,7 @@ const DatesAdmin: React.FC = () => {
                   {r.record ? <Edit3 size={14} /> : <Plus size={15} />} {r.record ? 'Edit' : 'Add official'}
                 </button>
                 {r.origin === 'database' && (
-                  <button className={`${actBtn} ml-auto text-maroon-900/45 hover:bg-red-50 hover:text-red-600`} style={{ minHeight: 0 }} disabled={busy} onClick={() => removeRecord(r)} aria-label="Delete database record" title="Delete database record">
+                  <button className={`${actBtn} ml-auto text-[#6B5D58] hover:bg-red-50 hover:text-red-600`} style={{ minHeight: 0 }} disabled={busy} onClick={() => removeRecord(r)} aria-label="Delete database record" title="Delete database record">
                     <Trash2 size={14} />
                   </button>
                 )}
@@ -712,7 +712,7 @@ const ContentEditor: React.FC<{ initial: EkadashiContent; onSaved: () => void }>
       <div className="flex items-center justify-between gap-3 border-b border-sandal-200/70 pb-4">
         <div className="min-w-0">
           <h3 className="break-words text-lg font-semibold leading-tight text-maroon-900">{c.name}</h3>
-          <p className="mt-0.5 text-xs text-maroon-900/50">
+          <p className="mt-0.5 text-xs text-[#6B5D58]">
             {c.month} · {c.paksha === 'shukla' ? 'Shukla' : 'Krishna'} paksha
           </p>
         </div>
@@ -892,7 +892,7 @@ const ContentAdmin: React.FC = () => {
         <div>
           <div className="flex items-baseline justify-between gap-2">
             <p className="text-sm font-semibold text-maroon-900">Ekadashis</p>
-            <p className="text-xs text-maroon-900/50">
+            <p className="text-xs text-[#6B5D58]">
               {verified} of {list.length} verified
             </p>
           </div>
@@ -910,7 +910,7 @@ const ContentAdmin: React.FC = () => {
               }`}
               style={{ minHeight: 0 }}
             >
-              <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${slug === c.slug ? 'bg-brand-600 text-white' : 'bg-sandal-100 text-maroon-900/50'}`}>{i + 1}</span>
+              <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${slug === c.slug ? 'bg-brand-600 text-white' : 'bg-sandal-100 text-[#6B5D58]'}`}>{i + 1}</span>
               <span className="min-w-0 flex-1 break-words leading-tight">{c.name}</span>
               {c.status === 'verified' ? <ShieldCheck size={15} className="shrink-0 text-brand-600" /> : <span className="h-2 w-2 shrink-0 rounded-full bg-amber-400" title="Not verified yet" />}
             </button>
@@ -938,7 +938,7 @@ const EkadashiAdmin: React.FC = () => {
           </span>
           <div className="min-w-0">
             <h2 className="text-lg font-semibold leading-tight text-maroon-900">Ekadashi</h2>
-            <p className="mt-0.5 text-sm text-maroon-900/55">Check dates and parana times against the official ISKCON calendars, and review the reading content.</p>
+            <p className="mt-0.5 text-sm text-[#6B5D58]">Check dates and parana times against the official ISKCON calendars, and review the reading content.</p>
           </div>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-1 rounded-xl bg-white/70 p-1 ring-1 ring-sandal-200 sm:inline-grid sm:grid-cols-[auto_auto]" role="tablist">

@@ -28,7 +28,7 @@ const STEPS: Step[] = [
     targets: ['/chanting', '/planner', '/journal'],
     title: 'Your daily sadhana',
     items: [
-      { target: '/chanting', label: 'Japa Counter', text: 'Count your rounds' },
+      { target: '/chanting', label: 'Japa', text: 'Count your rounds' },
       { target: '/planner', label: 'Weekly Planner', text: 'Plan each day of the week' },
       { target: '/journal', label: 'Journal', text: 'Private reflections' },
     ],
@@ -37,8 +37,8 @@ const STEPS: Step[] = [
     targets: ['/slokas', '/festivals'],
     title: 'Learn and remember',
     items: [
-      { target: '/slokas', label: 'Mantras & Kirtans', text: 'Prayers in many languages' },
-      { target: '/festivals', label: 'Vaishnava Calendar', text: 'Festivals and Ekadashis' },
+      { target: '/slokas', label: 'Mantras', text: 'Prayers in many languages' },
+      { target: '/festivals', label: 'Calendar', text: 'Festivals and Ekadashis' },
     ],
   },
   {
@@ -179,7 +179,7 @@ const AppGuide: React.FC<AppGuideProps> = ({ active, onClose, available, onStepC
           <span
             key={`${i}-${n}`}
             className="pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full shadow ring-2 ring-white"
-            style={{ top: m.top, left: m.left, background: '#F5CB5C', animation: `guideIn 300ms ease-out ${n * 90}ms both` }}
+            style={{ top: m.top, left: m.left, background: '#8C5D3A', animation: `guideIn 300ms ease-out ${n * 90}ms both` }}
           />
         ) : null
       )}
@@ -205,7 +205,7 @@ const AppGuide: React.FC<AppGuideProps> = ({ active, onClose, available, onStepC
             <ul className="mt-2.5 space-y-2.5">
               {step.items.map((it, n) => (
                 <li key={it.target} className="flex items-start gap-2.5" style={{ animation: `guideIn 300ms ease-out ${n * 90}ms both` }}>
-                  <span className="mt-[7px] h-2 w-2 shrink-0 rounded-full" style={{ background: '#F5CB5C' }} aria-hidden="true" />
+                  <span className="mt-[7px] h-2 w-2 shrink-0 rounded-full" style={{ background: '#8C5D3A' }} aria-hidden="true" />
                   <span className="min-w-0 text-sm leading-snug">
                     <span className="block font-semibold text-maroon-900">{it.label}</span>
                     <span className="block text-maroon-900/60">{it.text}</span>

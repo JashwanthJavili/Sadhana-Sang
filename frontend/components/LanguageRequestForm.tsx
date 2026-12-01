@@ -47,14 +47,14 @@ const LanguageRequestForm: React.FC<{ existing: string[]; onClose: () => void }>
             <X size={18} />
           </button>
         </div>
-        <p className="mt-1 text-sm text-maroon-900/55">Write its name, like Kannada or ಕನ್ನಡ.</p>
+        <p className="mt-1 text-sm text-[#6B5D58]">Write its name, like Kannada or ಕನ್ನಡ.</p>
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
           maxLength={30}
           autoFocus
           placeholder="Language name"
-          className="mt-4 block w-full rounded-2xl border border-sandal-300 bg-white px-4 py-3 text-[15px] text-maroon-900 placeholder:text-maroon-900/30 focus:border-marigold-400 focus:outline-none focus:ring-4 focus:ring-marigold-400/20"
+          className="mt-4 block w-full rounded-2xl border border-sandal-300 bg-white px-4 py-3 text-[15px] text-maroon-900 placeholder:text-[#7A6A64] focus:border-marigold-400 focus:outline-none focus:ring-4 focus:ring-marigold-400/20"
         />
         <button type="submit" disabled={busy || !name.trim()} className="btn-primary mt-4 w-full disabled:opacity-50">
           {busy ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}

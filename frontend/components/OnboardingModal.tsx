@@ -43,11 +43,11 @@ export const SEEKING = [
 ];
 
 // Soft gold palette — gentle on the eyes
-const GOLD = '#F5CB5C';
-const GOLD_DARK = '#E5AE2F';
+const GOLD = '#8C5D3A';
+const GOLD_DARK = '#6E482D';
 
 const input =
-  'block w-full rounded-2xl border border-sandal-300 bg-white px-4 py-3.5 text-base text-maroon-900 placeholder:text-maroon-900/30 transition focus:border-[#F0C24B] focus:outline-none focus:ring-4 focus:ring-[#F5D77A]/30';
+  'block w-full rounded-2xl border border-sandal-300 bg-white px-4 py-3.5 text-base text-maroon-900 placeholder:text-[#7A6A64] transition focus:border-[#8C5D3A] focus:outline-none focus:ring-4 focus:ring-[#D6A878]/30';
 
 const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onComplete, prefillName }) => {
   const [step, setStep] = useState(1);
@@ -130,12 +130,12 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onComplete, p
       onClick={onClick}
       aria-pressed={selected}
       className={`flex min-h-[48px] items-center justify-between rounded-2xl border-2 px-4 py-2.5 text-left text-[15px] font-semibold transition-all duration-200 active:scale-[0.99] ${
-        selected ? 'border-[#F0C24B] bg-[#FFF8DC] text-maroon-900 shadow-card' : 'border-sandal-200 bg-white text-maroon-900/80 hover:border-[#F5D77A]'
+        selected ? 'border-[#8C5D3A] bg-[#FDF8F2] text-maroon-900 shadow-card' : 'border-sandal-200 bg-white text-maroon-900/80 hover:border-[#D6A878]'
       }`}
     >
       {label}
       {selected && (
-        <span className="ml-2 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-maroon-900" style={{ background: GOLD_DARK }}>
+        <span className="ml-2 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white" style={{ background: GOLD_DARK }}>
           <Check size={14} strokeWidth={3} />
         </span>
       )}
@@ -148,14 +148,14 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onComplete, p
       onClick={() => setGender(g)}
       aria-pressed={gender === g}
       className={`relative flex flex-col items-center rounded-3xl border-2 px-3 pb-4 pt-5 transition-all duration-200 ${
-        gender === g ? 'border-[#F0C24B] bg-[#FFF8DC] shadow-card' : 'border-sandal-200 bg-white hover:border-[#F5D77A]'
+        gender === g ? 'border-[#8C5D3A] bg-[#FDF8F2] shadow-card' : 'border-sandal-200 bg-white hover:border-[#D6A878]'
       }`}
     >
       <img src={img} alt="" className="h-24 w-24 rounded-full" draggable={false} />
       <span className="mt-3 text-[15px] font-semibold text-maroon-900">{label}</span>
-      <span className="text-xs text-maroon-900/50">{honorific}</span>
+      <span className="text-xs text-[#6B5D58]">{honorific}</span>
       {gender === g && (
-        <span className="absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full text-maroon-900" style={{ background: GOLD_DARK }}>
+        <span className="absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full text-white" style={{ background: GOLD_DARK }}>
           <Check size={14} strokeWidth={3} />
         </span>
       )}
@@ -167,7 +167,7 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onComplete, p
       <div className="absolute inset-0 animate-fadeIn bg-maroon-900/50 backdrop-blur-sm" />
 
       <div ref={cardRef} className="relative w-full max-w-sm animate-scale-in overflow-hidden rounded-[32px] bg-white shadow-lift">
-        <div className="relative overflow-hidden px-6 pb-8 pt-7" style={{ background: 'linear-gradient(135deg, #FFF6D6 0%, #FFE9A0 100%)' }}>
+        <div className="relative overflow-hidden px-6 pb-8 pt-7" style={{ background: 'linear-gradient(135deg, #FDF8F2 0%, #FAEFE1 100%)' }}>
           <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-white/30" />
 
           <div className="relative flex items-center justify-between text-xs font-semibold text-maroon-900/60">
@@ -227,7 +227,7 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onComplete, p
               type="button"
               onClick={next}
               disabled={!canProceed}
-              className="flex flex-1 items-center justify-center gap-2 rounded-2xl py-3.5 text-[15px] font-semibold text-maroon-900 shadow-md transition active:scale-[0.99] disabled:opacity-50"
+              className="flex flex-1 items-center justify-center gap-2 rounded-2xl py-3.5 text-[15px] font-semibold text-white shadow-md transition active:scale-[0.99] disabled:opacity-50"
               style={{ background: `linear-gradient(90deg, ${GOLD} 0%, ${GOLD_DARK} 100%)` }}
             >
               {step === TOTAL ? 'Submit & continue' : 'Continue'}
@@ -235,7 +235,7 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onComplete, p
             </button>
           </div>
           {optionalStep && (
-            <button type="button" onClick={skip} className="mt-3 w-full py-1.5 text-sm font-medium text-maroon-900/55 transition hover:text-maroon-900">
+            <button type="button" onClick={skip} className="mt-3 w-full py-1.5 text-sm font-medium text-[#6B5D58] transition hover:text-maroon-900">
               Skip this question
             </button>
           )}

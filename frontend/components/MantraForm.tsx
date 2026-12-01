@@ -22,7 +22,7 @@ export interface MantraFormValues {
 const EMPTY: MantraFormValues = { title: '', mantra: '', meaning: '', lines: undefined, fontSize: undefined, hiMantra: '', hiMeaning: '', teMantra: '', teMeaning: '' };
 
 const field =
-  'block w-full rounded-xl border border-sandal-300 bg-white px-3.5 py-2.5 text-[15px] text-maroon-900 placeholder:text-maroon-900/30 transition focus:border-marigold-400 focus:outline-none focus:ring-4 focus:ring-marigold-400/20';
+  'block w-full rounded-xl border border-sandal-300 bg-white px-3.5 py-2.5 text-[15px] text-maroon-900 placeholder:text-[#7A6A64] transition focus:border-marigold-400 focus:outline-none focus:ring-4 focus:ring-marigold-400/20';
 
 const Block: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
   <label className="block">
@@ -46,7 +46,7 @@ const Select: React.FC<{ label: string; value: string; onChange: (v: string) => 
         style={{ minHeight: 0 }}
       >
         {current.label}
-        <ChevronDown size={16} className={`text-maroon-900/40 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown size={16} className={`text-[#6B5D58] transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
       </button>
       <div className={`grid transition-[grid-template-rows] duration-300 ease-out ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
         <div className="min-h-0 overflow-hidden">
@@ -147,7 +147,7 @@ const MantraForm: React.FC<Props> = ({ mode, initial, onClose, onSubmit }) => {
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1">
               <h3 className="text-lg font-semibold text-maroon-900">{copy.title}</h3>
-              {copy.sub && <p className="mt-0.5 text-sm text-maroon-900/55">{copy.sub}</p>}
+              {copy.sub && <p className="mt-0.5 text-sm text-[#6B5D58]">{copy.sub}</p>}
             </div>
             <button type="button" onClick={onClose} className="icon-btn -mr-1" aria-label="Close" disabled={busy}>
               <X size={19} />
@@ -196,7 +196,7 @@ const MantraForm: React.FC<Props> = ({ mode, initial, onClose, onSubmit }) => {
             <div className="rounded-2xl bg-sandal-50/70 ring-1 ring-sandal-200/80">
               <button type="button" onClick={() => setMore(!more)} className="flex w-full items-center justify-between px-4 py-3 text-left text-sm font-semibold text-maroon-900/80" aria-expanded={more} style={{ minHeight: 0 }}>
                 Hindi and Telugu
-                <ChevronDown size={17} className={`text-maroon-900/40 transition-transform duration-300 ${more ? 'rotate-180' : ''}`} />
+                <ChevronDown size={17} className={`text-[#6B5D58] transition-transform duration-300 ${more ? 'rotate-180' : ''}`} />
               </button>
               <div className={`grid transition-[grid-template-rows] duration-300 ease-out ${more ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
                 <div className="min-h-0 overflow-hidden">

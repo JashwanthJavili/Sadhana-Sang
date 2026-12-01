@@ -83,7 +83,7 @@ const BackgroundMusic: React.FC = () => {
         className={`group inline-flex h-10 items-center gap-2 rounded-xl px-2.5 text-sm font-medium transition-all duration-200 sm:px-3 ${
           isPlaying
             ? 'bg-brand-50 text-brand-700 ring-1 ring-brand-200'
-            : 'text-maroon-900/55 hover:bg-white hover:text-maroon-900 hover:shadow-sm hover:ring-1 hover:ring-sandal-300/70'
+            : 'text-[#6B5D58] hover:bg-white hover:text-maroon-900 hover:shadow-sm hover:ring-1 hover:ring-sandal-300/70'
         }`}
         style={{ minHeight: 0 }}
       >

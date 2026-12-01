@@ -60,7 +60,7 @@ const EkadashiSection: React.FC = () => {
     <button onClick={() => setPickerOpen(true)} className="btn-secondary btn-sm" aria-label="Change city">
       <MapPin size={15} className="text-brand-500" />
       <span className="max-w-[160px] truncate">{location.name}</span>
-      <ChevronDown size={14} className="text-stone-400" />
+      <ChevronDown size={14} className="text-[#7A6A64]" />
     </button>
   );
 
@@ -95,7 +95,7 @@ const EkadashiSection: React.FC = () => {
       {/* ===================== Next fasting day ===================== */}
       <section id="ekadashi-hero" className="scroll-mt-24 overflow-hidden rounded-3xl bg-gradient-to-br from-amber-50 via-white to-orange-50 p-5 shadow-card ring-1 ring-amber-200/70 sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-500 px-3 py-1 text-xs font-semibold text-white">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-3 py-1 text-xs font-semibold text-white">
             <Moon size={13} />
             {isFastToday ? 'Fasting today' : isBreakToday ? 'Break your fast today' : isBrowsing ? 'Ekadashi' : 'Next Ekadashi'}
           </span>
@@ -122,7 +122,7 @@ const EkadashiSection: React.FC = () => {
           <div className="min-w-0 rounded-2xl bg-white p-3 ring-1 ring-brand-200/70 sm:p-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-brand-600">Fast on</p>
             <p className="mt-1 text-base font-semibold leading-snug text-maroon-900 sm:text-lg">{formatDateKey(current.fastDate, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-            <p className="text-xs text-maroon-900/55">From sunrise</p>
+            <p className="text-xs text-[#6B5D58]">From sunrise</p>
           </div>
           <div className="min-w-0 rounded-2xl bg-white p-3 ring-1 ring-brand-200 sm:p-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">Break the fast on</p>
@@ -134,7 +134,7 @@ const EkadashiSection: React.FC = () => {
         {c?.summary && <p className="mt-4 text-sm leading-relaxed text-maroon-900/70">{c.summary}</p>}
 
         {needsCheck(current) && (
-          <p className="mt-3 flex items-start gap-1.5 text-xs text-maroon-900/55">
+          <p className="mt-3 flex items-start gap-1.5 text-xs text-[#6B5D58]">
             <Info size={14} className="mt-0.5 shrink-0" /> This date is worked out by the app. Please also check with your local temple.
           </p>
         )}
@@ -156,7 +156,7 @@ const EkadashiSection: React.FC = () => {
         <section className="overflow-hidden rounded-3xl bg-white shadow-soft ring-1 ring-sandal-200">
           <div className="px-5 pb-2 pt-5 sm:px-6">
             <h3 className="text-lg font-semibold text-maroon-900">Coming up</h3>
-            <p className="text-sm text-maroon-900/55">Tap one to see its dates above.</p>
+            <p className="text-sm text-[#6B5D58]">Tap one to see its dates above.</p>
           </div>
           <ul className="divide-y divide-sandal-200/70 pb-1">
             {upcoming.map((r) => {
@@ -175,7 +175,7 @@ const EkadashiSection: React.FC = () => {
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block break-words text-[15px] font-semibold leading-snug text-maroon-900">{names(r.slug)}</span>
-                      <span className="mt-0.5 block text-xs text-maroon-900/55">
+                      <span className="mt-0.5 block text-xs text-[#6B5D58]">
                         {formatDateKey(r.fastDate, { weekday: 'long' })} · break the fast {breakFastText(r, location.tz)}
                       </span>
                     </span>
@@ -192,7 +192,7 @@ const EkadashiSection: React.FC = () => {
       <section>
         <div className="mb-3 px-1">
           <h3 className="text-lg font-semibold text-maroon-900">How to keep Ekadashi</h3>
-          <p className="text-sm text-maroon-900/55">Simple guidance. Follow what your teacher and temple advise.</p>
+          <p className="text-sm text-[#6B5D58]">Simple guidance. Follow what your teacher and temple advise.</p>
         </div>
         <div className="grid items-start gap-3 md:grid-cols-2">
           {FASTING_GUIDELINES.map((g, i) => {

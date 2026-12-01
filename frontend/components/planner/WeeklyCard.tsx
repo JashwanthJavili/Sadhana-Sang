@@ -313,9 +313,9 @@ const WeeklyCard: React.FC<Props> = ({ anchorDate, onAnchorChange }) => {
 
   const SaveBadge = () => {
     const map: Record<SaveState, { icon: React.ReactNode; text: string; cls: string }> = {
-      idle: { icon: <CheckCircle2 size={15} />, text: 'Auto-saves', cls: 'text-maroon-900/45' },
-      pending: { icon: <Loader2 size={15} className="animate-spin" />, text: 'Saving…', cls: 'text-maroon-900/55' },
-      saving: { icon: <Loader2 size={15} className="animate-spin" />, text: 'Saving…', cls: 'text-maroon-900/55' },
+      idle: { icon: <CheckCircle2 size={15} />, text: 'Auto-saves', cls: 'text-[#6B5D58]' },
+      pending: { icon: <Loader2 size={15} className="animate-spin" />, text: 'Saving…', cls: 'text-[#6B5D58]' },
+      saving: { icon: <Loader2 size={15} className="animate-spin" />, text: 'Saving…', cls: 'text-[#6B5D58]' },
       saved: { icon: <CheckCircle2 size={15} />, text: 'Saved', cls: 'text-brand-700' },
       error: { icon: <AlertCircle size={15} />, text: 'Not saved — retry', cls: 'text-rose-700' },
     };
@@ -361,7 +361,7 @@ const WeeklyCard: React.FC<Props> = ({ anchorDate, onAnchorChange }) => {
         {filled ? (
           <>
             <span className={`w-full truncate text-[13px] font-semibold leading-tight ${row.kind === 'text' ? 'text-[12px] font-medium' : ''}`}>{text}</span>
-            {sub && <span className="text-[10.5px] font-medium text-maroon-900/50">{sub}</span>}
+            {sub && <span className="text-[10.5px] font-medium text-[#6B5D58]">{sub}</span>}
           </>
         ) : (
           <Plus size={15} className="transition group-hover:scale-110" />
@@ -382,7 +382,7 @@ const WeeklyCard: React.FC<Props> = ({ anchorDate, onAnchorChange }) => {
           </button>
           <div className="min-w-0 flex-1 px-2 text-center sm:flex-none sm:text-left">
             <span className="block text-base font-semibold leading-tight text-maroon-900">{isThisWeek ? 'This week' : formatWeekRange(weekStart)}</span>
-            <span className="text-xs text-maroon-900/50">{isThisWeek ? formatWeekRange(weekStart) : `${completeDays} of 7 days complete`}</span>
+            <span className="text-xs text-[#6B5D58]">{isThisWeek ? formatWeekRange(weekStart) : `${completeDays} of 7 days complete`}</span>
           </div>
           <button onClick={() => onAnchorChange(shiftDateKey(weekStart, 7))} className="header-icon-btn bg-sandal-50 ring-1 ring-sandal-200" aria-label="Next week">
             <ChevronRight size={18} />
@@ -417,7 +417,7 @@ const WeeklyCard: React.FC<Props> = ({ anchorDate, onAnchorChange }) => {
       <section className="overflow-hidden rounded-[28px] bg-white shadow-[0_1px_2px_rgba(67,27,17,0.04),0_12px_32px_-16px_rgba(67,27,17,0.18)] ring-1 ring-sandal-200">
         {/* Band */}
         <div className="border-b border-sandal-200/80 bg-gradient-to-b from-amber-50/70 to-white px-4 py-5 sm:px-7 sm:py-6">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-700/80">Weekly sadhana card</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-600">Weekly sadhana card</p>
           <div className="mt-3 grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
             <div className="grid gap-3 sm:grid-cols-3">
               {([
@@ -432,7 +432,7 @@ const WeeklyCard: React.FC<Props> = ({ anchorDate, onAnchorChange }) => {
                     onChange={(e) => setProfileField(f.key, e.target.value)}
                     placeholder={f.ph}
                     inputMode={f.mode as 'text' | 'tel'}
-                    className="h-11 w-full rounded-xl border border-sandal-300/80 bg-white px-3.5 text-sm font-medium text-maroon-900 placeholder:font-normal placeholder:text-maroon-900/30 transition focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-400/15"
+                    className="h-11 w-full rounded-xl border border-sandal-300/80 bg-white px-3.5 text-sm font-medium text-maroon-900 placeholder:font-normal placeholder:text-[#7A6A64] transition focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-400/15"
                   />
                 </label>
               ))}
@@ -445,7 +445,7 @@ const WeeklyCard: React.FC<Props> = ({ anchorDate, onAnchorChange }) => {
               ].map((s) => (
                 <div key={s.l} className="rounded-xl bg-white px-3 py-2 text-center ring-1 ring-sandal-200 lg:min-w-[88px]">
                   <p className="text-lg font-semibold tabular-nums text-maroon-900">{s.v}</p>
-                  <p className="text-[10px] font-medium uppercase tracking-[0.06em] text-maroon-900/50">{s.l}</p>
+                  <p className="text-[10px] font-medium uppercase tracking-[0.06em] text-[#6B5D58]">{s.l}</p>
                 </div>
               ))}
             </div>
@@ -457,7 +457,7 @@ const WeeklyCard: React.FC<Props> = ({ anchorDate, onAnchorChange }) => {
           <div className="min-w-[760px]">
             {/* Day rail */}
             <div className="grid grid-cols-[156px_repeat(7,minmax(0,1fr))] gap-2 pb-3">
-              <div className="flex items-end pb-1 pl-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-maroon-900/40">Practice</div>
+              <div className="flex items-end pb-1 pl-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#6B5D58]">Practice</div>
               {days.map((d, i) => {
                 const isToday = d === today;
                 return (
@@ -465,7 +465,7 @@ const WeeklyCard: React.FC<Props> = ({ anchorDate, onAnchorChange }) => {
                     key={d}
                     className={`flex flex-col items-center gap-1 rounded-2xl py-2 transition hover:bg-sandal-50 ${isToday ? 'bg-marigold-400/10 ring-1 ring-marigold-400/40' : ''}`}
                   >
-                    <span className={`text-[11px] font-semibold uppercase tracking-[0.12em] ${isToday ? 'text-brand-700' : 'text-maroon-900/50'}`}>
+                    <span className={`text-[11px] font-semibold uppercase tracking-[0.12em] ${isToday ? 'text-brand-700' : 'text-[#6B5D58]'}`}>
                       {isToday ? 'Today' : WEEKDAYS[i]}
                     </span>
                     <DayRing count={counts[i]} label={parseDateKey(d).getDate()} today={isToday} />
@@ -488,7 +488,7 @@ const WeeklyCard: React.FC<Props> = ({ anchorDate, onAnchorChange }) => {
                 </div>
               ))}
             </div>
-            <p className="mt-4 text-center text-xs text-maroon-900/40">
+            <p className="mt-4 text-center text-xs text-[#6B5D58]">
               Select a box to record it · a day is complete when {DAY_GOAL} of the {PRACTICES.length} practices are filled
             </p>
           </div>
@@ -514,7 +514,7 @@ const WeeklyCard: React.FC<Props> = ({ anchorDate, onAnchorChange }) => {
                   }`}
                   style={{ minHeight: 0 }}
                 >
-                  <span className={`text-[10px] font-semibold uppercase tracking-wide ${active || isToday ? 'text-brand-700' : 'text-maroon-900/45'}`}>{WEEKDAYS[i].slice(0, 3)}</span>
+                  <span className={`text-[10px] font-semibold uppercase tracking-wide ${active || isToday ? 'text-brand-700' : 'text-[#6B5D58]'}`}>{WEEKDAYS[i].slice(0, 3)}</span>
                   <span className={`text-base font-semibold tabular-nums leading-none ${active ? 'text-maroon-900' : 'text-maroon-900/80'}`}>{parseDateKey(d).getDate()}</span>
                   <span className="mt-0.5 block h-1 w-6 overflow-hidden rounded-full bg-sandal-200">
                     <span className={`block h-full rounded-full ${done ? 'bg-brand-500' : 'bg-amber-400'}`} style={{ width: `${pct}%` }} />
@@ -571,7 +571,7 @@ const WeeklyCard: React.FC<Props> = ({ anchorDate, onAnchorChange }) => {
       <section className="rounded-3xl bg-white/90 p-5 shadow-[0_1px_2px_rgba(67,27,17,0.04),0_8px_24px_-12px_rgba(67,27,17,0.12)] ring-1 ring-sandal-200 sm:p-6">
         <div className="mb-5">
           <h2 className="text-base font-semibold text-maroon-900">Weekly reflection</h2>
-          <p className="mt-0.5 text-xs text-maroon-900/45">Included when you send the card to your mentor</p>
+          <p className="mt-0.5 text-xs text-[#6B5D58]">Included when you send the card to your mentor</p>
         </div>
         <div className="grid gap-4 lg:grid-cols-3">
           {REFLECTIONS.map((r) => (
@@ -587,7 +587,7 @@ const WeeklyCard: React.FC<Props> = ({ anchorDate, onAnchorChange }) => {
                 value={notes[r.key]}
                 onChange={(e) => setNote(r.key, e.target.value)}
                 placeholder={r.hint}
-                className="block w-full resize-none bg-transparent text-sm leading-relaxed text-maroon-900 outline-none placeholder:text-maroon-900/30"
+                className="block w-full resize-none bg-transparent text-sm leading-relaxed text-maroon-900 outline-none placeholder:text-[#7A6A64]"
               />
             </label>
           ))}

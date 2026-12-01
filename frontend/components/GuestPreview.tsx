@@ -25,7 +25,7 @@ const FakeRow: React.FC<{ i: number; variant: GuestFeature }> = ({ i, variant })
         <span className="h-16 w-16 rounded-full bg-gradient-to-br from-amber-100 to-sandal-200" />
         <span className={`mt-3 h-3.5 ${w1} rounded-full bg-maroon-900/15`} />
         <span className={`mt-2 h-2.5 ${w2} max-w-full rounded-full bg-maroon-900/10`} />
-        <span className="mt-4 h-9 w-full rounded-xl bg-[#FFF3C4]" />
+        <span className="mt-4 h-9 w-full rounded-xl bg-[#FAEFE1]" />
       </div>
     );
   }
@@ -60,12 +60,12 @@ const GuestPreview: React.FC<{ feature: GuestFeature }> = ({ feature }) => {
           <button
             type="button"
             onClick={() => navigate('/login')}
-            className="mt-5 h-12 w-full rounded-2xl text-[15px] font-semibold text-maroon-900 shadow-md transition active:scale-[0.99]"
-            style={{ background: 'linear-gradient(90deg, #F5CB5C 0%, #E5AE2F 100%)', minHeight: 0 }}
+            className="mt-5 h-12 w-full rounded-2xl text-[15px] font-semibold text-white shadow-md transition active:scale-[0.99]"
+            style={{ background: 'linear-gradient(90deg, #8C5D3A 0%, #6E482D 100%)', minHeight: 0 }}
           >
             Sign in to explore
           </button>
-          <p className="mt-3 text-xs text-maroon-900/50">Free, and takes less than a minute.</p>
+          <p className="mt-3 text-xs text-[#6B5D58]">Free, and takes less than a minute.</p>
         </div>
       </div>
     </div>

@@ -60,7 +60,7 @@ const ADMIN_EMAIL = 'jashwanthjavili7@gmail.com';
 const CONTACT_EMAIL = 'jashwanthjavili7@gmail.com';
 
 const fieldCls =
-  'block h-11 w-full rounded-xl border border-sandal-300 bg-white px-3.5 text-sm text-maroon-900 placeholder:text-maroon-900/30 focus:border-marigold-400 focus:outline-none focus:ring-4 focus:ring-marigold-400/20';
+  'block h-11 w-full rounded-xl border border-sandal-300 bg-white px-3.5 text-sm text-maroon-900 placeholder:text-[#7A6A64] focus:border-marigold-400 focus:outline-none focus:ring-4 focus:ring-marigold-400/20';
 
 /** Removes everything stored for a user in the database (shared by "clear data" and "delete account"). */
 const deleteUserData = async (userId: string) => {
@@ -144,7 +144,7 @@ const deleteUserData = async (userId: string) => {
 
 const Section: React.FC<{ title: string; children: React.ReactNode; danger?: boolean }> = ({ title, children, danger }) => (
   <section>
-    <h2 className={`mb-2 px-1 text-[11px] font-semibold uppercase tracking-wide ${danger ? 'text-red-600/80' : 'text-maroon-900/50'}`}>
+    <h2 className={`mb-2 px-1 text-[11px] font-semibold uppercase tracking-wide ${danger ? 'text-red-600/80' : 'text-[#6B5D58]'}`}>
       {title}
     </h2>
     <div
@@ -171,10 +171,10 @@ interface RowProps {
 const Row: React.FC<RowProps> = ({ icon: Icon, label, helper, right, onClick, disabled, danger, href }) => {
   const content = (
     <>
-      <Icon size={18} className={`shrink-0 ${danger ? 'text-red-500' : 'text-maroon-900/45'}`} />
+      <Icon size={18} className={`shrink-0 ${danger ? 'text-red-500' : 'text-[#6B5D58]'}`} />
       <span className="min-w-0 flex-1">
         <span className={`block break-words text-sm font-semibold ${danger ? 'text-red-700' : 'text-maroon-900'}`}>{label}</span>
-        {helper && <span className="mt-0.5 block break-words text-xs leading-snug text-maroon-900/55">{helper}</span>}
+        {helper && <span className="mt-0.5 block break-words text-xs leading-snug text-[#6B5D58]">{helper}</span>}
       </span>
       {right !== undefined ? right : (onClick || href) && <ChevronRight size={18} className="shrink-0 text-maroon-900/30" />}
     </>
@@ -258,10 +258,10 @@ const Segmented: React.FC<{ value: string; options: [string, string][]; onChange
 const ChoiceRow: React.FC<{ icon: React.ElementType; label: string; helper: string; children: React.ReactNode }> = ({ icon: Icon, label, helper, children }) => (
   <div className="px-4 py-3.5">
     <div className="flex items-center gap-3">
-      <Icon size={18} className="shrink-0 text-maroon-900/45" />
+      <Icon size={18} className="shrink-0 text-[#6B5D58]" />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold text-maroon-900">{label}</p>
-        <p className="mt-0.5 text-xs leading-snug text-maroon-900/55">{helper}</p>
+        <p className="mt-0.5 text-xs leading-snug text-[#6B5D58]">{helper}</p>
       </div>
     </div>
     {children}
@@ -476,7 +476,7 @@ const Settings: React.FC = () => {
 
       const hasUpdate = !!registration?.waiting || (!!liveEntry && !!runningEntry && liveEntry !== runningEntry);
       if (!hasUpdate) {
-        showSuccess('You are on the latest version', `Version ${versionData.version} · ${versionData.buildDate}`);
+        showSuccess('You are on the latest version', `Version ${versionData.version} · ${__BUILD_DATE__}`);
         return;
       }
       setUpdateAvailable(true);
@@ -675,13 +675,13 @@ const Settings: React.FC = () => {
               <dl className="mt-1.5 grid grid-cols-[5.5rem_1fr] items-baseline gap-x-2 gap-y-1 text-[13px] leading-snug">
                 {guide && (
                   <>
-                    <dt className="text-maroon-900/55">Guided by :</dt>
+                    <dt className="text-[#6B5D58]">Guided by :</dt>
                     <dd className="min-w-0 break-words text-maroon-900/80">{guide}</dd>
                   </>
                 )}
                 {temple && (
                   <>
-                    <dt className="text-maroon-900/55">Temple :</dt>
+                    <dt className="text-[#6B5D58]">Temple :</dt>
                     <dd className="min-w-0 break-words text-maroon-900/80">{temple}</dd>
                   </>
                 )}
@@ -714,7 +714,7 @@ const Settings: React.FC = () => {
                 <Avatar gender={editedSettings?.gender ?? settings?.gender} name={editedSettings?.userName || displayName} className="h-12 w-12 shrink-0" />
                 <div className="min-w-0">
                   <h3 className="text-lg font-semibold text-maroon-900">Edit profile</h3>
-                  <p className="text-xs text-maroon-900/55">This is how other devotees see you.</p>
+                  <p className="text-xs text-[#6B5D58]">This is how other devotees see you.</p>
                 </div>
               </div>
 
@@ -772,7 +772,7 @@ const Settings: React.FC = () => {
               </div>
 
               <div className="mt-6 space-y-3 border-t border-sandal-200 pt-5">
-                <p className="text-xs font-semibold uppercase tracking-wide text-maroon-900/45">My journey · private</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#6B5D58]">My journey · private</p>
                 <label className="block">
                   <span className="mb-1.5 block text-xs font-medium text-maroon-900/60">My sankalpa</span>
                   <textarea
@@ -979,10 +979,10 @@ const Settings: React.FC = () => {
         <Row
           icon={RefreshCw}
           label={updateAvailable ? 'Update available' : 'Check for updates'}
-          helper={`Version ${versionData.version} · ${versionData.buildDate}`}
+          helper={`Version ${versionData.version} · ${__BUILD_DATE__}`}
           onClick={handleCheckForUpdates}
           disabled={checkingUpdate}
-          right={checkingUpdate ? <RefreshCw size={16} className="shrink-0 animate-spin text-maroon-900/40" /> : undefined}
+          right={checkingUpdate ? <RefreshCw size={16} className="shrink-0 animate-spin text-[#6B5D58]" /> : undefined}
         />
         <Row icon={Compass} label="App guide" helper="A quick walk through the menu" onClick={startGuide} />
         <Row icon={Mail} label="Contact and feedback" helper="Questions, ideas or privacy requests" href={`mailto:${CONTACT_EMAIL}`} />
@@ -1030,7 +1030,7 @@ const Settings: React.FC = () => {
         </Section>
       )}
 
-      <p className="px-4 text-center text-xs leading-relaxed text-maroon-900/40">
+      <p className="px-4 text-center text-xs leading-relaxed text-[#6B5D58]">
         Your journal, planner, chanting stats and journey are private to you.
         <br />
         Hare Krishna. Sadhana Sang v{versionData.version}

@@ -50,7 +50,7 @@ const SelectField: React.FC<SelectFieldProps> = ({
           </select>
           <ChevronDown
             size={16}
-            className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-maroon-900/40"
+            className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6B5D58]"
           />
         </div>
       </div>

@@ -147,7 +147,7 @@ const ConnectionRequests: React.FC = () => {
       {count === 0 ? (
         <div className="rounded-3xl bg-white px-6 py-9 text-center shadow-soft ring-1 ring-sandal-200">
           <UserCircle size={34} className="mx-auto text-sandal-400" />
-          <p className="mt-2 text-sm text-maroon-900/55">{empty}</p>
+          <p className="mt-2 text-sm text-[#6B5D58]">{empty}</p>
         </div>
       ) : (
         <ul className="space-y-2.5">{children}</ul>
@@ -172,7 +172,7 @@ const ConnectionRequests: React.FC = () => {
                 <Avatar gender={u?.gender} name={name} className="h-11 w-11" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[15px] font-semibold text-maroon-900">{name}</p>
-                  <p className="text-xs text-maroon-900/45">{when(request.timestamp)}</p>
+                  <p className="text-xs text-[#6B5D58]">{when(request.timestamp)}</p>
                   {request.message && <p className="mt-1.5 rounded-xl bg-sandal-50 px-3 py-2 text-sm text-maroon-900/70">{request.message}</p>}
                 </div>
               </div>
@@ -199,7 +199,7 @@ const ConnectionRequests: React.FC = () => {
               <Avatar gender={u?.gender} name={name} className="h-11 w-11" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[15px] font-semibold text-maroon-900">{name}</p>
-                <p className="flex items-center gap-1.5 text-xs text-maroon-900/45">
+                <p className="flex items-center gap-1.5 text-xs text-[#6B5D58]">
                   <Clock size={12} className="text-marigold-500" /> Waiting · {when(request.timestamp)}
                 </p>
               </div>

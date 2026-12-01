@@ -294,6 +294,15 @@
     "serverState": {
       ".read": "false",
       ".write": "false"
+    },
+    "publicKeys": {
+      ".read": "auth != null",
+      "$userId": {
+        "$deviceId": {
+          ".write": "auth != null && auth.uid == $userId",
+          ".validate": "newData.isString() && newData.val().length < 300 && $deviceId.length < 40"
+        }
+      }
     }
   }
 }

@@ -9,7 +9,6 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { isAdmin } from '../services/admin';
 import FestivalRequestForm from '../components/FestivalRequestForm';
 import { getUserFestivalRequests, FestivalRequest } from '../services/requests';
-import { PageLoader } from '../components/LoadingScreen';
 import { localDateKey, daysUntil, parseDateKey } from '../utils/date';
 import { ISKCON_FESTIVALS } from '../utils/festivalSeed';
 import { useToast } from '../contexts/ToastContext';
@@ -41,7 +40,7 @@ const whenText = (date: string) => {
 };
 
 const fieldCls =
-  'block w-full rounded-xl border border-sandal-300 bg-white px-3.5 py-2.5 text-sm text-maroon-900 placeholder:text-maroon-900/30 focus:border-marigold-400 focus:outline-none focus:ring-4 focus:ring-marigold-400/20';
+  'block w-full rounded-xl border border-sandal-300 bg-white px-3.5 py-2.5 text-sm text-maroon-900 placeholder:text-[#7A6A64] focus:border-marigold-400 focus:outline-none focus:ring-4 focus:ring-marigold-400/20';
 
 const EMPTY_FORM = { name: '', date: '', shortDescription: '', fullDescription: '', significance: '', offerings: '', observances: '' };
 
@@ -197,7 +196,7 @@ const FestivalsPage: React.FC = () => {
           aria-selected={activeTab === id}
           onClick={() => setSearchParams(id === 'festivals' ? { tab: 'festivals' } : {}, { replace: true })}
           className={`inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2 text-sm font-semibold transition ${
-            activeTab === id ? 'bg-white text-maroon-900 shadow-sm' : 'text-maroon-900/50 hover:text-maroon-900'
+            activeTab === id ? 'bg-white text-maroon-900 shadow-sm' : 'text-[#6B5D58] hover:text-maroon-900'
           }`}
           style={{ minHeight: 0 }}
         >
@@ -222,7 +221,7 @@ const FestivalsPage: React.FC = () => {
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold text-maroon-900">{f.name}</span>
-          <span className="block truncate text-xs text-maroon-900/55">{f.shortDescription}</span>
+          <span className="block truncate text-xs text-[#6B5D58]">{f.shortDescription}</span>
         </span>
         {when && <span className="hidden shrink-0 rounded-full bg-brand-50 px-2.5 py-1 text-[11px] font-semibold text-brand-700 sm:inline">{when}</span>}
         <ChevronRight size={16} className="shrink-0 text-maroon-900/30" />
@@ -235,11 +234,22 @@ const FestivalsPage: React.FC = () => {
       <div className="flex justify-center sm:justify-start">{tabs}</div>
 
       {activeTab === 'ekadashi' ? (
-        <Suspense fallback={<PageLoader label="Opening Ekadashi dates…" />}>
+        <Suspense
+          fallback={
+            <div className="space-y-4" aria-busy="true">
+              <div className="skeleton h-56 w-full rounded-3xl" />
+              <div className="skeleton h-72 w-full rounded-3xl" />
+            </div>
+          }
+        >
           <EkadashiSection />
         </Suspense>
       ) : loading ? (
-        <PageLoader label="Opening the calendar…" />
+        <div className="space-y-3" aria-busy="true">
+          <div className="skeleton h-40 w-full rounded-3xl" />
+          <div className="skeleton h-16 w-full rounded-2xl" />
+          <div className="skeleton h-16 w-full rounded-2xl" />
+        </div>
       ) : (
         <>
           {/* Next festival */}
@@ -248,7 +258,7 @@ const FestivalsPage: React.FC = () => {
               onClick={() => navigate(`/festival/${next.id}`)}
               className="block w-full overflow-hidden rounded-3xl bg-gradient-to-br from-amber-50 via-white to-orange-50 p-5 text-left shadow-card ring-1 ring-amber-200/70 transition hover:-translate-y-px sm:p-7"
             >
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-500 px-3 py-1 text-xs font-semibold text-white">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-3 py-1 text-xs font-semibold text-white">
                 <CalendarHeart size={13} /> Next festival
               </span>
               <h2 className="mt-3 text-2xl font-semibold text-maroon-900 sm:text-3xl">{next.name}</h2>
@@ -278,7 +288,7 @@ const FestivalsPage: React.FC = () => {
                   role="tab"
                   aria-selected={view === id}
                   onClick={() => setView(id)}
-                  className={`h-8 whitespace-nowrap rounded-lg px-3.5 text-sm font-semibold transition ${view === id ? 'bg-white text-maroon-900 shadow-soft' : 'text-maroon-900/55 hover:text-maroon-900'}`}
+                  className={`h-8 whitespace-nowrap rounded-lg px-3.5 text-sm font-semibold transition ${view === id ? 'bg-white text-maroon-900 shadow-soft' : 'text-[#6B5D58] hover:text-maroon-900'}`}
                   style={{ minHeight: 0 }}
                 >
                   {label}
@@ -320,7 +330,7 @@ const FestivalsPage: React.FC = () => {
                 <div className="rounded-3xl bg-white px-6 py-12 text-center shadow-soft ring-1 ring-sandal-200">
                   <CalendarHeart size={34} className="mx-auto text-maroon-900/25" />
                   <p className="mt-3 text-base font-semibold text-maroon-900">{search ? 'No festival found' : 'No upcoming festivals listed'}</p>
-                  <p className="mx-auto mt-1 max-w-sm text-sm text-maroon-900/55">
+                  <p className="mx-auto mt-1 max-w-sm text-sm text-[#6B5D58]">
                     {search ? 'Try a different name.' : 'When festivals are added to the calendar, they will appear here.'}
                   </p>
                   <div className="mt-5 flex flex-wrap justify-center gap-2">
@@ -356,7 +366,7 @@ const FestivalsPage: React.FC = () => {
                 view === 'completed' && (
                   <div className="rounded-3xl bg-white px-6 py-12 text-center shadow-soft ring-1 ring-sandal-200">
                     <p className="text-base font-semibold text-maroon-900">{search ? 'No festival found' : 'No completed festivals'}</p>
-                    <p className="mt-1 text-sm text-maroon-900/55">{search ? 'Try a different name.' : 'Festivals that have passed will be listed here.'}</p>
+                    <p className="mt-1 text-sm text-[#6B5D58]">{search ? 'Try a different name.' : 'Festivals that have passed will be listed here.'}</p>
                   </div>
                 )
               )}
@@ -388,7 +398,7 @@ const FestivalsPage: React.FC = () => {
                         {r.status === 'pending' ? 'Waiting' : r.status === 'approved' ? 'Added' : 'Not added'}
                       </span>
                     </div>
-                    <p className="text-xs text-maroon-900/55">{parseDateKey(r.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                    <p className="text-xs text-[#6B5D58]">{parseDateKey(r.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
                     {r.adminComment && <p className="mt-1.5 text-xs text-maroon-900/70">Note: {r.adminComment}</p>}
                   </li>
                 ))}

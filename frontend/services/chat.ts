@@ -1,7 +1,7 @@
 import { ref, push, set, get, onValue, off, update, query, orderByChild, limitToLast, serverTimestamp, onDisconnect, remove } from 'firebase/database';
 import { database } from './firebase';
 import { UserProfile, Chat, ChatMessage, TypingStatus } from '../types/chat';
-import { encryptMessage, decryptMessage, isEncrypted } from './encryption';
+import { encryptForChat, readChatMessage, isChatCiphertext } from './e2ee';
 import { getPresencePath, getPublicProfile, subscribeDirectory } from './privacy';
 import { auth } from './firebase';
 import { queuePush } from './push';
@@ -318,8 +318,12 @@ export const sendMessage = async (
   const messagesRef = ref(database, `messages/${chatId}`);
   const newMessageRef = push(messagesRef);
   
-  // Encrypt the message text before storing
-  const encryptedText = await encryptMessage(text, senderId);
+  // Encrypt on this device so only the two chat members can read it
+  const memberSnap = await get(ref(database, `chats/${chatId}/participants`));
+  const members: string[] = memberSnap.exists() ? memberSnap.val() : [];
+  const peerId = members.find((id) => id !== senderId);
+  if (!peerId) throw new Error('Chat not found');
+  const encryptedText = await encryptForChat(text, senderId, peerId);
   
   const message: ChatMessage = {
     id: newMessageRef.key!,
@@ -587,13 +591,8 @@ export const exportChatMessages = async (chatId: string, currentUserId: string, 
       
       // Decrypt message if encrypted
       let messageText = msg.text;
-      if (isEncrypted(msg.text)) {
-        try {
-          messageText = await decryptMessage(msg.text, msg.senderId);
-        } catch (error) {
-          console.error('Failed to decrypt message for export:', error);
-          messageText = '[Encrypted Message]';
-        }
+      if (isChatCiphertext(msg.text)) {
+        messageText = await readChatMessage(msg.text, currentUserId);
       }
       
       textContent += `[${date}] ${sender}:\n${messageText}\n\n`;
@@ -616,7 +615,7 @@ export const exportChatMessages = async (chatId: string, currentUserId: string, 
 };
 
 /** Last message of a chat as readable text (for the chat list preview). */
-export const getLastMessagePreview = async (chatId: string): Promise<string | null> => {
+export const getLastMessagePreview = async (chatId: string, myUid: string): Promise<string | null> => {
   const snap = await get(query(ref(database, `messages/${chatId}`), orderByChild('timestamp'), limitToLast(1)));
   let msg: ChatMessage | null = null;
   snap.forEach((c) => {
@@ -624,10 +623,6 @@ export const getLastMessagePreview = async (chatId: string): Promise<string | nu
   });
   if (!msg) return null;
   const m = msg as ChatMessage;
-  if (!isEncrypted(m.text || '')) return m.text || null;
-  try {
-    return await decryptMessage(m.text, m.senderId);
-  } catch {
-    return null;
-  }
+  if (!isChatCiphertext(m.text || '')) return m.text || null;
+  return readChatMessage(m.text, myUid);
 };

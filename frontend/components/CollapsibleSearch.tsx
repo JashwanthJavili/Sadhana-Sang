@@ -44,7 +44,7 @@ const CollapsibleSearch: React.FC<Props> = ({ value, onChange, placeholder = 'Se
     <label
       className={`flex h-10 min-w-0 flex-1 animate-fadeIn items-center gap-2 rounded-full bg-white pl-3.5 pr-1 shadow-soft ring-1 ring-sandal-200 focus-within:ring-2 focus-within:ring-marigold-400 ${className}`}
     >
-      <Search size={16} className="shrink-0 text-maroon-900/40" />
+      <Search size={16} className="shrink-0 text-[#6B5D58]" />
       <input
         ref={input}
         value={value}
@@ -52,13 +52,13 @@ const CollapsibleSearch: React.FC<Props> = ({ value, onChange, placeholder = 'Se
         onBlur={() => !value && setOpen(false)}
         onKeyDown={(e) => e.key === 'Escape' && close()}
         placeholder={placeholder}
-        className="w-full min-w-0 bg-transparent text-sm text-maroon-900 outline-none placeholder:text-maroon-900/40"
+        className="w-full min-w-0 bg-transparent text-sm text-maroon-900 outline-none placeholder:text-[#7A6A64]"
       />
       <button
         type="button"
         onMouseDown={(e) => e.preventDefault()}
         onClick={close}
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-maroon-900/45 hover:bg-sandal-100"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#6B5D58] hover:bg-sandal-100"
         aria-label="Close search"
         style={{ minHeight: 0 }}
       >

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ensureKeys } from '../services/e2ee';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   Menu,
@@ -49,6 +50,10 @@ const COLLAPSE_KEY = 'ss_sidebar_collapsed';
 const Layout: React.FC<LayoutProps> = ({ children }) => {
   const { user, logout } = useAuth();
   const { userSettings } = useUserData();
+  // create this device's chat key (and publish its public half) after sign-in
+  useEffect(() => {
+    if (user && user.uid !== 'guest') ensureKeys(user.uid).catch(() => undefined);
+  }, [user?.uid]);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -200,13 +205,13 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         <Avatar gender={settings?.gender} name={plainName} className="h-10 w-10" />
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-maroon-900">{displayName}</p>
-          <p className="truncate text-xs text-maroon-900/50">{isGuest ? 'Guest mode' : user.email}</p>
+          <p className="truncate text-xs text-[#6B5D58]">{isGuest ? 'Guest mode' : user.email}</p>
         </div>
       </div>
       <div className="p-1.5">
         {ACCOUNT_ITEMS.map((item) => (
           <button key={item.to} onClick={() => navigate(item.to)} className="menu-row lg:hidden">
-            <item.icon size={16} className="text-maroon-900/40" /> {item.label}
+            <item.icon size={16} className="text-[#6B5D58]" /> {item.label}
           </button>
         ))}
         <button
@@ -217,18 +222,18 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           }}
           className="menu-row"
         >
-          <MessageSquare size={16} className="text-maroon-900/40" /> Send feedback
+          <MessageSquare size={16} className="text-[#6B5D58]" /> Send feedback
         </button>
         {canInstall && (
           <button onClick={handleInstall} className="menu-row">
-            <Download size={16} className="text-maroon-900/40" /> Install app
+            <Download size={16} className="text-[#6B5D58]" /> Install app
           </button>
         )}
       </div>
       <div className="border-t border-sandal-200 p-1.5">
         {isGuest ? (
           <button onClick={() => navigate('/login')} className="menu-row">
-            <LogOut size={16} className="rotate-180 text-maroon-900/40" /> Sign in
+            <LogOut size={16} className="rotate-180 text-[#6B5D58]" /> Sign in
           </button>
         ) : (
           <button onClick={handleLogout} className="menu-row text-rose-700 hover:bg-rose-50 hover:text-rose-800">
@@ -285,7 +290,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           <>
             <item.icon
               size={18}
-              className={`shrink-0 transition-colors ${isActive ? 'text-brand-700' : 'text-maroon-900/40 group-hover:text-maroon-900/70'}`}
+              className={`shrink-0 transition-colors ${isActive ? 'text-brand-700' : 'text-[#6B5D58] group-hover:text-maroon-900/70'}`}
             />
             {!compact && <span className="truncate">{item.label}</span>}
             {badge > 0 ? (
@@ -324,7 +329,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
               <img src="/logo.png" alt="" aria-hidden="true" className="h-11 w-11 shrink-0 rounded-full object-cover shadow-soft ring-1 ring-sandal-200" />
               <span className="flex flex-col leading-tight">
                 <span className="text-[19px] font-semibold tracking-tight text-maroon-900 transition-colors group-hover:text-brand-700">Sadhana Sang</span>
-                <span className="text-[10px] font-medium tracking-[0.08em] text-maroon-900/45">Learn. Practise. Enlighten</span>
+                <span className="text-[10px] font-medium tracking-[0.08em] text-[#6B5D58]">Learn. Practise. Enlighten</span>
               </span>
               </>
             )}
@@ -361,11 +366,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
         {/* Footer — profile card with account menu */}
         <div className={`shrink-0 border-t border-sandal-200/80 p-3 ${compact ? 'space-y-2' : 'flex items-center gap-1.5'}`}>
-          {isGuest ? (
-            <button onClick={() => navigate('/login')} className={`btn-soft ${compact ? 'mx-auto h-9 w-9 !px-0' : 'min-w-0 flex-1'}`} title="Sign in" aria-label="Sign in">
-              {compact ? <LogOut size={16} className="rotate-180" /> : 'Sign in'}
-            </button>
-          ) : (
+          {isGuest ? null : (
           <div className={`relative ${compact ? '' : 'min-w-0 flex-1'}`} ref={isMobile ? drawerAccountRef : sidebarAccountRef}>
             <button
               onClick={() => setAccountOpen((o) => (o === menuKey ? null : menuKey))}
@@ -380,7 +381,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                 <>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-semibold text-maroon-900">{displayName}</span>
-                    <span className="block truncate text-[11px] text-maroon-900/45">{subtitle}</span>
+                    <span className="block truncate text-[11px] text-[#6B5D58]">{subtitle}</span>
                   </span>
                   <ChevronsUpDown size={15} className="shrink-0 text-maroon-900/35" />
                 </>
@@ -417,7 +418,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         key={to}
         onClick={() => navigate(to)}
         className={`relative flex flex-col items-center justify-center gap-1 text-[11px] transition-colors duration-200 active:scale-95 ${
-          active ? 'font-semibold text-brand-700' : 'font-medium text-maroon-900/45 hover:text-maroon-900/70'
+          active ? 'font-semibold text-brand-600' : 'font-medium text-[#7A6A64] hover:text-[#6B5D58]'
         }`}
         style={{ minHeight: 0 }}
         aria-current={active ? 'page' : undefined}

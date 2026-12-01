@@ -62,7 +62,7 @@ interface Sloka {
 const t = i18n.getFixedT('en'); // the page is in English; only the mantras change language
 
 const fieldCls =
-  'block h-11 w-full rounded-xl border border-sandal-300 bg-white px-3.5 text-sm text-maroon-900 placeholder:text-maroon-900/30 focus:border-marigold-400 focus:outline-none focus:ring-4 focus:ring-marigold-400/20';
+  'block h-11 w-full rounded-xl border border-sandal-300 bg-white px-3.5 text-sm text-maroon-900 placeholder:text-[#7A6A64] focus:border-marigold-400 focus:outline-none focus:ring-4 focus:ring-marigold-400/20';
 
 const act = 'inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-3.5 text-[13px] font-semibold ring-1 transition';
 const pill = 'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold transition';
@@ -341,7 +341,7 @@ const SlokasLibrary: React.FC = () => {
     <button
       onClick={() => setDevMode((d) => !d)}
       aria-pressed={devMode}
-      className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold ring-1 transition ${devMode ? 'bg-sandal-200 text-brand-800 ring-brand-300' : 'bg-white text-maroon-900/55 ring-sandal-200 hover:bg-sandal-100'}`}
+      className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold ring-1 transition ${devMode ? 'bg-sandal-200 text-brand-800 ring-brand-300' : 'bg-white text-[#6B5D58] ring-sandal-200 hover:bg-sandal-100'}`}
       style={{ minHeight: 0 }}
     >
       <Wrench size={13} /> Developer
@@ -410,7 +410,7 @@ const SlokasLibrary: React.FC = () => {
         {/* Purport */}
         {!v.missing && v.meaning && (
           <section className="px-1 pt-1">
-            <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-maroon-900/45">Purport</h2>
+            <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#6B5D58]">Purport</h2>
             <p className="mt-1.5 whitespace-pre-line break-words text-[15px] leading-[1.75] text-maroon-900/80">{v.meaning}</p>
           </section>
         )}
@@ -418,7 +418,7 @@ const SlokasLibrary: React.FC = () => {
         {/* Developer tools (admins, only when switched on) */}
         {userIsAdmin && devMode && (
           <div className="flex items-center justify-end gap-2 rounded-2xl border border-dashed border-sandal-300 bg-sandal-50/60 p-2 motion-safe:animate-fadeIn">
-            <span className="mr-auto pl-2 text-[11px] font-semibold uppercase tracking-wide text-maroon-900/45">Developer</span>
+            <span className="mr-auto pl-2 text-[11px] font-semibold uppercase tracking-wide text-[#6B5D58]">Developer</span>
             <button onClick={() => setEditing(s)} className={tool} aria-label="Edit" title="Edit" style={{ minHeight: 0 }}><Pencil size={15} /></button>
             <button onClick={() => move(idx, -1)} disabled={idx <= 0} className={tool} aria-label="Move up" title="Move up" style={{ minHeight: 0 }}><ChevronUp size={16} /></button>
             <button onClick={() => move(idx, 1)} disabled={idx >= slokas.length - 1} className={tool} aria-label="Move down" title="Move down" style={{ minHeight: 0 }}><ChevronDown size={16} /></button>
@@ -428,7 +428,7 @@ const SlokasLibrary: React.FC = () => {
 
         {/* Footer: added by (left) · like, comments, copy (right) */}
         <div className="flex items-center justify-between gap-3 pt-0.5">
-          <p className="flex min-w-0 items-center gap-1.5 text-xs text-maroon-900/50">
+          <p className="flex min-w-0 items-center gap-1.5 text-xs text-[#6B5D58]">
             {!v.missing && v.by && (
               <>
                 <UserRound size={13} className="shrink-0 text-brand-500/70" />
@@ -456,7 +456,7 @@ const SlokasLibrary: React.FC = () => {
         {/* Comments */}
         {commentsOpen === s.id && (
           <div className="space-y-2.5 rounded-2xl bg-white p-3 ring-1 ring-sandal-200/80 motion-safe:animate-fadeIn">
-            {comments.length === 0 && <p className="py-1 text-center text-sm text-maroon-900/50">No comments yet.</p>}
+            {comments.length === 0 && <p className="py-1 text-center text-sm text-[#6B5D58]">No comments yet.</p>}
             {comments.map((c) => (
               <div key={c.id} className="flex items-start gap-2.5 rounded-xl bg-sandal-50/70 px-3 py-2.5">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sandal-200 text-xs font-bold uppercase text-brand-700" aria-hidden="true">
@@ -465,7 +465,7 @@ const SlokasLibrary: React.FC = () => {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="min-w-0 truncate text-sm font-semibold text-maroon-900">{c.userName}</span>
-                    <span className="shrink-0 text-[11px] text-maroon-900/45">{new Date(c.timestamp).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span>
+                    <span className="shrink-0 text-[11px] text-[#6B5D58]">{new Date(c.timestamp).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span>
                   </div>
                   <p className="mt-0.5 whitespace-pre-line break-words text-sm leading-relaxed text-maroon-900/75">{c.text}</p>
                 </div>
@@ -517,7 +517,7 @@ const SlokasLibrary: React.FC = () => {
     <div className="mx-auto max-w-3xl animate-rise-in space-y-4 pb-4">
       {/* Actions — the page title is already in the top bar */}
       <div className="flex items-center justify-between gap-2">
-        <p className="min-w-0 truncate text-sm text-maroon-900/55">
+        <p className="min-w-0 truncate text-sm text-[#6B5D58]">
           {slokas.length} {slokas.length === 1 ? 'mantra' : 'mantras'}
         </p>
         <div className="flex shrink-0 items-center gap-2">
@@ -541,7 +541,7 @@ const SlokasLibrary: React.FC = () => {
         <div className="rounded-3xl bg-white px-6 py-12 text-center shadow-soft ring-1 ring-sandal-200">
           <BookHeart size={30} className="mx-auto text-brand-300" />
           <p className="mt-3 text-sm font-medium text-maroon-900">{filtering ? 'No mantra found' : 'No mantras yet'}</p>
-          <p className="mt-1 text-xs text-maroon-900/55">{filtering ? 'Try a different word.' : 'Mantras added by the community will appear here.'}</p>
+          <p className="mt-1 text-xs text-[#6B5D58]">{filtering ? 'Try a different word.' : 'Mantras added by the community will appear here.'}</p>
         </div>
       ) : (
         <ul className="space-y-2.5">
@@ -564,7 +564,7 @@ const SlokasLibrary: React.FC = () => {
       {requests.length > 0 && (
         <section className="rounded-3xl bg-white p-4 shadow-soft ring-1 ring-sandal-200 sm:p-5">
           <h3 className="text-sm font-semibold text-maroon-900">Your requests</h3>
-          <p className="mb-3 text-xs text-maroon-900/55">Mantras and versions you sent for review.</p>
+          <p className="mb-3 text-xs text-[#6B5D58]">Mantras and versions you sent for review.</p>
           <ul className="divide-y divide-sandal-200/70">
             {requests.map((r) => (
               <li key={r.id} className="py-2.5 first:pt-0 last:pb-0">

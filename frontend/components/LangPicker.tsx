@@ -73,7 +73,7 @@ const LangPicker: React.FC<Props> = ({ value, options, onChange, onRequest }) =>
         style={{ minHeight: 0 }}
       >
         {current.label}
-        <ChevronDown size={13} className={`text-maroon-900/40 transition-transform ${pos ? 'rotate-180' : ''}`} />
+        <ChevronDown size={13} className={`text-[#6B5D58] transition-transform ${pos ? 'rotate-180' : ''}`} />
       </button>
       {pos &&
         createPortal(

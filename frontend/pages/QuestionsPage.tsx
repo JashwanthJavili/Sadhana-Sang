@@ -109,7 +109,7 @@ const QuestionsPage: React.FC = () => {
 
       {/* Count + sort */}
       <div className="flex items-center justify-between gap-3">
-        <p className="min-w-0 truncate text-xs font-medium text-maroon-900/55">
+        <p className="min-w-0 truncate text-xs font-medium text-[#6B5D58]">
           {filteredQuestions.length} {filteredQuestions.length === 1 ? 'question' : 'questions'}
         </p>
         <div className="inline-flex shrink-0 rounded-xl bg-sandal-100 p-1 ring-1 ring-sandal-200" role="tablist" aria-label="Sort questions">
@@ -120,7 +120,7 @@ const QuestionsPage: React.FC = () => {
               aria-selected={sortBy === s.value}
               onClick={() => setSortBy(s.value)}
               className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-semibold transition sm:px-3 ${
-                sortBy === s.value ? 'bg-white text-maroon-900 shadow-soft' : 'text-maroon-900/55 hover:text-maroon-900'
+                sortBy === s.value ? 'bg-white text-maroon-900 shadow-soft' : 'text-[#6B5D58] hover:text-maroon-900'
               }`}
             >
               {s.label}
@@ -134,7 +134,7 @@ const QuestionsPage: React.FC = () => {
         <div className="rounded-3xl bg-white p-8 text-center shadow-soft ring-1 ring-sandal-200 sm:p-10">
           <HelpCircle size={32} className="mx-auto text-maroon-900/25" />
           <p className="mt-3 text-sm font-semibold text-maroon-900">{filtering ? 'No questions found' : 'No questions yet'}</p>
-          <p className="mt-1 text-sm text-maroon-900/55">{filtering ? 'Try a different word or topic.' : 'Be the first to ask something.'}</p>
+          <p className="mt-1 text-sm text-[#6B5D58]">{filtering ? 'Try a different word or topic.' : 'Be the first to ask something.'}</p>
         </div>
       ) : (
         <ul className="space-y-3">
@@ -158,7 +158,7 @@ const QuestionsPage: React.FC = () => {
                         <CheckCircle2 size={12} /> Answered
                       </span>
                     ) : (
-                      <span className="rounded-full bg-sandal-100 px-2.5 py-0.5 text-[11px] font-semibold text-maroon-900/55">Waiting for answers</span>
+                      <span className="rounded-full bg-sandal-100 px-2.5 py-0.5 text-[11px] font-semibold text-[#6B5D58]">Waiting for answers</span>
                     )}
                   </div>
 
@@ -168,7 +168,7 @@ const QuestionsPage: React.FC = () => {
                   <div className="mt-3.5 flex items-center gap-3 border-t border-sandal-100 pt-3">
                     <div className="flex min-w-0 flex-1 items-center gap-2">
                       <Avatar name={q.userName} photo={q.userPhoto} />
-                      <p className="min-w-0 truncate text-xs text-maroon-900/55">
+                      <p className="min-w-0 truncate text-xs text-[#6B5D58]">
                         <span className="font-semibold text-maroon-900/80">{q.userName}</span>
                         <span className="mx-1">·</span>
                         {timeAgo(q.timestamp)}

@@ -81,10 +81,15 @@ export const ObservanceTimings: React.FC<{ row: DisplayEkadashi; location: Ekada
   };
   const abbrev = tzAbbrev(localMidnight(row.fastDate, tz), tz);
 
+  const sourceNote = rec
+    ? `Times from ${rec.sourceName ? `the published temple calendar (${rec.sourceName})` : 'a published temple calendar'} for ${location.name}.`
+    : `Times are worked out by the app for ${location.name}. Please confirm with your local temple.`;
+
   return (
+    <>
     <div className={`grid gap-3 ${compact ? 'grid-cols-2' : 'sm:grid-cols-3'}`}>
       <div className="rounded-2xl bg-white/80 p-4 ring-1 ring-sandal-200">
-        <p className="eyebrow mb-1.5 flex items-center gap-1.5 text-maroon-900/50">
+        <p className="eyebrow mb-1.5 flex items-center gap-1.5 text-[#6B5D58]">
           <Moon size={13} /> Fasting day
         </p>
         <p className="font-semibold text-maroon-900">{formatDateKey(row.fastDate)}</p>
@@ -100,52 +105,51 @@ export const ObservanceTimings: React.FC<{ row: DisplayEkadashi; location: Ekada
 
       {!compact && (
         <div className="rounded-2xl bg-white/80 p-4 ring-1 ring-sandal-200">
-          <p className="eyebrow mb-1.5 text-maroon-900/50">Ekadashi time</p>
+          <p className="eyebrow mb-1.5 text-[#6B5D58]">Ekadashi time</p>
           {rec?.ekadashiStart ? (
             <>
               <p className="text-sm text-maroon-900">
-                <span className="text-maroon-900/50">Begins</span> {fmtLocalIso(rec.ekadashiStart)}
+                <span className="text-[#6B5D58]">Begins</span> {fmtLocalIso(rec.ekadashiStart)}
               </p>
               {rec.ekadashiEnd && (
                 <p className="text-sm text-maroon-900">
-                  <span className="text-maroon-900/50">Ends</span> {fmtLocalIso(rec.ekadashiEnd)}
+                  <span className="text-[#6B5D58]">Ends</span> {fmtLocalIso(rec.ekadashiEnd)}
                 </p>
               )}
             </>
           ) : showCalcTithi ? (
             <>
               <p className="text-sm text-maroon-900">
-                <span className="text-maroon-900/50">Begins</span> {formatDateInTz(calc!.ekadashiStart, tz)}, {formatTime(calc!.ekadashiStart, tz)}
+                <span className="text-[#6B5D58]">Begins</span> {formatDateInTz(calc!.ekadashiStart, tz)}, {formatTime(calc!.ekadashiStart, tz)}
               </p>
               <p className="text-sm text-maroon-900">
-                <span className="text-maroon-900/50">Ends</span> {formatDateInTz(calc!.ekadashiEnd, tz)}, {formatTime(calc!.ekadashiEnd, tz)}
+                <span className="text-[#6B5D58]">Ends</span> {formatDateInTz(calc!.ekadashiEnd, tz)}, {formatTime(calc!.ekadashiEnd, tz)}
               </p>
-              <p className="mt-1 text-[11px] text-amber-700">Calculated</p>
             </>
           ) : (
-            <p className="text-sm text-maroon-900/50">Not available</p>
+            <p className="text-sm text-[#6B5D58]">Not available</p>
           )}
         </div>
       )}
 
       <div className="rounded-2xl bg-white/80 p-4 ring-1 ring-sandal-200">
-        <p className="eyebrow mb-1.5 flex items-center gap-1.5 text-maroon-900/50">
+        <p className="eyebrow mb-1.5 flex items-center gap-1.5 text-[#6B5D58]">
           <UtensilsCrossed size={13} /> Break the fast
         </p>
         <p className="font-semibold text-maroon-900">{formatDateKey(row.paranaDate, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
         {p ? (
           <>
             <p className="mt-1 text-sm font-semibold text-brand-700">
-              {p.end ? `${p.start} – ${p.end}` : `Any time after ${p.start}`} <span className="font-normal text-maroon-900/45">{abbrev}</span>
+              {p.end ? `${p.start} – ${p.end}` : `Any time after ${p.start}`} <span className="font-normal text-[#6B5D58]">{abbrev}</span>
             </p>
-            
-            {row.status === 'calculated' && <p className="mt-1 text-[11px] text-amber-700">Calculated</p>}
           </>
         ) : (
-          <p className="mt-1 text-xs text-maroon-900/55">Time not available — please ask your local temple.</p>
+          <p className="mt-1 text-xs text-[#6B5D58]">Time not available — please ask your local temple.</p>
         )}
       </div>
     </div>
+    {!compact && <p className="mt-2 text-xs text-[#6B5D58]">{sourceNote}</p>}
+    </>
   );
 };
 
@@ -156,7 +160,7 @@ export const VerificationNote: React.FC<{ row: DisplayEkadashi; location: Ekadas
   return (
     <div className="space-y-2 text-xs leading-relaxed text-maroon-900/65">
       <p className="flex items-start gap-1.5">
-        <Info size={14} className="mt-0.5 shrink-0 text-maroon-900/40" />
+        <Info size={14} className="mt-0.5 shrink-0 text-[#6B5D58]" />
         <span>
           {statusHelp(row.status)}
           {row.record?.sourceName && (

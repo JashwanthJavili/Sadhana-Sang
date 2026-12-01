@@ -37,7 +37,7 @@ const FeedbackPrompt: React.FC<FeedbackPromptProps> = ({ onClose }) => {
       <div className="relative rounded-3xl bg-sandal-50/95 p-5 shadow-[0_20px_50px_-15px_rgba(67,27,17,0.4)] ring-1 ring-sandal-300/70 backdrop-blur">
         <button
           onClick={dismiss}
-          className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-xl text-maroon-900/40 transition hover:bg-sandal-200/70 hover:text-maroon-800"
+          className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-xl text-[#6B5D58] transition hover:bg-sandal-200/70 hover:text-maroon-800"
           aria-label="Close"
           style={{ minHeight: 0 }}
         >

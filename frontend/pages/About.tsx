@@ -27,11 +27,11 @@ const FEEDBACK_URL =
   'https://forms.zohopublic.in/jashwanthjashu684gm1/form/SadhanaTracerFeedbackForm/formperma/KOoeajQ20c3B6YQ6Bmmy76hxc3xkOC9-BAc-Lu7GEjU';
 
 const FEATURES = [
-  { icon: MalaIcon, title: 'Japa counter', text: 'Count rounds; each full round saves by itself.' },
+  { icon: MalaIcon, title: 'Japa', text: 'Count rounds; each full round saves by itself.' },
   { icon: PenTool, title: 'Weekly planner', text: 'Keep your daily sadhana in one place.' },
   { icon: Heart, title: 'Journal', text: 'A quiet space for your reflections.' },
-  { icon: BookHeart, title: 'Mantras & kirtans', text: 'Read in English, Hindi, Telugu and more.' },
-  { icon: CalendarDays, title: 'Vaishnava calendar', text: 'Festivals and Ekadashi dates.' },
+  { icon: BookHeart, title: 'Mantras', text: 'Read in English, Hindi, Telugu and more.' },
+  { icon: CalendarDays, title: 'Calendar', text: 'Festivals and Ekadashi dates.' },
   { icon: Users, title: 'Sangha', text: 'Connect with devotees, chat and ask questions.' },
 ];
 
@@ -46,7 +46,7 @@ const FAQ = [
 
 const Section: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
   <section>
-    <h2 className="mb-3 px-1 text-sm font-semibold uppercase tracking-[0.1em] text-maroon-900/45">{title}</h2>
+    <h2 className="mb-3 px-1 text-sm font-semibold uppercase tracking-[0.1em] text-[#6B5D58]">{title}</h2>
     {children}
   </section>
 );
@@ -169,7 +169,7 @@ const About: React.FC = () => {
         <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-maroon-900/65">
           A small companion for devotees: keep your daily sadhana, chant with focus, and stay close to the sangha.
         </p>
-        <p className="mt-4 inline-block rounded-full bg-white px-3 py-1 text-xs font-medium text-maroon-900/55 ring-1 ring-sandal-200">
+        <p className="mt-4 inline-block rounded-full bg-white px-3 py-1 text-xs font-medium text-[#6B5D58] ring-1 ring-sandal-200">
           Version {versionData.version}
         </p>
       </div>
@@ -184,7 +184,7 @@ const About: React.FC = () => {
               </span>
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-maroon-900">{title}</p>
-                <p className="mt-0.5 text-[13px] leading-snug text-maroon-900/55">{text}</p>
+                <p className="mt-0.5 text-[13px] leading-snug text-[#6B5D58]">{text}</p>
               </div>
             </div>
           ))}
@@ -209,7 +209,7 @@ const About: React.FC = () => {
       <Section title="Your privacy">
         <div className="space-y-2.5 rounded-3xl bg-white p-5 shadow-soft ring-1 ring-sandal-200">
           {[
-            { icon: Lock, text: 'Chats are private and encrypted.' },
+            { icon: Lock, text: 'Chats are end-to-end encrypted, so only you and the devotee you message can read them.' },
             { icon: ShieldCheck, text: 'You decide what other devotees see — guide, temple and last seen.' },
             { icon: Smartphone, text: 'Your planner, journal and japa are visible only to you.' },
           ].map(({ icon: Icon, text }) => (
@@ -238,7 +238,7 @@ const About: React.FC = () => {
                   style={{ minHeight: 0 }}
                 >
                   <span className="flex-1 text-[15px] font-medium text-maroon-900">{item.q}</span>
-                  <ChevronDown size={18} className={`shrink-0 text-maroon-900/40 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} />
+                  <ChevronDown size={18} className={`shrink-0 text-[#6B5D58] transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} />
                 </button>
                 <div className={`grid transition-[grid-template-rows] duration-300 ease-out ${isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
                   <div className="min-h-0 overflow-hidden">
@@ -281,7 +281,7 @@ const About: React.FC = () => {
         </div>
       </Section>
 
-      <p className="text-center text-xs text-maroon-900/40">Hare Krishna 🙏 · Sadhana Sang v{versionData.version}</p>
+      <p className="text-center text-xs text-[#6B5D58]">Hare Krishna 🙏 · Sadhana Sang v{versionData.version}</p>
     </div>
   );
 };

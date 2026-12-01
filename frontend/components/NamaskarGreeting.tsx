@@ -8,8 +8,8 @@ interface NamaskarGreetingProps {
   onClose: () => void;
 }
 
-const GOLD = '#F5CB5C';
-const GOLD_DARK = '#E5AE2F';
+const GOLD = '#8C5D3A';
+const GOLD_DARK = '#6E482D';
 
 /** Welcome card shown once, after a new devotee finishes the app guide.  */
 const NamaskarGreeting: React.FC<NamaskarGreetingProps> = ({ open, name, onClose }) => {
@@ -42,7 +42,7 @@ const NamaskarGreeting: React.FC<NamaskarGreetingProps> = ({ open, name, onClose
         }`}
       >
         <div className="overflow-hidden rounded-[32px] bg-white shadow-lift">
-          <div className="relative overflow-hidden px-6 pb-7 pt-8 text-center" style={{ background: 'linear-gradient(135deg, #FFF6D6 0%, #FFE9A0 100%)' }}>
+          <div className="relative overflow-hidden px-6 pb-7 pt-8 text-center" style={{ background: 'linear-gradient(135deg, #FDF8F2 0%, #FAEFE1 100%)' }}>
             <div className="halo-breathe pointer-events-none absolute left-1/2 top-0 -ml-24 h-48 w-48 rounded-full bg-white/40 blur-2xl" />
             <h1 className="soft-reveal relative font-serif text-3xl font-bold text-maroon-900">Welcome{name ? `, ${name}` : ''}</h1>
             <p className="soft-reveal relative mt-1 text-sm font-medium text-maroon-900/65" style={{ animationDelay: '0.3s' }}>
@@ -60,7 +60,7 @@ const NamaskarGreeting: React.FC<NamaskarGreetingProps> = ({ open, name, onClose
             <button
               type="button"
               onClick={close}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-[15px] font-semibold text-maroon-900 shadow-md transition active:scale-[0.99]"
+              className="flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-[15px] font-semibold text-white shadow-md transition active:scale-[0.99]"
               style={{ background: `linear-gradient(90deg, ${GOLD} 0%, ${GOLD_DARK} 100%)` }}
             >
               Begin your journey <ArrowRight size={18} />

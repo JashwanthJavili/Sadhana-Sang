@@ -32,7 +32,7 @@ const when = (ts: number) => new Date(ts).toLocaleDateString('en-IN', { day: 'nu
 const Field: React.FC<{ label: string; children?: React.ReactNode }> = ({ label, children }) =>
   children ? (
     <div>
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-maroon-900/40">{label}</p>
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-[#6B5D58]">{label}</p>
       <p className="mt-0.5 whitespace-pre-line break-words text-sm leading-relaxed text-maroon-900/80">{children}</p>
     </div>
   ) : null;
@@ -54,10 +54,10 @@ const RequestCard: React.FC<CardProps> = ({ title, meta, status, open, onToggle,
     <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-start gap-3 p-4 text-left" style={{ minHeight: 0 }}>
       <div className="min-w-0 flex-1">
         <p className="break-words font-semibold text-maroon-900">{title}</p>
-        <p className="break-words text-xs text-maroon-900/50">{meta}</p>
+        <p className="break-words text-xs text-[#6B5D58]">{meta}</p>
       </div>
       <span className={`mt-0.5 shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold capitalize ${STATUS_STYLE[status] || 'bg-stone-100 text-stone-700'}`}>{status}</span>
-      <ChevronDown size={17} className={`mt-1 shrink-0 text-maroon-900/40 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
+      <ChevronDown size={17} className={`mt-1 shrink-0 text-[#6B5D58] transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
     </button>
     <div className={`grid transition-[grid-template-rows] duration-300 ease-out ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
       <div className="min-h-0 min-w-0 overflow-hidden">
@@ -145,7 +145,7 @@ export default function AdminRequestsPanel() {
         value={openId === id ? note : ''}
         onChange={(e) => setNote(e.target.value)}
         placeholder="Short note (needed to decline)"
-        className="block w-full h-11 rounded-xl border border-sandal-200 bg-white px-3.5 text-sm text-maroon-900 outline-none placeholder:text-maroon-900/30 focus:ring-2 focus:ring-marigold-400/40"
+        className="block w-full h-11 rounded-xl border border-sandal-200 bg-white px-3.5 text-sm text-maroon-900 outline-none placeholder:text-[#7A6A64] focus:ring-2 focus:ring-marigold-400/40"
       />
       <div className="flex flex-col gap-2 sm:flex-row">
         <button onClick={() => review(kind, id, 'rejected')} disabled={busy} style={{ minHeight: 0 }} className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-white text-sm font-semibold text-maroon-900/70 ring-1 ring-sandal-200 disabled:opacity-50">
@@ -161,7 +161,7 @@ export default function AdminRequestsPanel() {
   const empty = (label: string) => (
     <div className="rounded-2xl border border-sandal-200 bg-white px-6 py-10 text-center shadow-soft">
       <Inbox size={34} className="mx-auto text-sandal-400" />
-      <p className="mt-2 text-sm text-maroon-900/55">No {status === 'all' ? '' : `${status} `}{label}</p>
+      <p className="mt-2 text-sm text-[#6B5D58]">No {status === 'all' ? '' : `${status} `}{label}</p>
     </div>
   );
 
@@ -179,7 +179,7 @@ export default function AdminRequestsPanel() {
     <div className="min-w-0 space-y-4">
       <div>
         <h2 className="text-base font-semibold text-maroon-900">Requests</h2>
-        <p className="mt-0.5 text-xs text-maroon-900/50">Review what devotees have suggested.</p>
+        <p className="mt-0.5 text-xs text-[#6B5D58]">Review what devotees have suggested.</p>
       </div>
 
       {/* Tabs */}
@@ -192,7 +192,7 @@ export default function AdminRequestsPanel() {
               setOpenId(null);
             }}
             className={`flex items-center justify-center gap-1.5 h-10 min-w-0 rounded-xl px-1.5 text-sm font-semibold transition-all ${
-              tab === id ? 'bg-white text-maroon-900 shadow-soft' : 'text-maroon-900/55 hover:text-maroon-900'
+              tab === id ? 'bg-white text-maroon-900 shadow-soft' : 'text-[#6B5D58] hover:text-maroon-900'
             }`}
             style={{ minHeight: 0 }}
           >
@@ -293,7 +293,7 @@ export default function AdminRequestsPanel() {
                 review={r.status === 'pending' ? reviewBox('sloka', r.id!, 'Approve language') : undefined}
               >
                 <Field label="Requested language">{r.sanskrit}</Field>
-                <p className="text-xs text-maroon-900/50">Once approved, it appears in every mantra's language list.</p>
+                <p className="text-xs text-[#6B5D58]">Once approved, it appears in every mantra's language list.</p>
               </RequestCard>
             ))}
           </ul>

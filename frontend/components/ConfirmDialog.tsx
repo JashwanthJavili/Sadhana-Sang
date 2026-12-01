@@ -59,7 +59,7 @@ export function useConfirm() {
             {opts.message && <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-maroon-900/65">{opts.message}</p>}
             {opts.requireText && (
               <label className="mt-4 block">
-                <span className="mb-1.5 block text-xs font-medium text-maroon-900/55">Type {opts.requireText} to continue</span>
+                <span className="mb-1.5 block text-xs font-medium text-[#6B5D58]">Type {opts.requireText} to continue</span>
                 <input
                   value={typed}
                   onChange={(e) => setTyped(e.target.value)}

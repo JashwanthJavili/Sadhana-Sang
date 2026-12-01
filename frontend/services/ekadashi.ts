@@ -102,11 +102,33 @@ export async function loadObservanceSources(locationId: string): Promise<{ db: O
  */
 export async function loadObservances(locationId: string, force = false): Promise<ObservanceRecord[]> {
   if (!force && obsCache.has(locationId)) return obsCache.get(locationId)!;
-  const { db: dbList, seed } = await loadObservanceSources(locationId);
-  const list = [...dbList, ...seed.filter((s) => !dbList.some((d) => sameObservance(d, s)))];
-  list.sort((a, b) => a.fastDate.localeCompare(b.fastDate));
-  obsCache.set(locationId, list);
-  return list;
+  const fetchFresh = async () => {
+    const { db: dbList, seed } = await loadObservanceSources(locationId);
+    const list = [...dbList, ...seed.filter((s) => !dbList.some((d) => sameObservance(d, s)))];
+    list.sort((a, b) => a.fastDate.localeCompare(b.fastDate));
+    obsCache.set(locationId, list);
+    try {
+      localStorage.setItem(`ekObs:${locationId}`, JSON.stringify(list));
+    } catch {
+      /* storage full or blocked */
+    }
+    return list;
+  };
+  // Stale-while-revalidate: show the last saved copy instantly, refresh in the background
+  if (!force) {
+    try {
+      const saved = localStorage.getItem(`ekObs:${locationId}`);
+      if (saved) {
+        const list = JSON.parse(saved) as ObservanceRecord[];
+        obsCache.set(locationId, list);
+        void fetchFresh().catch(() => undefined);
+        return list;
+      }
+    } catch {
+      /* fall through to a normal fetch */
+    }
+  }
+  return fetchFresh();
 }
 
 export async function saveObservance(record: ObservanceRecord): Promise<void> {

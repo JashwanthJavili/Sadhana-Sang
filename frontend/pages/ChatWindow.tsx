@@ -14,12 +14,13 @@ import {
   exportChatMessages,
 } from '../services/chat';
 import { removeConnection } from '../services/connections';
-import { decryptMessage, isEncrypted } from '../services/encryption';
+import { readChatMessage, isChatCiphertext } from '../services/e2ee';
 import { ArrowLeft, Send, Smile, MoreVertical, Lock, X, CornerUpLeft, Check, CheckCheck } from 'lucide-react';
 import Avatar from '../components/Avatar';
 import { PageLoader } from '../components/LoadingScreen';
 import UserProfileModal from '../components/UserProfileModal';
 import ChatOptionsMenu from '../components/ChatOptionsMenu';
+import ChatSecurityModal from '../components/ChatSecurityModal';
 import { blockUser, reportUser } from '../services/privacy';
 import { useToast } from '../contexts/ToastContext';
 
@@ -38,6 +39,7 @@ const ChatWindow: React.FC = () => {
   const [currentUserProfile, setCurrentUserProfile] = useState<UserProfile | null>(null);
   const [typingUsers, setTypingUsers] = useState<Record<string, boolean>>({});
   const [isTyping, setIsTyping] = useState(false);
+  const [showSecurity, setShowSecurity] = useState(false);
   const [replyingTo, setReplyingTo] = useState<ChatMessage | null>(null);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
@@ -78,14 +80,9 @@ const ChatWindow: React.FC = () => {
       
       // Decrypt messages in background
       fetchedMessages.forEach(async (msg) => {
-        if (isEncrypted(msg.text)) {
-          try {
-            const decrypted = await decryptMessage(msg.text, msg.senderId);
-            setDecryptedMessages(prev => new Map(prev).set(msg.id, decrypted));
-          } catch (error) {
-            console.error('Failed to decrypt message:', error);
-            setDecryptedMessages(prev => new Map(prev).set(msg.id, '🔒 [Encrypted Message]'));
-          }
+        if (isChatCiphertext(msg.text)) {
+          const decrypted = await readChatMessage(msg.text, user.uid);
+          setDecryptedMessages(prev => new Map(prev).set(msg.id, decrypted));
         } else {
           // Store plain text as-is for backward compatibility
           setDecryptedMessages(prev => new Map(prev).set(msg.id, msg.text));
@@ -207,7 +204,7 @@ const ChatWindow: React.FC = () => {
         replyingTo
           ? {
               messageId: replyingTo.id,
-              text: replyingTo.text,
+              text: '', // the quoted text is looked up from the decrypted chat, never stored in clear
               senderName: replyingTo.senderName,
             }
           : undefined
@@ -220,7 +217,16 @@ const ChatWindow: React.FC = () => {
       messageInputRef.current?.focus();
     } catch (error) {
       console.error('Error sending message:', error);
-      showToast({ type: 'error', title: 'Failed to send message. Please try again.' });
+      if (error instanceof Error && error.name === 'KeyChangedError') {
+        setShowSecurity(true);
+      }
+      showToast({
+        type: 'error',
+        title:
+          error instanceof Error && (error.name === 'RecipientKeyMissingError' || error.name === 'KeyChangedError')
+            ? error.message
+            : 'Could not send. Check your connection and try again.',
+      });
     }
   };
 
@@ -305,7 +311,7 @@ const ChatWindow: React.FC = () => {
             </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[15.5px] font-semibold leading-5 text-maroon-900">{otherUser.userName || 'Devotee'}</span>
-              <span className={`block truncate text-[12px] leading-4 ${isOtherUserTyping ? 'font-medium text-brand-600' : otherUser.isOnline ? 'font-medium text-brand-600' : 'text-maroon-900/50'}`}>
+              <span className={`block truncate text-[12px] leading-4 ${isOtherUserTyping ? 'font-medium text-brand-600' : otherUser.isOnline ? 'font-medium text-brand-600' : 'text-[#6B5D58]'}`}>
                 {isOtherUserTyping ? 'typing…' : otherUser.showLastSeen === false ? '\u00a0' : otherUser.isOnline ? 'Online' : 'Offline'}
               </span>
             </span>
@@ -335,9 +341,14 @@ const ChatWindow: React.FC = () => {
         }}
       >
         <div className="mb-2 flex justify-center">
-          <span className="inline-flex max-w-[90%] items-center gap-1.5 rounded-xl bg-amber-50/95 px-3 py-1.5 text-center text-[11px] font-medium leading-4 text-maroon-700/80 shadow-soft ring-1 ring-amber-200/70">
-            <Lock size={11} className="shrink-0" /> Messages are private and encrypted
-          </span>
+          <button
+            type="button"
+            onClick={() => setShowSecurity(true)}
+            className="inline-flex max-w-[90%] items-center gap-1.5 rounded-xl bg-brand-50/95 px-3 py-1.5 text-center text-[11px] font-medium leading-4 text-[#6B5D58] shadow-soft ring-1 ring-brand-200/70"
+            style={{ minHeight: 0 }}
+          >
+            <Lock size={11} className="shrink-0" /> Messages are end-to-end encrypted · Verify
+          </button>
         </div>
 
         {loading ? (
@@ -345,7 +356,7 @@ const ChatWindow: React.FC = () => {
         ) : messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
             <p className="text-base font-semibold text-maroon-900">Say Hare Krishna</p>
-            <p className="mt-1 max-w-[16rem] text-sm leading-relaxed text-maroon-900/55">Start your chat with {otherUser?.userName || 'this devotee'}</p>
+            <p className="mt-1 max-w-[16rem] text-sm leading-relaxed text-[#6B5D58]">Start your chat with {otherUser?.userName || 'this devotee'}</p>
           </div>
         ) : (
           <>
@@ -363,7 +374,7 @@ const ChatWindow: React.FC = () => {
                 <div key={message.id}>
                   {newDay && (
                     <div className="my-3.5 flex justify-center">
-                      <span className="rounded-lg bg-white/90 px-3 py-1 text-[11px] font-semibold tracking-wide text-maroon-900/55 shadow-soft ring-1 ring-sandal-200/70 backdrop-blur-sm">
+                      <span className="rounded-lg bg-white/90 px-3 py-1 text-[11px] font-semibold tracking-wide text-[#6B5D58] shadow-soft ring-1 ring-sandal-200/70 backdrop-blur-sm">
                         {dayLabel(message.timestamp)}
                       </span>
                     </div>
@@ -389,17 +400,17 @@ const ChatWindow: React.FC = () => {
                       {message.replyTo && (
                         <div className={`mb-1 mt-0.5 rounded-xl border-l-[3px] px-2.5 py-1.5 ${own ? 'border-brand-400 bg-white/60' : 'border-brand-400 bg-sandal-100'}`}>
                           <p className={`truncate text-[11.5px] font-semibold text-brand-700`}>{message.replyTo.senderName}</p>
-                          <p className={`truncate text-xs text-maroon-900/60`}>{message.replyTo.text}</p>
+                          <p className={`truncate text-xs text-maroon-900/60`}>{decryptedMessages.get(message.replyTo.messageId) || ''}</p>
                         </div>
                       )}
                       <p className="whitespace-pre-wrap break-words text-[15px] leading-[1.4] [overflow-wrap:anywhere]">{decryptedMessages.get(message.id) || '…'}</p>
-                      <div className={`mt-0.5 flex items-center justify-end gap-1 text-[10.5px] leading-4 tabular-nums text-maroon-900/45`}>
+                      <div className={`mt-0.5 flex items-center justify-end gap-1 text-[10.5px] leading-4 tabular-nums text-[#6B5D58]`}>
                         <span>{new Date(message.timestamp).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}</span>
                         {own &&
                           (message.read ? (
                             <CheckCheck size={15} strokeWidth={2.4} className="text-brand-600" aria-label="Seen" />
                           ) : (
-                            <Check size={15} strokeWidth={2.4} className="text-maroon-900/40" aria-label="Sent" />
+                            <Check size={15} strokeWidth={2.4} className="text-[#6B5D58]" aria-label="Sent" />
                           ))}
                       </div>
                     </div>
@@ -408,7 +419,7 @@ const ChatWindow: React.FC = () => {
                         setReplyingTo(message);
                         messageInputRef.current?.focus();
                       }}
-                      className="mb-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/70 text-maroon-900/45 opacity-0 shadow-soft transition hover:bg-white hover:text-brand-600 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:hidden"
+                      className="mb-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/70 text-[#6B5D58] opacity-0 shadow-soft transition hover:bg-white hover:text-brand-600 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:hidden"
                       aria-label="Reply"
                       style={{ minHeight: 0 }}
                     >
@@ -469,7 +480,7 @@ const ChatWindow: React.FC = () => {
         <div className="flex min-w-0 flex-1 items-end rounded-[22px] bg-sandal-50 ring-1 ring-sandal-200 transition focus-within:bg-white focus-within:ring-2 focus-within:ring-marigold-400">
         <button
           onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors ${showEmojiPicker ? 'text-brand-600' : 'text-maroon-900/45 hover:text-maroon-800'}`}
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors ${showEmojiPicker ? 'text-brand-600' : 'text-[#6B5D58] hover:text-maroon-800'}`}
           aria-label="Emoji"
           aria-pressed={showEmojiPicker}
           style={{ minHeight: 0 }}
@@ -486,7 +497,7 @@ const ChatWindow: React.FC = () => {
           onKeyDown={handleKeyPress}
           placeholder="Type a message"
           rows={1}
-          className="max-h-[120px] min-h-[44px] min-w-0 flex-1 resize-none border-0 bg-transparent py-[11px] pr-4 text-[15px] leading-[22px] text-maroon-900 outline-none scrollbar-none placeholder:text-maroon-900/40"
+          className="max-h-[120px] min-h-[44px] min-w-0 flex-1 resize-none border-0 bg-transparent py-[11px] pr-4 text-[15px] leading-[22px] text-maroon-900 outline-none scrollbar-none placeholder:text-[#7A6A64]"
         />
         </div>
         <button
@@ -564,6 +575,9 @@ const ChatWindow: React.FC = () => {
             }
           }}
         />
+      )}
+      {showSecurity && user && otherUser?.uid && (
+        <ChatSecurityModal myUid={user.uid} peerUid={otherUser.uid} peerName={otherUser.userName || 'this devotee'} onClose={() => setShowSecurity(false)} />
       )}
     </div>
   );

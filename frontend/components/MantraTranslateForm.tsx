@@ -17,7 +17,7 @@ interface Props {
 }
 
 const field =
-  'block w-full rounded-2xl border border-sandal-300 bg-white px-4 py-3 text-[15px] text-maroon-900 placeholder:text-maroon-900/30 transition focus:border-marigold-400 focus:outline-none focus:ring-4 focus:ring-marigold-400/20';
+  'block w-full rounded-2xl border border-sandal-300 bg-white px-4 py-3 text-[15px] text-maroon-900 placeholder:text-[#7A6A64] transition focus:border-marigold-400 focus:outline-none focus:ring-4 focus:ring-marigold-400/20';
 
 /**
  * Lets a devotee write the Hindi / Telugu version of a mantra.
@@ -77,7 +77,7 @@ const MantraTranslateForm: React.FC<Props> = ({ sloka, lang, langName, onClose }
               <h3 className="text-base font-semibold text-maroon-900">
                 Add {langName} version
               </h3>
-              <p className="truncate text-sm text-maroon-900/55">{sloka.title}</p>
+              <p className="truncate text-sm text-[#6B5D58]">{sloka.title}</p>
             </div>
             <button type="button" onClick={onClose} className="icon-btn -mr-1" aria-label="Close" disabled={busy}>
               <X size={18} />
@@ -88,7 +88,7 @@ const MantraTranslateForm: React.FC<Props> = ({ sloka, lang, langName, onClose }
         {/* Fields */}
         <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 py-5 sm:px-6">
           <div>
-            <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-maroon-900/45">English (for reference)</p>
+            <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-[#6B5D58]">English (for reference)</p>
             <div className="rounded-2xl bg-sandal-50 px-3 py-3 text-center text-sm font-medium text-maroon-900/75 ring-1 ring-sandal-200">
               <MantraText text={sloka.mantra} />
             </div>
@@ -114,12 +114,12 @@ const MantraTranslateForm: React.FC<Props> = ({ sloka, lang, langName, onClose }
 
           <label className="block">
             <span className="mb-1.5 block text-sm font-semibold text-maroon-900">
-              Meaning in {langName} <span className="font-normal text-maroon-900/40">(optional)</span>
+              Meaning in {langName} <span className="font-normal text-[#6B5D58]">(optional)</span>
             </span>
             <textarea rows={3} value={meaning} onChange={(e) => setMeaning(e.target.value)} className={`${field} resize-none leading-relaxed`} />
           </label>
 
-          <p className="text-xs leading-relaxed text-maroon-900/45">Please check every letter carefully. It is shown to everyone after a quick review.</p>
+          <p className="text-xs leading-relaxed text-[#6B5D58]">Please check every letter carefully. It is shown to everyone after a quick review.</p>
         </div>
 
         {/* Actions */}

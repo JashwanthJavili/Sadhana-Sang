@@ -16,12 +16,13 @@ At Sadhana Lifeforce, we treat your spiritual journey data with the utmost respe
 
 ### End-to-End Encryption (E2EE)
 
-**All messages are end-to-end encrypted using AES-256-GCM encryption**
+**Chat messages are end-to-end encrypted.**
 
-- **Military-grade encryption**: We use the same encryption standard trusted by governments and financial institutions
-- **Zero-knowledge architecture**: Even we cannot read your messages - only you and your intended recipient can
-- **Secure key derivation**: PBKDF2 with 100,000 iterations ensures your encryption keys are unbreakable
-- **Perfect forward secrecy**: Each message uses unique encryption parameters
+- **Locked on your device**: Each message is encrypted on your device with AES-256-GCM before it is sent. Only you and the devotee you are chatting with can open it. The app's servers and administrators store only scrambled text.
+- **Keys stay with you**: Your private chat key is created on your device and is never sent to us. Only the matching public key is stored so others can send you messages.
+- **Safety code**: Open a chat and tap "Verify" to compare a safety code with the other person, to be sure nobody has swapped a key.
+- **Backup is your choice**: If you clear your browser data or use a new device, earlier messages cannot be read unless you saved a passphrase-protected key backup. We cannot recover them for you.
+- **What is not encrypted**: Who you chat with, when messages are sent, and your profile details are visible to the app so that chats can work. Reported messages cannot be read by us unless you share them.
 
 ### Data Protection
 
@@ -101,10 +102,9 @@ At Sadhana Lifeforce, we treat your spiritual journey data with the utmost respe
 ## 🔒 Security Measures
 
 ### Technical Safeguards
-- **Encryption at Rest**: All database content encrypted
-- **Encryption in Transit**: HTTPS/TLS 1.3 for all communications
+- **Encryption at Rest**: Data is stored on Google Cloud Platform, which encrypts stored data
+- **Encryption in Transit**: HTTPS/TLS for all communications
 - **Access Controls**: Role-based permissions system
-- **Audit Logs**: Monitoring for unauthorized access attempts
 - **Regular Security Updates**: Continuous patching and improvement
 
 ### Organizational Safeguards

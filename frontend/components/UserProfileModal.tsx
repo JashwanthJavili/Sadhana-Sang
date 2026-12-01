@@ -60,7 +60,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({ profile, isOpen, on
           </div>
           <h3 className="mt-3 break-words text-xl font-semibold text-maroon-900">{profile.userName || 'Devotee'}</h3>
           {showStatus && profile.showLastSeen !== false && (
-            <p className={`mt-0.5 text-sm font-medium ${profile.isOnline ? 'text-brand-600' : 'text-maroon-900/45'}`}>
+            <p className={`mt-0.5 text-sm font-medium ${profile.isOnline ? 'text-brand-600' : 'text-[#6B5D58]'}`}>
               {profile.isOnline ? 'Online now' : `Last seen ${timeAgo(profile.lastSeen)}`}
             </p>
           )}
@@ -84,14 +84,14 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({ profile, isOpen, on
                     <Icon size={17} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-xs text-maroon-900/45">{label}</span>
+                    <span className="block text-xs text-[#6B5D58]">{label}</span>
                     <span className="block truncate text-sm font-semibold text-maroon-900">{value}</span>
                   </span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-center text-sm italic text-maroon-900/45">This devotee keeps these details private</p>
+            <p className="text-center text-sm italic text-[#6B5D58]">This devotee keeps these details private</p>
           )}
 
           {showChatButton && onStartChat && (

@@ -56,7 +56,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     title: 'Sadhana',
     items: [
-      { to: '/chanting', label: 'Japa Counter', description: 'Count your rounds', icon: MalaIcon, tone: 'bg-rose-50 text-rose-600', guestAllowed: true },
+      { to: '/chanting', label: 'Japa', description: 'Count your rounds', icon: MalaIcon, tone: 'bg-rose-50 text-rose-600', guestAllowed: true },
       { to: '/planner', label: 'Weekly Planner', description: 'Your sadhana card for the week', icon: PenTool, tone: 'bg-amber-50 text-amber-600', guestAllowed: true },
       { to: '/journal', label: 'Journal', description: 'Devotional reflections', icon: Heart, tone: 'bg-pink-50 text-pink-600', guestAllowed: false },
     ],
@@ -64,8 +64,8 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     title: 'Library',
     items: [
-      { to: '/slokas', label: 'Mantras & Kirtans', description: 'Prayers and songs', icon: BookHeart, tone: 'bg-amber-50 text-brand-600', guestAllowed: true },
-      { to: '/festivals', label: 'Vaishnava Calendar', description: 'Festivals and Ekadasis', icon: CalendarDays, tone: 'bg-sky-50 text-sky-600', guestAllowed: true },
+      { to: '/slokas', label: 'Mantras', description: 'Prayers and songs', icon: BookHeart, tone: 'bg-amber-50 text-brand-600', guestAllowed: true },
+      { to: '/festivals', label: 'Calendar', description: 'Festivals and Ekadasis', icon: CalendarDays, tone: 'bg-sky-50 text-sky-600', guestAllowed: true },
     ],
   },
   {
@@ -104,8 +104,8 @@ export function getPageMeta(pathname: string): { title: string; section: string 
   if (pathname.startsWith('/chat/')) return { title: 'Messages', section: 'Sangha' };
   if (pathname === '/questions/ask') return { title: 'Ask a Question', section: 'Sangha' };
   if (pathname.startsWith('/questions/')) return { title: 'Forum', section: 'Sangha' };
-  if (pathname.startsWith('/slokas/')) return { title: 'Mantras & Kirtans', section: 'Library' };
-  if (pathname.startsWith('/festival/')) return { title: 'Vaishnava Calendar', section: 'Library' };
+  if (pathname.startsWith('/slokas/')) return { title: 'Mantras', section: 'Library' };
+  if (pathname.startsWith('/festival/')) return { title: 'Calendar', section: 'Library' };
   if (pathname.startsWith('/ekadashi/')) return { title: 'Ekadashi', section: 'Library' };
   return { title: 'Sadhana Sang', section: '' };
 }

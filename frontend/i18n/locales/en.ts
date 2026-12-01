@@ -4,7 +4,7 @@
  */
 const en = {
   mantras: {
-    title: 'Mantras & Kirtans',
+    title: 'Mantras',
     subtitle: 'Prayers and songs to read, chant and share',
     search: 'Search a mantra',
     suggest: 'Suggest one',

@@ -156,12 +156,12 @@ const FeedbackViewer: React.FC = () => {
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         {statTiles.map(t => (
           <div key={t.label} className="rounded-2xl border border-sandal-200 bg-white p-4 shadow-soft">
-            <p className="text-xs text-maroon-900/50">{t.label}</p>
+            <p className="text-xs text-[#6B5D58]">{t.label}</p>
             <p className="text-xl font-semibold text-maroon-900">{t.value}</p>
           </div>
         ))}
         <div className="col-span-2 sm:col-span-1 rounded-2xl border border-sandal-200 bg-white p-4 shadow-soft">
-          <p className="text-xs text-maroon-900/50">Avg rating</p>
+          <p className="text-xs text-[#6B5D58]">Avg rating</p>
           <p className="text-xl font-semibold text-maroon-900">{stats.avgRating} ★</p>
         </div>
       </div>
@@ -170,7 +170,7 @@ const FeedbackViewer: React.FC = () => {
       <div className="rounded-2xl border border-sandal-200 bg-white p-4 shadow-soft">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <div className="sm:col-span-2 min-w-0">
-            <label className="block text-xs text-maroon-900/50 mb-1.5">
+            <label className="block text-xs text-[#6B5D58] mb-1.5">
               <Search className="inline w-3.5 h-3.5 mr-1" /> Search
             </label>
             <input
@@ -222,7 +222,7 @@ const FeedbackViewer: React.FC = () => {
         </div>
 
         <div className="mt-3 flex flex-wrap justify-between items-center gap-2">
-          <p className="text-xs text-maroon-900/50">
+          <p className="text-xs text-[#6B5D58]">
             Showing <span className="font-semibold text-maroon-900">{filteredFeedbacks.length}</span> of {feedbacks.length} feedback items
           </p>
           <button
@@ -242,7 +242,7 @@ const FeedbackViewer: React.FC = () => {
         <div className="rounded-2xl border border-sandal-200 bg-white p-8 shadow-soft text-center">
           <MessageCircle className="w-10 h-10 text-sandal-300 mx-auto mb-3" />
           <p className="text-base font-semibold text-maroon-900">No feedback found</p>
-          <p className="text-xs text-maroon-900/50 mt-1">Try adjusting your filters</p>
+          <p className="text-xs text-[#6B5D58] mt-1">Try adjusting your filters</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
@@ -254,11 +254,11 @@ const FeedbackViewer: React.FC = () => {
             >
               <div className="min-w-0">
                 <p className="font-semibold text-maroon-900 break-words">{feedback.userName}</p>
-                <p className="text-xs text-maroon-900/50 flex items-start gap-1">
+                <p className="text-xs text-[#6B5D58] flex items-start gap-1">
                   <Mail className="w-3 h-3 shrink-0 mt-0.5" />
                   <span className="break-all">{feedback.userEmail || 'No email'}</span>
                 </p>
-                <p className="text-xs text-maroon-900/50 flex items-start gap-1">
+                <p className="text-xs text-[#6B5D58] flex items-start gap-1">
                   <Calendar className="w-3 h-3 shrink-0 mt-0.5" />
                   <span>{feedback.timestamp ? new Date(feedback.timestamp).toLocaleString() : '-'}</span>
                 </p>
@@ -319,8 +319,8 @@ const FeedbackViewer: React.FC = () => {
             <div className="p-4 space-y-4 min-w-0">
               <div className="rounded-2xl border border-sandal-200 p-4 space-y-1 min-w-0">
                 <p className="font-semibold text-maroon-900 break-words">{selectedFeedback.userName}</p>
-                <p className="text-xs text-maroon-900/50 break-all">{selectedFeedback.userEmail || 'No email'}</p>
-                <p className="text-xs text-maroon-900/50">{selectedFeedback.timestamp ? new Date(selectedFeedback.timestamp).toLocaleString() : '-'}</p>
+                <p className="text-xs text-[#6B5D58] break-all">{selectedFeedback.userEmail || 'No email'}</p>
+                <p className="text-xs text-[#6B5D58]">{selectedFeedback.timestamp ? new Date(selectedFeedback.timestamp).toLocaleString() : '-'}</p>
               </div>
 
               <div className="flex items-center gap-2 flex-wrap">
@@ -330,13 +330,13 @@ const FeedbackViewer: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <p className="text-xs text-maroon-900/50 mb-1">Category</p>
+                  <p className="text-xs text-[#6B5D58] mb-1">Category</p>
                   <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold ring-1 ${getCategoryColor(selectedFeedback.category)}`}>
                     {cap(selectedFeedback.category)}
                   </span>
                 </div>
                 <div>
-                  <p className="text-xs text-maroon-900/50 mb-1">Status</p>
+                  <p className="text-xs text-[#6B5D58] mb-1">Status</p>
                   <div className="flex items-center gap-1.5">
                     {getStatusIcon(selectedFeedback.status)}
                     <span className="text-sm font-semibold capitalize text-maroon-900">{selectedFeedback.status}</span>
@@ -346,7 +346,7 @@ const FeedbackViewer: React.FC = () => {
 
               {selectedFeedback.message && (
                 <div>
-                  <p className="text-xs text-maroon-900/50 mb-1">Message</p>
+                  <p className="text-xs text-[#6B5D58] mb-1">Message</p>
                   <div className="bg-sandal-50 rounded-xl p-3">
                     <p className="text-sm text-maroon-900 whitespace-pre-wrap break-words">
                       {selectedFeedback.message}

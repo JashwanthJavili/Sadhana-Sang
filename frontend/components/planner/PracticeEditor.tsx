@@ -105,7 +105,7 @@ const PracticeEditor: React.FC<Props> = ({ row, dateKey, metrics: m, onSet, onCl
     body = (
       <>
         <DurationWheels value={draft.minutes} onChange={(v) => change({ minutes: v })} />
-        {row.allowNone && <p className="mt-2 text-center text-sm font-medium text-maroon-900/50">{draft.minutes === 0 ? 'None — no day sleep' : fmtDuration(draft.minutes)}</p>}
+        {row.allowNone && <p className="mt-2 text-center text-sm font-medium text-[#6B5D58]">{draft.minutes === 0 ? 'None — no day sleep' : fmtDuration(draft.minutes)}</p>}
       </>
     );
   }
@@ -124,7 +124,7 @@ const PracticeEditor: React.FC<Props> = ({ row, dateKey, metrics: m, onSet, onCl
               key={t.id}
               type="button"
               onClick={() => setTab(t.id)}
-              className={`rounded-xl py-1.5 text-sm font-semibold transition ${tab === t.id ? 'bg-white text-maroon-900 shadow-sm' : 'text-maroon-900/50'}`}
+              className={`rounded-xl py-1.5 text-sm font-semibold transition ${tab === t.id ? 'bg-white text-maroon-900 shadow-sm' : 'text-[#6B5D58]'}`}
               style={{ minHeight: 0 }}
             >
               {t.label}
@@ -136,7 +136,7 @@ const PracticeEditor: React.FC<Props> = ({ row, dateKey, metrics: m, onSet, onCl
         ) : (
           <>
             <TimeWheels value={draft.finish || FINISH_START} onChange={(v) => change({ finish: v })} />
-            <p className="mt-2 text-center text-xs text-maroon-900/45">Optional — when you finished chanting</p>
+            <p className="mt-2 text-center text-xs text-[#6B5D58]">Optional — when you finished chanting</p>
           </>
         )}
       </>
@@ -176,7 +176,7 @@ const PracticeEditor: React.FC<Props> = ({ row, dateKey, metrics: m, onSet, onCl
         autoFocus
         onChange={(e) => onSet(row.key, e.target.value)}
         placeholder="What service did you offer?"
-        className="block w-full rounded-2xl border border-sandal-300/80 bg-white px-4 py-3.5 text-base text-maroon-900 placeholder:text-maroon-900/30 focus:border-marigold-400 focus:outline-none focus:ring-4 focus:ring-marigold-400/20"
+        className="block w-full rounded-2xl border border-sandal-300/80 bg-white px-4 py-3.5 text-base text-maroon-900 placeholder:text-[#7A6A64] focus:border-marigold-400 focus:outline-none focus:ring-4 focus:ring-marigold-400/20"
       />
     );
   }
@@ -202,11 +202,11 @@ const PracticeEditor: React.FC<Props> = ({ row, dateKey, metrics: m, onSet, onCl
           <div className="min-w-0 flex-1">
             <h3 className="text-base font-semibold text-maroon-900">{row.label}</h3>
             <div className="flex items-center gap-1">
-              <button type="button" onClick={goPrev} disabled={!goPrev} className="-ml-1 flex h-6 w-6 items-center justify-center rounded-md text-maroon-900/50 hover:bg-sandal-100 disabled:opacity-25" aria-label="Previous day" style={{ minHeight: 0 }}>
+              <button type="button" onClick={goPrev} disabled={!goPrev} className="-ml-1 flex h-6 w-6 items-center justify-center rounded-md text-[#6B5D58] hover:bg-sandal-100 disabled:opacity-25" aria-label="Previous day" style={{ minHeight: 0 }}>
                 <ChevronLeft size={15} />
               </button>
-              <span className="text-xs font-medium text-maroon-900/55">{dayLabel}</span>
-              <button type="button" onClick={goNext} disabled={!goNext} className="flex h-6 w-6 items-center justify-center rounded-md text-maroon-900/50 hover:bg-sandal-100 disabled:opacity-25" aria-label="Next day" style={{ minHeight: 0 }}>
+              <span className="text-xs font-medium text-[#6B5D58]">{dayLabel}</span>
+              <button type="button" onClick={goNext} disabled={!goNext} className="flex h-6 w-6 items-center justify-center rounded-md text-[#6B5D58] hover:bg-sandal-100 disabled:opacity-25" aria-label="Next day" style={{ minHeight: 0 }}>
                 <ChevronRight size={15} />
               </button>
             </div>

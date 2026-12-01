@@ -56,7 +56,7 @@ const Avatar: React.FC<{ name: string; photo?: string; size?: 'xs' | 'sm' | 'md'
 };
 
 const fieldCls =
-  'block w-full rounded-xl border border-sandal-300 bg-white px-3.5 py-3 text-base text-maroon-900 placeholder:text-maroon-900/30 focus:border-marigold-400 focus:outline-none focus:ring-4 focus:ring-marigold-400/20 sm:text-sm';
+  'block w-full rounded-xl border border-sandal-300 bg-white px-3.5 py-3 text-base text-maroon-900 placeholder:text-[#7A6A64] focus:border-marigold-400 focus:outline-none focus:ring-4 focus:ring-marigold-400/20 sm:text-sm';
 
 type FlagTarget = { contentType: 'question' | 'answer'; contentId: string; content: any };
 
@@ -188,7 +188,7 @@ const QuestionDetailPage: React.FC = () => {
       <div className="mx-auto max-w-md rounded-3xl bg-white p-8 text-center shadow-soft ring-1 ring-sandal-200 animate-rise-in">
         <HelpCircle size={36} className="mx-auto text-maroon-900/25" />
         <p className="mt-3 text-sm font-semibold text-maroon-900">This question could not be found</p>
-        <p className="mt-1 text-sm text-maroon-900/55">It may have been removed.</p>
+        <p className="mt-1 text-sm text-[#6B5D58]">It may have been removed.</p>
         <button onClick={() => navigate('/questions')} className="btn-primary mt-5 h-11">
           <ArrowLeft size={16} /> Back to questions
         </button>
@@ -219,7 +219,7 @@ const QuestionDetailPage: React.FC = () => {
             <Avatar name={question.userName} photo={question.userPhoto} />
             <div className="min-w-0 leading-tight">
               <p className="truncate text-sm font-semibold text-maroon-900/85">{question.userName}</p>
-              <p className="text-xs text-maroon-900/50">Asked {formatTimeAgo(question.timestamp)}</p>
+              <p className="text-xs text-[#6B5D58]">Asked {formatTimeAgo(question.timestamp)}</p>
             </div>
           </div>
         </div>
@@ -247,13 +247,13 @@ const QuestionDetailPage: React.FC = () => {
             >
               <ThumbsUp size={16} /> Helpful · {question.upvotes?.length || 0}
             </button>
-            <span className="inline-flex items-center gap-1 px-2 text-xs text-maroon-900/50">
+            <span className="inline-flex items-center gap-1 px-2 text-xs text-[#6B5D58]">
               <Eye size={14} /> {question.viewCount} views
             </span>
             {user && !isOwner && (
               <button
                 onClick={() => handleFlagContent('question', question.id, question)}
-                className="ml-auto inline-flex h-10 items-center gap-1.5 rounded-xl px-3 text-xs font-medium text-maroon-900/45 transition hover:bg-rose-50 hover:text-rose-600"
+                className="ml-auto inline-flex h-10 items-center gap-1.5 rounded-xl px-3 text-xs font-medium text-[#6B5D58] transition hover:bg-rose-50 hover:text-rose-600"
               >
                 <Flag size={14} /> Report
               </button>
@@ -272,7 +272,7 @@ const QuestionDetailPage: React.FC = () => {
           <div className="rounded-3xl bg-white p-8 text-center shadow-soft ring-1 ring-sandal-200">
             <MessageCircle size={30} className="mx-auto text-maroon-900/25" />
             <p className="mt-3 text-sm font-semibold text-maroon-900">No answers yet</p>
-            <p className="mt-1 text-sm text-maroon-900/55">If you know something that may help, share it below.</p>
+            <p className="mt-1 text-sm text-[#6B5D58]">If you know something that may help, share it below.</p>
           </div>
         ) : (
           <ul className="space-y-3">
@@ -293,7 +293,7 @@ const QuestionDetailPage: React.FC = () => {
                     <Avatar name={answer.userName} photo={answer.userPhoto} />
                     <div className="min-w-0 leading-tight">
                       <p className="truncate text-sm font-semibold text-maroon-900/85">{answer.userName}</p>
-                      <p className="text-xs text-maroon-900/50">{formatTimeAgo(answer.timestamp)}</p>
+                      <p className="text-xs text-[#6B5D58]">{formatTimeAgo(answer.timestamp)}</p>
                     </div>
                   </div>
 
@@ -329,7 +329,7 @@ const QuestionDetailPage: React.FC = () => {
                     {user && user.uid !== answer.userId && (
                       <button
                         onClick={() => handleFlagContent('answer', answer.id, { ...answer, questionId })}
-                        className="ml-auto inline-flex h-9 w-9 items-center justify-center rounded-xl text-maroon-900/40 transition hover:bg-rose-50 hover:text-rose-600"
+                        className="ml-auto inline-flex h-9 w-9 items-center justify-center rounded-xl text-[#6B5D58] transition hover:bg-rose-50 hover:text-rose-600"
                         aria-label="Report this answer"
                         title="Report this answer"
                       >
@@ -346,7 +346,7 @@ const QuestionDetailPage: React.FC = () => {
                           <div className="flex items-center gap-2">
                             <Avatar name={reply.userName} photo={reply.userPhoto} size="xs" />
                             <span className="min-w-0 truncate text-xs font-semibold text-maroon-900/80">{reply.userName}</span>
-                            <span className="shrink-0 text-[11px] text-maroon-900/45">{formatTimeAgo(reply.timestamp)}</span>
+                            <span className="shrink-0 text-[11px] text-[#6B5D58]">{formatTimeAgo(reply.timestamp)}</span>
                           </div>
                           <p className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-relaxed text-maroon-900/75">{reply.content}</p>
                         </li>
@@ -386,7 +386,7 @@ const QuestionDetailPage: React.FC = () => {
       {/* Composer */}
       <section className="rounded-3xl bg-white p-4 shadow-soft ring-1 ring-sandal-200 sm:p-6">
         <h3 className="text-base font-semibold text-maroon-900">Your answer</h3>
-        <p className="mt-0.5 text-xs text-maroon-900/50">Share what you know, kindly and simply.</p>
+        <p className="mt-0.5 text-xs text-[#6B5D58]">Share what you know, kindly and simply.</p>
         <form onSubmit={handleSubmitAnswer} className="mt-3">
           <textarea
             value={newAnswer}
@@ -417,7 +417,7 @@ const QuestionDetailPage: React.FC = () => {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h3 className="text-lg font-semibold text-maroon-900">Report this {flagTarget.contentType}</h3>
-                  <p className="mt-0.5 text-sm text-maroon-900/55">What is wrong with it?</p>
+                  <p className="mt-0.5 text-sm text-[#6B5D58]">What is wrong with it?</p>
                 </div>
                 <button onClick={() => setFlagTarget(null)} disabled={flagging} className="icon-btn -mr-2 shrink-0" aria-label="Close">
                   <X size={18} />
@@ -436,7 +436,7 @@ const QuestionDetailPage: React.FC = () => {
                 ))}
               </div>
               {flagging && (
-                <p className="mt-3 flex items-center justify-center gap-2 text-sm text-maroon-900/55">
+                <p className="mt-3 flex items-center justify-center gap-2 text-sm text-[#6B5D58]">
                   <Loader2 size={15} className="animate-spin" /> Sending…
                 </p>
               )}

@@ -21,12 +21,12 @@ const GenderSelectionModal: React.FC<GenderSelectionModalProps> = ({ isOpen, onC
       onClick={() => setGender(g)}
       aria-pressed={gender === g}
       className={`relative flex flex-col items-center rounded-3xl border-2 px-3 pb-4 pt-5 transition-all duration-200 ${
-        gender === g ? 'border-marigold-400 bg-amber-50 shadow-card' : 'border-sandal-200 bg-white hover:border-marigold-300'
+        gender === g ? 'border-brand-600 bg-brand-50 shadow-card' : 'border-sandal-200 bg-white hover:border-brand-300'
       }`}
     >
       <img src={img} alt="" className="h-24 w-24 rounded-full" draggable={false} />
       <span className="mt-3 text-[15px] font-semibold text-maroon-900">{label}</span>
-      <span className="text-xs text-maroon-900/50">{honorific}</span>
+      <span className="text-xs text-[#6B5D58]">{honorific}</span>
       {gender === g && (
         <span className="absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full bg-brand-600 text-white">
           <Check size={14} strokeWidth={3} />

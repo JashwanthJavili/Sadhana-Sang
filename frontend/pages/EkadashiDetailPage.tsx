@@ -22,6 +22,7 @@ import LocationPicker from '../components/ekadashi/LocationPicker';
 import { formatDateKey } from '../utils/ekadashi/timezone';
 import { RULE_LABELS } from '../utils/ekadashi/calendar';
 import type { SourceRef } from '../utils/ekadashi/types';
+import { isAdmin } from '../services/admin';
 import { PageLoader } from '../components/LoadingScreen';
 import { EKADASHI_LANGS, EKADASHI_UI, localizeEkadashi, useEkadashiLang } from '../utils/ekadashi/i18n';
 
@@ -47,7 +48,7 @@ const RefLink: React.FC<{ s: SourceRef }> = ({ s }) => (
       ) : (
         <span className="font-medium text-maroon-900">{s.label}</span>
       )}
-      {s.note && <span className="block text-xs text-maroon-900/50">{s.note}</span>}
+      {s.note && <span className="block text-xs text-[#6B5D58]">{s.note}</span>}
     </span>
   </li>
 );
@@ -59,6 +60,10 @@ const EkadashiDetailPage: React.FC = () => {
   const cal = useEkadashiCalendar();
   const { rows, content, location, todayKey, loading } = cal;
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [userIsAdmin, setUserIsAdmin] = useState(false);
+  useEffect(() => {
+    isAdmin().then(setUserIsAdmin).catch(() => undefined);
+  }, []);
 
   const c = content[slug];
   const [lang, setLang] = useEkadashiLang();
@@ -185,7 +190,7 @@ const EkadashiDetailPage: React.FC = () => {
             <VerificationNote row={occurrence} location={location} />
           </div>
           {others.length > 0 && (
-            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-maroon-900/55">
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-[#6B5D58]">
               Other years:
               {others.map((o) => (
                 <button key={o.key} onClick={() => go(o)} className="rounded-full bg-white px-2.5 py-1 font-medium text-brand-700 ring-1 ring-sandal-200 hover:ring-brand-200">
@@ -218,7 +223,7 @@ const EkadashiDetailPage: React.FC = () => {
       </Section>
 
       <Section id="story" icon={<ScrollText size={18} />} title={t.storyTitle}>
-        <p className="mb-5 text-xs leading-relaxed text-maroon-900/55">
+        <p className="mb-5 text-xs leading-relaxed text-[#6B5D58]">
           {lang === 'en' ? (
             <>
               From the <b className="text-maroon-900/75">{c.katha.scripture}</b>. {c.katha.speakers} Retold in summary from the traditional Ekadashi-mahatmya; see the
@@ -251,7 +256,7 @@ const EkadashiDetailPage: React.FC = () => {
       </Section>
 
       <Section id="teachings" icon={<Quote size={18} />} title="Srila Prabhupada’s teachings">
-        <p className="mb-4 text-xs text-maroon-900/55">
+        <p className="mb-4 text-xs text-[#6B5D58]">
           Summaries in our own words, with the exact reference — please read the full verse and purport on Vedabase. Direct quotations appear only after they
           have been verified word-for-word.
         </p>
@@ -289,6 +294,7 @@ const EkadashiDetailPage: React.FC = () => {
             <RefLink key={s.label} s={s} />
           ))}
         </ul>
+        {(c.status === 'verified' || userIsAdmin) && (
         <div className="mt-5 flex items-start gap-2 rounded-2xl bg-stone-50 p-3 text-xs leading-relaxed text-stone-600 ring-1 ring-stone-200">
           {c.status === 'verified' ? <ShieldCheck size={15} className="mt-0.5 shrink-0 text-brand-600" /> : <AlertTriangle size={15} className="mt-0.5 shrink-0 text-amber-600" />}
           <span>
@@ -298,13 +304,14 @@ const EkadashiDetailPage: React.FC = () => {
             {c.reviewNote && <span className="mt-1 block text-stone-500">Note: {c.reviewNote}</span>}
           </span>
         </div>
+        )}
       </Section>
 
       {/* Prev / next */}
       <nav className="grid gap-3 sm:grid-cols-2" aria-label="Previous and next Ekadashi">
         {prev ? (
           <button onClick={() => go(prev)} className="group rounded-2xl bg-white/90 p-4 text-left shadow-card ring-1 ring-sandal-200 transition hover:ring-brand-200">
-            <span className="flex items-center gap-1 text-xs text-maroon-900/50">
+            <span className="flex items-center gap-1 text-xs text-[#6B5D58]">
               <ChevronLeft size={14} /> Previous · {formatDateKey(prev.fastDate, { day: 'numeric', month: 'short', year: 'numeric' })}
             </span>
             <span className="mt-1 block font-semibold text-maroon-900 group-hover:text-brand-700">{ekadashiName(prev.slug, content)}</span>
@@ -314,7 +321,7 @@ const EkadashiDetailPage: React.FC = () => {
         )}
         {next && (
           <button onClick={() => go(next)} className="group rounded-2xl bg-white/90 p-4 text-right shadow-card ring-1 ring-sandal-200 transition hover:ring-brand-200">
-            <span className="flex items-center justify-end gap-1 text-xs text-maroon-900/50">
+            <span className="flex items-center justify-end gap-1 text-xs text-[#6B5D58]">
               Next · {formatDateKey(next.fastDate, { day: 'numeric', month: 'short', year: 'numeric' })} <ChevronRight size={14} />
             </span>
             <span className="mt-1 block font-semibold text-maroon-900 group-hover:text-brand-700">{ekadashiName(next.slug, content)}</span>
