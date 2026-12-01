@@ -14,13 +14,12 @@ import {
   exportChatMessages,
 } from '../services/chat';
 import { removeConnection } from '../services/connections';
-import { readChatMessage, isChatCiphertext } from '../services/e2ee';
-import { ArrowLeft, Send, Smile, MoreVertical, Lock, X, CornerUpLeft, Check, CheckCheck } from 'lucide-react';
+import { readChatMessage, isChatCiphertext } from '../services/chatText';
+import { ArrowLeft, Send, Smile, MoreVertical, X, CornerUpLeft, Check, CheckCheck } from 'lucide-react';
 import Avatar from '../components/Avatar';
 import { PageLoader } from '../components/LoadingScreen';
 import UserProfileModal from '../components/UserProfileModal';
 import ChatOptionsMenu from '../components/ChatOptionsMenu';
-import ChatSecurityModal from '../components/ChatSecurityModal';
 import { blockUser, reportUser } from '../services/privacy';
 import { useToast } from '../contexts/ToastContext';
 
@@ -39,7 +38,6 @@ const ChatWindow: React.FC = () => {
   const [currentUserProfile, setCurrentUserProfile] = useState<UserProfile | null>(null);
   const [typingUsers, setTypingUsers] = useState<Record<string, boolean>>({});
   const [isTyping, setIsTyping] = useState(false);
-  const [showSecurity, setShowSecurity] = useState(false);
   const [replyingTo, setReplyingTo] = useState<ChatMessage | null>(null);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
@@ -204,7 +202,7 @@ const ChatWindow: React.FC = () => {
         replyingTo
           ? {
               messageId: replyingTo.id,
-              text: '', // the quoted text is looked up from the decrypted chat, never stored in clear
+              text: replyingTo.text,
               senderName: replyingTo.senderName,
             }
           : undefined
@@ -217,16 +215,7 @@ const ChatWindow: React.FC = () => {
       messageInputRef.current?.focus();
     } catch (error) {
       console.error('Error sending message:', error);
-      if (error instanceof Error && error.name === 'KeyChangedError') {
-        setShowSecurity(true);
-      }
-      showToast({
-        type: 'error',
-        title:
-          error instanceof Error && (error.name === 'RecipientKeyMissingError' || error.name === 'KeyChangedError')
-            ? error.message
-            : 'Could not send. Check your connection and try again.',
-      });
+      showToast({ type: 'error', title: 'Could not send. Check your connection and try again.' });
     }
   };
 
@@ -340,17 +329,6 @@ const ChatWindow: React.FC = () => {
           backgroundSize: '18px 18px, 100% 100%',
         }}
       >
-        <div className="mb-2 flex justify-center">
-          <button
-            type="button"
-            onClick={() => setShowSecurity(true)}
-            className="inline-flex max-w-[90%] items-center gap-1.5 rounded-xl bg-brand-50/95 px-3 py-1.5 text-center text-[11px] font-medium leading-4 text-[#6B5D58] shadow-soft ring-1 ring-brand-200/70"
-            style={{ minHeight: 0 }}
-          >
-            <Lock size={11} className="shrink-0" /> Messages are end-to-end encrypted · Verify
-          </button>
-        </div>
-
         {loading ? (
           <PageLoader label="Opening chat…" />
         ) : messages.length === 0 ? (
@@ -400,7 +378,7 @@ const ChatWindow: React.FC = () => {
                       {message.replyTo && (
                         <div className={`mb-1 mt-0.5 rounded-xl border-l-[3px] px-2.5 py-1.5 ${own ? 'border-brand-400 bg-white/60' : 'border-brand-400 bg-sandal-100'}`}>
                           <p className={`truncate text-[11.5px] font-semibold text-brand-700`}>{message.replyTo.senderName}</p>
-                          <p className={`truncate text-xs text-maroon-900/60`}>{decryptedMessages.get(message.replyTo.messageId) || ''}</p>
+                          <p className={`truncate text-xs text-maroon-900/60`}>{message.replyTo.text}</p>
                         </div>
                       )}
                       <p className="whitespace-pre-wrap break-words text-[15px] leading-[1.4] [overflow-wrap:anywhere]">{decryptedMessages.get(message.id) || '…'}</p>
@@ -575,9 +553,6 @@ const ChatWindow: React.FC = () => {
             }
           }}
         />
-      )}
-      {showSecurity && user && otherUser?.uid && (
-        <ChatSecurityModal myUid={user.uid} peerUid={otherUser.uid} peerName={otherUser.userName || 'this devotee'} onClose={() => setShowSecurity(false)} />
       )}
     </div>
   );

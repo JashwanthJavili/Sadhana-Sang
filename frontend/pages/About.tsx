@@ -209,7 +209,7 @@ const About: React.FC = () => {
       <Section title="Your privacy">
         <div className="space-y-2.5 rounded-3xl bg-white p-5 shadow-soft ring-1 ring-sandal-200">
           {[
-            { icon: Lock, text: 'Chats are end-to-end encrypted, so only you and the devotee you message can read them.' },
+            { icon: Lock, text: 'Chats are private to you and the devotee you message.' },
             { icon: ShieldCheck, text: 'You decide what other devotees see — guide, temple and last seen.' },
             { icon: Smartphone, text: 'Your planner, journal and japa are visible only to you.' },
           ].map(({ icon: Icon, text }) => (

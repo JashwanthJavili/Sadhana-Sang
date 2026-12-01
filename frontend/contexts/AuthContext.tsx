@@ -1,4 +1,3 @@
-import { clearKeyCache } from '../services/e2ee';
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import {
   User,
@@ -229,7 +228,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       await signOut(auth);
-      clearKeyCache();
       setIsNewUser(false);
       // onAuthStateChanged now switches the app to guest mode
     } catch (error) {

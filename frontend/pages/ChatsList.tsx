@@ -6,7 +6,7 @@ import { getUserChats, getLastMessagePreview } from '../services/chat';
 import { Search, UserPlus, Lock, X, Users, MessageCircle, CheckCheck } from 'lucide-react';
 import Avatar from '../components/Avatar';
 import { PageLoader } from '../components/LoadingScreen';
-import { isChatCiphertext } from '../services/e2ee';
+import { isChatCiphertext } from '../services/chatText';
 import { getUserConnections } from '../services/connections';
 
 const isBlank = (v?: string) => !v || v.toLowerCase() === 'n/a' || v === 'Not Specified';

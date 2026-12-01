@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ensureKeys } from '../services/e2ee';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   Menu,
@@ -50,10 +49,6 @@ const COLLAPSE_KEY = 'ss_sidebar_collapsed';
 const Layout: React.FC<LayoutProps> = ({ children }) => {
   const { user, logout } = useAuth();
   const { userSettings } = useUserData();
-  // create this device's chat key (and publish its public half) after sign-in
-  useEffect(() => {
-    if (user && user.uid !== 'guest') ensureKeys(user.uid).catch(() => undefined);
-  }, [user?.uid]);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -418,13 +413,13 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         key={to}
         onClick={() => navigate(to)}
         className={`relative flex flex-col items-center justify-center gap-1 text-[11px] transition-colors duration-200 active:scale-95 ${
-          active ? 'font-semibold text-brand-600' : 'font-medium text-[#7A6A64] hover:text-[#6B5D58]'
+          active ? 'font-semibold text-maroon-900' : 'font-medium text-[#7A6A64] hover:text-maroon-900'
         }`}
         style={{ minHeight: 0 }}
         aria-current={active ? 'page' : undefined}
       >
         <span className="relative">
-          <Icon size={21} strokeWidth={active ? 2.3 : 1.9} />
+          <Icon size={22} strokeWidth={active ? 2.4 : 1.7} fill={active ? 'currentColor' : 'none'} fillOpacity={active ? 0.16 : 0} />
           {dot && <span className="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-brand-600 ring-2 ring-white" />}
         </span>
         {label}

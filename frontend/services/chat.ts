@@ -1,7 +1,7 @@
 import { ref, push, set, get, onValue, off, update, query, orderByChild, limitToLast, serverTimestamp, onDisconnect, remove } from 'firebase/database';
 import { database } from './firebase';
 import { UserProfile, Chat, ChatMessage, TypingStatus } from '../types/chat';
-import { encryptForChat, readChatMessage, isChatCiphertext } from './e2ee';
+import { readChatMessage, isChatCiphertext } from './chatText';
 import { getPresencePath, getPublicProfile, subscribeDirectory } from './privacy';
 import { auth } from './firebase';
 import { queuePush } from './push';
@@ -318,19 +318,13 @@ export const sendMessage = async (
   const messagesRef = ref(database, `messages/${chatId}`);
   const newMessageRef = push(messagesRef);
   
-  // Encrypt on this device so only the two chat members can read it
-  const memberSnap = await get(ref(database, `chats/${chatId}/participants`));
-  const members: string[] = memberSnap.exists() ? memberSnap.val() : [];
-  const peerId = members.find((id) => id !== senderId);
-  if (!peerId) throw new Error('Chat not found');
-  const encryptedText = await encryptForChat(text, senderId, peerId);
   
   const message: ChatMessage = {
     id: newMessageRef.key!,
     chatId,
     senderId,
     senderName,
-    text: encryptedText, // Store encrypted text
+    text,
     timestamp: Date.now(),
     read: false,
     type,
@@ -355,7 +349,7 @@ export const sendMessage = async (
     
     const updates: any = {
       lastMessage: {
-        text: '[Encrypted Message]', // Don't expose encrypted content in preview
+        text: type === 'image' ? '[Photo]' : text.slice(0, 120),
         timestamp: Date.now(),
         senderId,
       },
@@ -589,7 +583,7 @@ export const exportChatMessages = async (chatId: string, currentUserId: string, 
       const date = new Date(msg.timestamp).toLocaleString();
       const sender = msg.senderId === currentUserId ? 'You' : otherUserName;
       
-      // Decrypt message if encrypted
+      // Hide leftover text from the older encrypted build
       let messageText = msg.text;
       if (isChatCiphertext(msg.text)) {
         messageText = await readChatMessage(msg.text, currentUserId);

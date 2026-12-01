@@ -14,15 +14,11 @@ At Sadhana Lifeforce, we treat your spiritual journey data with the utmost respe
 
 ## 🛡️ Security Features
 
-### End-to-End Encryption (E2EE)
+### Private chats
 
-**Chat messages are end-to-end encrypted.**
-
-- **Locked on your device**: Each message is encrypted on your device with AES-256-GCM before it is sent. Only you and the devotee you are chatting with can open it. The app's servers and administrators store only scrambled text.
-- **Keys stay with you**: Your private chat key is created on your device and is never sent to us. Only the matching public key is stored so others can send you messages.
-- **Safety code**: Open a chat and tap "Verify" to compare a safety code with the other person, to be sure nobody has swapped a key.
-- **Backup is your choice**: If you clear your browser data or use a new device, earlier messages cannot be read unless you saved a passphrase-protected key backup. We cannot recover them for you.
-- **What is not encrypted**: Who you chat with, when messages are sent, and your profile details are visible to the app so that chats can work. Reported messages cannot be read by us unless you share them.
+- **Who can see them**: Chats are visible only to the two people in them. Administrators can open chat data when needed to handle a report, keep the community safe or give support.
+- **How they are protected**: Messages are protected by database access rules, so only the two people in a chat can read them, and by HTTPS while travelling. Stored data is encrypted at rest on Google Cloud. You can see your chats on any phone you sign in on.
+- **Your control**: You can clear or delete a chat, block a devotee, or report a message at any time.
 
 ### Data Protection
 
@@ -44,7 +40,7 @@ At Sadhana Lifeforce, we treat your spiritual journey data with the utmost respe
 - **Daily Sadhana Records**: Chanting rounds, study hours, metrics
 - **Journal Entries**: Your personal reflections and devotional thoughts
 - **Q&A Contributions**: Questions and answers you post in the community forum
-- **Messages**: Encrypted conversations with other devotees
+- **Messages**: Private conversations with other devotees
 
 ### What We DON'T Collect
 - ❌ We never sell your data to third parties
