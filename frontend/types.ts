@@ -49,6 +49,7 @@ export interface WeeklyCardNotes {
 
 /** Details printed on the shared sadhana card */
 export interface SadhanaCardProfile {
+  name?: string;
   mentor: string;
   phone: string;
 }

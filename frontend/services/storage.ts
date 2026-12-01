@@ -166,7 +166,7 @@ export const saveWeeklyNotes = async (userId: string, notes: WeeklyCardNotes): P
 };
 
 export const getCardProfile = async (userId: string): Promise<SadhanaCardProfile> => {
-  const empty = { mentor: '', phone: '' };
+  const empty = { name: '', mentor: '', phone: '' };
   if (isGuest(userId)) {
     const raw = localStorage.getItem(`sl_${userId}_card_profile`);
     return raw ? { ...empty, ...JSON.parse(raw) } : empty;

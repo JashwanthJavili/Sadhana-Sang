@@ -58,6 +58,7 @@ const LoadingScreen: React.FC = () => {
       <div className="absolute inset-0 bg-gradient-to-t from-maroon-900/90 via-maroon-900/30 to-transparent" />
 
       <div className="relative flex flex-col items-center text-center">
+        <img src="/logo.png" alt="" aria-hidden="true" className="mb-2 h-24 w-24 rounded-full object-cover shadow-lg ring-2 ring-white/40" />
         <p className="text-sm font-medium tracking-wide text-sandal-100/85">Hare Krishna</p>
         <h1 className="mt-2 font-elegant text-3xl font-semibold text-sandal-50 sm:text-4xl">Sadhana Sang</h1>
 

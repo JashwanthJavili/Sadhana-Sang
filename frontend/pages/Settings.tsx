@@ -660,6 +660,16 @@ const Settings: React.FC = () => {
   return (
     <div className="mx-auto w-full max-w-2xl animate-rise-in space-y-6 pb-10">
       {/* Profile card */}
+      {isGuest && (
+        <section className="rounded-3xl bg-white p-5 text-center shadow-soft ring-1 ring-sandal-200">
+          <p className="text-base font-semibold text-maroon-900">Sign in to keep your practice</p>
+          <p className="mx-auto mt-1 max-w-xs text-sm text-maroon-900/60">Save your journal, chant counts and connect with devotees.</p>
+          <button type="button" onClick={() => navigate('/login')} className="btn-primary mt-4 w-full sm:w-auto sm:px-10">
+            Sign in
+          </button>
+        </section>
+      )}
+      {!isGuest && (
       <section className="rounded-3xl bg-white p-4 shadow-soft ring-1 ring-sandal-200 sm:p-5">
         <div className="flex items-center gap-4">
           <Avatar gender={settings?.gender} name={displayName} className="h-16 w-16 shrink-0 ring-4 ring-white shadow-soft" textClassName="text-lg" />
@@ -680,6 +690,7 @@ const Settings: React.FC = () => {
           Edit profile
         </button>
       </section>
+      )}
 
       {/* My journey — private to the devotee */}
       {!isGuest && (

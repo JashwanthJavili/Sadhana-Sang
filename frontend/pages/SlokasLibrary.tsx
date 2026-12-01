@@ -332,7 +332,7 @@ const SlokasLibrary: React.FC = () => {
         <div className="rounded-3xl bg-white px-6 py-12 text-center shadow-soft ring-1 ring-sandal-200">
           <BookHeart size={30} className="mx-auto text-amber-400" />
           <p className="mt-3 text-sm font-medium text-maroon-900">{filtering ? 'No mantra found' : 'No mantras yet'}</p>
-          <p className="mt-1 text-xs text-maroon-900/55">{filtering ? 'Try a different word or category.' : 'Mantras added by devotees will appear here.'}</p>
+          <p className="mt-1 text-xs text-maroon-900/55">{filtering ? 'Try a different word or category.' : 'Mantras added by the community will appear here.'}</p>
         </div>
       ) : (
         <ul className="space-y-3">

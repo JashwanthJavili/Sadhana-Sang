@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Undo2, Maximize2, X, Settings2, RotateCcw, Vibrate, Bell, Info } from 'lucide-react';
+import { Maximize2, X, Settings2, RotateCcw, Vibrate, Bell, Info } from 'lucide-react';
 import { Wheel, WheelGroup } from '../components/planner/Wheel';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
@@ -308,21 +308,15 @@ export default function ChantingCounter() {
       const rounds = l.rounds + 1;
       l = { ...l, beads: 0, rounds, laps: [...l.laps, (now - (l.roundStartedAt || now)) / 1000], roundStartedAt: now };
       if (settings.sound) playBell();
-      if (settings.vibrate) buzz([140, 70, 140]);
+      if (settings.vibrate) buzz([220, 90, 220]);
       if (settings.goal && savedTodayRef.current + rounds === settings.goal) showSuccess('Goal reached!', 'Hare Krishna');
     } else {
       l = { ...l, beads: l.beads + 1 };
-      if (settings.vibrate) buzz(35);
+      if (settings.vibrate) buzz(90);
     }
     setLive(l);
     setPulse((p) => p + 1);
   }, [settings, setLive, showSuccess]);
-
-  const undo = useCallback(() => {
-    const l = liveRef.current;
-    if (l.beads > 0) setLive({ ...l, beads: l.beads - 1 });
-    else if (l.rounds > 0) setLive({ ...l, rounds: l.rounds - 1, beads: settings.perRound - 1, laps: l.laps.slice(0, -1) });
-  }, [settings.perRound, setLive]);
 
   const reset = () => {
     setLive(EMPTY);
@@ -331,7 +325,7 @@ export default function ChantingCounter() {
     setShowSettings(false);
   };
 
-  // Keyboard: Space to count, Backspace to undo
+  // Keyboard: Space to count
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
@@ -339,14 +333,11 @@ export default function ChantingCounter() {
       if (e.code === 'Space' || e.key === 'Enter') {
         e.preventDefault();
         if (!e.repeat) count();
-      } else if (e.key === 'Backspace') {
-        e.preventDefault();
-        undo();
       } else if (e.key === 'Escape') setFocus(false);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [count, undo, showSettings]);
+  }, [count, showSettings]);
 
   /* ----------------------------- auto-save ----------------------------- */
 
@@ -498,12 +489,12 @@ export default function ChantingCounter() {
       </div>
 
       {/* Counter */}
-      <section className="relative overflow-hidden rounded-3xl bg-white px-4 pb-4 pt-6 shadow-soft ring-1 ring-sandal-200 sm:px-5">
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-amber-50 via-white to-white px-4 pb-4 pt-7 shadow-card ring-1 ring-amber-200/60 sm:px-5">
         <button
           type="button"
           onPointerDown={(e) => e.button === 0 && count()}
           onKeyDown={(e) => (e.key === ' ' || e.key === 'Enter') && e.preventDefault()}
-          className="relative mx-auto block w-full max-w-[240px] select-none rounded-full outline-none transition-transform duration-100 [-webkit-tap-highlight-color:transparent] [touch-action:manipulation] focus-visible:ring-2 focus-visible:ring-marigold-400 active:scale-[0.98]"
+          className="relative mx-auto block w-full max-w-[280px] select-none rounded-full outline-none transition-transform duration-100 [-webkit-tap-highlight-color:transparent] [touch-action:manipulation] focus-visible:ring-2 focus-visible:ring-marigold-400 active:scale-[0.98]"
           aria-label={`Count. ${live.beads} beads, round ${live.rounds + 1}`}
         >
           <TapCircle value={live.beads} total={settings.perRound}>
@@ -513,35 +504,22 @@ export default function ChantingCounter() {
 
         <p className="mt-3 h-4 text-center text-xs text-maroon-900/45">{!hasCount ? 'Tap the circle to start counting' : ''}</p>
 
-        <div className="mt-3 grid grid-cols-[1fr_auto_auto] items-center gap-2">
-          <button
-            type="button"
-            onClick={undo}
-            disabled={!hasCount}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-sandal-50 px-4 text-sm font-semibold text-maroon-800 ring-1 ring-sandal-200 transition active:scale-[0.98] disabled:opacity-40"
-            style={{ minHeight: 0 }}
-          >
-            <Undo2 size={17} className="text-brand-600" /> Undo
-          </button>
+        <div className="mt-3 grid grid-cols-2 gap-2">
           <button
             type="button"
             onClick={() => setFocus(true)}
-            className="flex h-11 w-11 items-center justify-center rounded-xl bg-sandal-50 text-maroon-700 ring-1 ring-sandal-200 transition active:scale-95"
-            aria-label="Full screen"
-            title="Full screen"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-sandal-50 text-sm font-semibold text-maroon-800 ring-1 ring-sandal-200 transition active:scale-[0.98]"
             style={{ minHeight: 0 }}
           >
-            <Maximize2 size={18} />
+            <Maximize2 size={17} className="text-brand-600" /> Full screen
           </button>
           <button
             type="button"
             onClick={() => setShowSettings(true)}
-            className="flex h-11 w-11 items-center justify-center rounded-xl bg-sandal-50 text-maroon-700 ring-1 ring-sandal-200 transition active:scale-95"
-            aria-label="Settings"
-            title="Settings"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-sandal-50 text-sm font-semibold text-maroon-800 ring-1 ring-sandal-200 transition active:scale-[0.98]"
             style={{ minHeight: 0 }}
           >
-            <Settings2 size={18} />
+            <Settings2 size={17} className="text-brand-600" /> Settings
           </button>
         </div>
       </section>
@@ -555,7 +533,7 @@ export default function ChantingCounter() {
             <div className="h-4 animate-pulse rounded bg-sandal-100" />
           </div>
         )}
-        {sessionsLoaded && recent.length === 0 && <p className="py-4 text-center text-sm text-maroon-900/55">No recent japa</p>}
+        {sessionsLoaded && recent.length === 0 && <p className="py-4 text-center text-sm text-maroon-900/55">No recent activity</p>}
         <ul className="mt-1 divide-y divide-sandal-200/70">
           {recent.map((s) => (
             <li key={s.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
@@ -576,33 +554,34 @@ export default function ChantingCounter() {
         createPortal(
           <div
             className="fixed inset-0 z-[140] flex select-none flex-col bg-gradient-to-b from-sandal-50 via-white to-sandal-50 [touch-action:manipulation] [-webkit-tap-highlight-color:transparent]"
-            onPointerDown={(e) => {
-              if (e.button !== 0 || (e.target as HTMLElement).closest('[data-no-count]')) return;
-              count();
-            }}
             role="dialog"
             aria-modal="true"
-            aria-label="Full screen — tap anywhere to count"
+            aria-label="Full screen — tap the circle to count"
           >
             <div className="flex items-center justify-between px-5" style={{ paddingTop: 'max(1.25rem, env(safe-area-inset-top))' }} data-no-count>
               <span className="rounded-xl bg-white px-3.5 py-2 text-sm font-semibold text-maroon-900 shadow-soft ring-1 ring-sandal-200">
                 {todayTotal} round{todayTotal === 1 ? '' : 's'} today
               </span>
               <div className="flex gap-2">
-                <button type="button" onClick={undo} className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-maroon-800 shadow-soft ring-1 ring-sandal-200" aria-label="Undo" style={{ minHeight: 0 }}>
-                  <Undo2 size={19} />
-                </button>
                 <button type="button" onClick={() => setFocus(false)} className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-maroon-800 shadow-soft ring-1 ring-sandal-200" aria-label="Close full screen" style={{ minHeight: 0 }}>
                   <X size={20} />
                 </button>
               </div>
             </div>
             <div className="flex flex-1 items-center justify-center px-6">
-              <TapCircle value={live.beads} total={settings.perRound} className="w-full max-w-[min(80vw,55vh)]">
-                {renderCount(true)}
-              </TapCircle>
+              <div
+                role="button"
+                tabIndex={0}
+                onPointerDown={(e) => e.button === 0 && count()}
+                className="w-full max-w-[min(80vw,55vh)] select-none rounded-full outline-none active:scale-[0.98]"
+                aria-label="Count"
+              >
+                <TapCircle value={live.beads} total={settings.perRound} className="w-full">
+                  {renderCount(true)}
+                </TapCircle>
+              </div>
             </div>
-            <p className="pb-8 text-center text-sm text-maroon-900/45">Tap anywhere to count</p>
+            <p className="pb-8 text-center text-sm text-maroon-900/45">Tap the circle to count</p>
           </div>,
           document.body
         )}

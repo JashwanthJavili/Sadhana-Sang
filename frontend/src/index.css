@@ -133,6 +133,9 @@
   .btn-secondary {
     @apply btn border border-stone-200 bg-white text-stone-700 shadow-soft hover:border-stone-300 hover:bg-stone-50;
   }
+  .btn-soft {
+    @apply btn border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100;
+  }
   .btn-ghost {
     @apply btn text-stone-600 hover:bg-stone-100 hover:text-stone-900;
   }

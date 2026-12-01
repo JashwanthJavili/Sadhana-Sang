@@ -318,12 +318,15 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             style={{ minHeight: 0 }}
           >
             {compact ? (
-              <span className="text-[15px] font-semibold tracking-tight text-maroon-900">SS</span>
+              <img src="/logo.png" alt="Sadhana Sang" className="h-10 w-10 object-contain" />
             ) : (
+              <>
+              <img src="/logo.png" alt="" aria-hidden="true" className="h-11 w-11 shrink-0 object-contain" />
               <span className="flex flex-col leading-tight">
                 <span className="text-[19px] font-semibold tracking-tight text-maroon-900 transition-colors group-hover:text-brand-700">Sadhana Sang</span>
                 <span className="text-[10px] font-medium tracking-[0.08em] text-maroon-900/45">Learn. Practise. Enlighten</span>
               </span>
+              </>
             )}
           </NavLink>
           {isMobile && (
@@ -359,7 +362,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         {/* Footer — profile card with account menu */}
         <div className={`shrink-0 border-t border-sandal-200/80 p-3 ${compact ? 'space-y-2' : 'flex items-center gap-1.5'}`}>
           {isGuest ? (
-            <button onClick={() => navigate('/login')} className={`btn-primary ${compact ? 'mx-auto h-9 w-9 !px-0' : 'min-w-0 flex-1'}`} title="Sign in" aria-label="Sign in">
+            <button onClick={() => navigate('/login')} className={`btn-soft ${compact ? 'mx-auto h-9 w-9 !px-0' : 'min-w-0 flex-1'}`} title="Sign in" aria-label="Sign in">
               {compact ? <LogOut size={16} className="rotate-180" /> : 'Sign in'}
             </button>
           ) : (
@@ -492,7 +495,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
               {/* Avatar → account menu on mobile/tablet (desktop uses the sidebar footer) */}
               {isGuest && (
-                <button onClick={() => navigate('/login')} className="btn-primary btn-sm mx-1">
+                <button onClick={() => navigate('/login')} className="btn-soft btn-sm mx-1">
                   Sign in
                 </button>
               )}

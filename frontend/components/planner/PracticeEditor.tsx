@@ -229,7 +229,7 @@ const PracticeEditor: React.FC<Props> = ({ row, dateKey, metrics: m, onSet, onCl
               commit(wheelBased);
               onClose();
             }}
-            className="btn-primary btn-sm px-6"
+            className="btn-soft btn-sm px-6"
           >
             <Check size={15} /> Done
           </button>

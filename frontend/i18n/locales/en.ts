@@ -9,7 +9,7 @@ const en = {
     search: 'Search a mantra',
     suggest: 'Suggest one',
     add: 'Add',
-    empty: 'No mantras added yet.',
+    empty: 'Mantras added by the community will appear here.',
     notFound: 'No mantra found.',
     meaning: 'Meaning',
     copy: 'Copy',
