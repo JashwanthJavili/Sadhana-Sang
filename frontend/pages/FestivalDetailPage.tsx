@@ -4,9 +4,11 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { db } from '../services/firebase';
 import { contentPath } from '../services/guest';
 import { ref, get } from 'firebase/database';
-import { ArrowLeft, Calendar, Heart, Users, BookOpen, Flower2, Star, Languages } from 'lucide-react';
+import { ArrowLeft, CalendarHeart, Languages, Check, Sparkles } from 'lucide-react';
 import { translateText, SUPPORTED_LANGUAGES } from '../services/translator';
 import SelectField from '../components/SelectField';
+import { parseDateKey, daysUntil } from '../utils/date';
+import { useToast } from '../contexts/ToastContext';
 
 interface Festival {
   id: string;
@@ -20,266 +22,184 @@ interface Festival {
   addedBy: string;
   addedByName: string;
   timestamp: number;
-  likes: number;
-  likedBy: string[];
 }
+
+type Translated = { name?: string; shortDescription?: string; fullDescription?: string; significance?: string };
+
+const whenText = (date: string) => {
+  const d = daysUntil(date);
+  if (d === 0) return 'Today';
+  if (d === 1) return 'Tomorrow';
+  if (d > 1 && d < 31) return `In ${d} days`;
+  return '';
+};
+
+const Section: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
+  <section className="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-sandal-200 sm:p-7">
+    <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.12em] text-brand-700">{title}</h2>
+    {children}
+  </section>
+);
 
 const FestivalDetailPage: React.FC = () => {
   const { festivalId } = useParams<{ festivalId: string }>();
   const navigate = useNavigate();
+  const toast = useToast();
   const [festival, setFestival] = useState<Festival | null>(null);
   const [loading, setLoading] = useState(true);
   const [translating, setTranslating] = useState(false);
   const [selectedLang, setSelectedLang] = useState('');
-  const [showTranslateModal, setShowTranslateModal] = useState(false);
-  const [translatedContent, setTranslatedContent] = useState<{
-    name?: string;
-    shortDescription?: string;
-    fullDescription?: string;
-    significance?: string;
-  }>({});
+  const [showTranslate, setShowTranslate] = useState(false);
+  const [translated, setTranslated] = useState<Translated>({});
+  const isTranslated = Object.keys(translated).length > 0;
 
   useEffect(() => {
-    loadFestival();
+    const load = async () => {
+      if (!festivalId) return;
+      try {
+        const snapshot = await get(ref(db, contentPath(`festivals/${festivalId}`)));
+        if (snapshot.exists()) setFestival({ id: snapshot.key!, ...snapshot.val() });
+      } catch (error) {
+        console.error('Error loading festival:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    load();
   }, [festivalId]);
 
-  const loadFestival = async () => {
-    if (!festivalId) return;
-
-    try {
-      const festivalRef = ref(db, contentPath(`festivals/${festivalId}`));
-      const snapshot = await get(festivalRef);
-      
-      if (snapshot.exists()) {
-        setFestival({ id: snapshot.key!, ...snapshot.val() });
-      }
-    } catch (error) {
-      console.error('Error loading festival:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const handleTranslate = async () => {
-    if (!selectedLang || !festival) {
-      alert('Please select a language');
-      return;
-    }
-
+    if (!selectedLang || !festival) return;
     setTranslating(true);
-
     try {
-      const translated: any = {};
-
-      if (festival.name) {
-        translated.name = await translateText(festival.name, selectedLang);
-      }
-      if (festival.shortDescription) {
-        translated.shortDescription = await translateText(festival.shortDescription, selectedLang);
-      }
-      if (festival.fullDescription) {
-        translated.fullDescription = await translateText(festival.fullDescription, selectedLang);
-      }
-      if (festival.significance) {
-        translated.significance = await translateText(festival.significance, selectedLang);
-      }
-
-      setTranslatedContent(translated);
+      const keys: (keyof Translated)[] = ['name', 'shortDescription', 'fullDescription', 'significance'];
+      const out: Translated = {};
+      await Promise.all(
+        keys.map(async (k) => {
+          const text = festival[k];
+          if (text) out[k] = await translateText(text, selectedLang);
+        })
+      );
+      setTranslated(out);
+      setShowTranslate(false);
     } catch (error) {
       console.error('Translation error:', error);
-      alert('Failed to translate. Please try again.');
+      toast.showError('Could not translate', 'Please try again.');
     } finally {
       setTranslating(false);
     }
   };
 
-  const clearTranslation = () => {
-    setTranslatedContent({});
-    setSelectedLang('');
-  };
+  const back = () => navigate('/festivals?tab=festivals');
 
   if (loading) return <PageLoader label="Loading festival…" />;
 
   if (!festival) {
     return (
-      <div className="text-center py-12">
-        <p className="text-stone-600 text-lg mb-4">Festival not found</p>
-        <button
-          onClick={() => navigate('/festivals?tab=festivals')}
-          className="px-6 py-3 bg-purple-600 text-white rounded-xl font-bold hover:bg-purple-700 transition-all"
-        >
-          Back to Festivals
+      <div className="mx-auto max-w-md rounded-3xl bg-white px-6 py-12 text-center shadow-soft ring-1 ring-sandal-200">
+        <CalendarHeart size={34} className="mx-auto text-maroon-900/25" />
+        <p className="mt-3 text-base font-semibold text-maroon-900">Festival not found</p>
+        <button onClick={back} className="btn-primary btn-sm mt-5">
+          Back to festivals
         </button>
       </div>
     );
   }
 
+  const when = whenText(festival.date);
+  const date = parseDateKey(festival.date);
+
   return (
-    <div className="space-y-8 max-w-4xl mx-auto">
-      {/* Back Button */}
-      <button
-        onClick={() => navigate('/festivals?tab=festivals')}
-        className="flex items-center gap-2 text-purple-600 hover:text-purple-700 font-semibold transition-all"
-      >
-        <ArrowLeft size={20} />
-        Back to Festivals
+    <div className="mx-auto max-w-3xl space-y-4">
+      <button onClick={back} className="inline-flex items-center gap-1.5 text-sm font-semibold text-maroon-900/60 transition hover:text-maroon-900" style={{ minHeight: 0 }}>
+        <ArrowLeft size={16} /> Festivals
       </button>
 
-      {/* Festival Header */}
-      <div className="bg-gradient-to-r from-purple-600 via-pink-600 to-purple-600 rounded-lg sm:rounded-xl md:rounded-2xl p-4 sm:p-6 shadow-2xl border-2 border-purple-300 text-white">
-        <div className="flex flex-col sm:flex-row justify-between items-start gap-3 sm:gap-0 mb-3 sm:mb-4">
-          <div className="flex-1">
-            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold mb-2 sm:mb-3">
-              {translatedContent.name || festival.name}
-            </h1>
-            <p className="text-purple-100 text-lg flex items-center gap-2 mb-2">
-              <Calendar size={20} />
-              {new Date(festival.date).toLocaleDateString('en-US', { 
-                weekday: 'long', 
-                year: 'numeric', 
-                month: 'long', 
-                day: 'numeric' 
-              })}
-            </p>
-          </div>
-          <div className="flex flex-col items-end gap-2">
-            <div className="flex items-center gap-2 bg-white bg-opacity-20 px-4 py-2 rounded-xl">
-              <Heart size={20} fill="white" />
-              <span className="font-bold">{festival.likes}</span>
-            </div>
-          </div>
+      {/* Header */}
+      <header className="overflow-hidden rounded-3xl bg-gradient-to-br from-amber-50 via-white to-orange-50 p-6 shadow-card ring-1 ring-amber-200/70 sm:p-9">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-brand-700 ring-1 ring-amber-200">
+            <CalendarHeart size={13} />
+            {date.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+          </span>
+          {when && <span className="rounded-full bg-brand-500 px-3 py-1 text-xs font-semibold text-white">{when}</span>}
         </div>
-        <p className="text-purple-50 text-lg">
-          {translatedContent.shortDescription || festival.shortDescription}
-        </p>
-      </div>
+        <h1 className="mt-4 text-3xl font-semibold leading-tight text-maroon-900 sm:text-4xl">{translated.name || festival.name}</h1>
+        <p className="mt-3 text-base leading-relaxed text-maroon-900/70">{translated.shortDescription || festival.shortDescription}</p>
 
-      {/* Translation Controls */}
-      <div className="flex items-center gap-3">
-        <button
-          onClick={() => setShowTranslateModal(!showTranslateModal)}
-          className="flex items-center gap-2 px-4 py-2 bg-green-100 text-green-700 border-2 border-green-300 rounded-lg font-bold hover:bg-green-200 transition-all"
-        >
-          <Languages size={20} />
-          {Object.keys(translatedContent).length > 0 ? 'Change Translation' : 'Translate Festival'}
-        </button>
-        {Object.keys(translatedContent).length > 0 && (
-          <button
-            onClick={clearTranslation}
-            className="px-4 py-2 bg-gray-100 text-gray-700 border-2 border-gray-300 rounded-lg font-bold hover:bg-gray-200 transition-all"
-          >
-            Show Original
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          <button onClick={() => setShowTranslate((s) => !s)} className="btn-secondary btn-sm">
+            <Languages size={15} /> {isTranslated ? 'Change language' : 'Translate'}
           </button>
-        )}
-      </div>
-
-      {/* Translation Modal */}
-      {showTranslateModal && (
-        <div className="rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 p-5 ring-1 ring-amber-200 shadow-soft">
-          <div className="flex flex-wrap items-end gap-3">
-            <div className="flex items-center gap-2">
-              <Languages size={20} className="text-brand-600" />
-              <span className="font-semibold text-maroon-900">Select Language</span>
-            </div>
-            <SelectField
-              label="Language"
-              value={selectedLang}
-              onChange={(e) => setSelectedLang(e.target.value)}
-              wrapperClassName="flex-1 min-w-[200px]"
+          {isTranslated && (
+            <button
+              onClick={() => {
+                setTranslated({});
+                setSelectedLang('');
+              }}
+              className="text-sm font-semibold text-brand-700 hover:underline"
+              style={{ minHeight: 0 }}
             >
+              Show original
+            </button>
+          )}
+        </div>
+
+        {showTranslate && (
+          <div className="mt-4 flex flex-wrap items-end gap-2 rounded-2xl bg-white/80 p-3 ring-1 ring-sandal-200 animate-fadeIn">
+            <SelectField label="Language" value={selectedLang} onChange={(e) => setSelectedLang(e.target.value)} wrapperClassName="min-w-[180px] flex-1">
               <option value="">Choose a language…</option>
-              {SUPPORTED_LANGUAGES.map(lang => (
-                <option key={lang.code} value={lang.code}>{lang.name}</option>
+              {SUPPORTED_LANGUAGES.map((lang) => (
+                <option key={lang.code} value={lang.code}>
+                  {lang.name}
+                </option>
               ))}
             </SelectField>
-            <button
-              onClick={() => { handleTranslate(); setShowTranslateModal(false); }}
-              disabled={!selectedLang || translating}
-              className="btn-primary h-10 shrink-0 disabled:opacity-40"
-            >
-              {translating ? '⏳ Translating…' : '🌐 Translate'}
-            </button>
-            <button
-              onClick={() => setShowTranslateModal(false)}
-              className="btn-secondary h-10 shrink-0"
-            >
-              Cancel
+            <button onClick={handleTranslate} disabled={!selectedLang || translating} className="btn-primary h-10 shrink-0 disabled:opacity-40">
+              {translating ? 'Translating…' : 'Translate'}
             </button>
           </div>
-        </div>
-      )}
+        )}
+      </header>
 
-      {/* Full Description */}
       {festival.fullDescription && (
-        <div className="bg-white rounded-lg sm:rounded-xl md:rounded-2xl p-4 sm:p-6 shadow-xl border-2 border-purple-200">
-          <h2 className="text-2xl font-bold text-stone-800 mb-4 flex items-center gap-3">
-            <BookOpen className="text-purple-600" size={28} />
-            About This Festival
-          </h2>
-          <p className="text-stone-700 text-lg leading-relaxed whitespace-pre-line">
-            {translatedContent.fullDescription || festival.fullDescription}
-          </p>
-        </div>
+        <Section title="About">
+          <p className="whitespace-pre-line text-[15px] leading-7 text-maroon-900/80">{translated.fullDescription || festival.fullDescription}</p>
+        </Section>
       )}
 
-      {/* Spiritual Significance */}
       {festival.significance && (
-        <div className="bg-gradient-to-br from-yellow-50 to-orange-50 rounded-lg sm:rounded-xl md:rounded-2xl p-4 sm:p-6 shadow-xl border-2 border-yellow-300">
-          <h2 className="text-2xl font-bold text-orange-900 mb-4 flex items-center gap-3">
-            <Star className="text-yellow-600" size={28} />
-            Spiritual Significance
-          </h2>
-          <p className="text-orange-900 text-lg leading-relaxed whitespace-pre-line italic">
-            {translatedContent.significance || festival.significance}
-          </p>
-        </div>
+        <Section title="Why we celebrate">
+          <p className="whitespace-pre-line text-[15px] leading-7 text-maroon-900/80">{translated.significance || festival.significance}</p>
+        </Section>
       )}
 
-      {/* Offerings */}
       {festival.offerings && festival.offerings.length > 0 && (
-        <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg sm:rounded-xl md:rounded-2xl p-4 sm:p-6 shadow-xl border-2 border-green-300">
-          <h2 className="text-2xl font-bold text-green-900 mb-4 flex items-center gap-3">
-            <Flower2 className="text-green-600" size={28} />
-            Traditional Offerings
-          </h2>
-          <div className="grid md:grid-cols-2 gap-3">
-            {festival.offerings.map((offering, index) => (
-              <div key={index} className="flex items-center gap-3 bg-white p-4 rounded-xl border-2 border-green-200">
-                <div className="w-2 h-2 bg-green-600 rounded-full"></div>
-                <span className="text-stone-800 font-semibold">{offering}</span>
-              </div>
+        <Section title="What to offer">
+          <div className="flex flex-wrap gap-2">
+            {festival.offerings.map((o, i) => (
+              <span key={i} className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3.5 py-1.5 text-sm font-medium text-maroon-900 ring-1 ring-amber-200/80">
+                <Sparkles size={13} className="text-brand-500" /> {o}
+              </span>
             ))}
           </div>
-        </div>
+        </Section>
       )}
 
-      {/* Observances */}
       {festival.observances && festival.observances.length > 0 && (
-        <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg sm:rounded-xl md:rounded-2xl p-4 sm:p-6 shadow-xl border-2 border-blue-300">
-          <h2 className="text-2xl font-bold text-blue-900 mb-4 flex items-center gap-3">
-            <Calendar className="text-blue-600" size={28} />
-            How to Observe
-          </h2>
-          <div className="space-y-3">
-            {festival.observances.map((observance, index) => (
-              <div key={index} className="flex items-start gap-3 bg-white p-4 rounded-xl border-2 border-blue-200">
-                <div className="mt-1.5 w-2 h-2 bg-blue-600 rounded-full"></div>
-                <span className="text-stone-800 font-semibold flex-1">{observance}</span>
-              </div>
+        <Section title="How to observe">
+          <ul className="space-y-3">
+            {festival.observances.map((o, i) => (
+              <li key={i} className="flex items-start gap-3 text-[15px] leading-relaxed text-maroon-900/80">
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700">
+                  <Check size={12} strokeWidth={3} />
+                </span>
+                {o}
+              </li>
             ))}
-          </div>
-        </div>
+          </ul>
+        </Section>
       )}
-
-      {/* Added By */}
-      <div className="bg-stone-50 rounded-xl p-4 border border-stone-200">
-        <div className="flex items-center gap-2 text-stone-600">
-          <Users size={16} />
-          <span className="text-sm">
-            Added by <strong>{festival.addedByName}</strong> on {new Date(festival.timestamp).toLocaleDateString()}
-          </span>
-        </div>
-      </div>
     </div>
   );
 };

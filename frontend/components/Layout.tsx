@@ -358,6 +358,11 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
         {/* Footer — profile card with account menu */}
         <div className={`shrink-0 border-t border-sandal-200/80 p-3 ${compact ? 'space-y-2' : 'flex items-center gap-1.5'}`}>
+          {isGuest ? (
+            <button onClick={() => navigate('/login')} className={`btn-primary ${compact ? 'mx-auto h-9 w-9 !px-0' : 'min-w-0 flex-1'}`} title="Sign in" aria-label="Sign in">
+              {compact ? <LogOut size={16} className="rotate-180" /> : 'Sign in'}
+            </button>
+          ) : (
           <div className={`relative ${compact ? '' : 'min-w-0 flex-1'}`} ref={isMobile ? drawerAccountRef : sidebarAccountRef}>
             <button
               onClick={() => setAccountOpen((o) => (o === menuKey ? null : menuKey))}
@@ -380,6 +385,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             </button>
             {accountOpen === menuKey && renderAccountMenu('up')}
           </div>
+          )}
           {!isMobile && (
             <button
               onClick={toggleCollapsed}
@@ -485,7 +491,12 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
               )}
 
               {/* Avatar → account menu on mobile/tablet (desktop uses the sidebar footer) */}
-              <div className="relative lg:hidden" ref={topAccountRef}>
+              {isGuest && (
+                <button onClick={() => navigate('/login')} className="btn-primary btn-sm mx-1">
+                  Sign in
+                </button>
+              )}
+              <div className={`relative lg:hidden ${isGuest ? 'hidden' : ''}`} ref={topAccountRef}>
                 <button
                   onClick={() => setAccountOpen((o) => (o === 'topbar' ? null : 'topbar'))}
                   className="flex h-10 w-10 items-center justify-center rounded-xl transition hover:bg-white"
@@ -499,18 +510,6 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             </div>
           </div>
 
-          {isGuest && (
-            <div className="flex items-center gap-3 border-t border-brand-100 bg-brand-50/70 px-4 py-2 text-sm sm:px-6">
-              <Lock size={14} className="shrink-0 text-brand-700" />
-              <p className="flex-1 text-maroon-800">
-                <span className="font-semibold">Guest mode</span>
-                <span className="hidden sm:inline"> · Sign in to connect with devotees and save your journal.</span>
-              </p>
-              <button onClick={() => navigate('/login')} className="btn-primary btn-sm">
-                Sign in
-              </button>
-            </div>
-          )}
         </header>
 
         <main className={`flex-1 ${isChatRoute ? '' : 'pb-20 lg:pb-8'}`}>

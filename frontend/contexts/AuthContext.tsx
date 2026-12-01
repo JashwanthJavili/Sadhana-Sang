@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import {
   User,
   signInWithPopup,
@@ -49,10 +49,15 @@ const makeGuestUser = () =>
     phoneNumber: null,
   } as unknown as User);
 
+// One stable object, so setting it again never triggers a re-render loop
+const GUEST_USER = makeGuestUser();
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [isNewUser, setIsNewUser] = useState(false);
+  const userRef = useRef<User | null>(null);
+  userRef.current = user;
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
@@ -60,7 +65,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // so the database rules keep all user data out of reach)
       if (!currentUser) {
         setGuestMode(true);
-        setUser(makeGuestUser());
+        setUser(GUEST_USER);
         setLoading(false);
         return;
       }
@@ -94,12 +99,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     // Set offline status when component unmounts or user changes
     return () => {
-      if (user && user.uid !== 'guest') {
-        setUserOnlineStatus(user.uid, false).catch(console.error);
+      const u = userRef.current;
+      if (u && u.uid !== 'guest') {
+        setUserOnlineStatus(u.uid, false).catch(console.error);
       }
       unsubscribe();
     };
-  }, [user]);
+    // Subscribe once: re-subscribing on every user change re-fired the callback forever for guests
+  }, []);
 
   // CRITICAL SECURITY: Continuous monitoring to prevent ANY localStorage for authenticated users
   // This protects against browser extensions, third-party scripts, or any unauthorized access
@@ -202,7 +209,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const loginAsGuest = () => {
     setGuestMode(true);
-    setUser(makeGuestUser());
+    setUser(GUEST_USER);
     setIsNewUser(false);
     setLoading(false);
   };
@@ -226,7 +233,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch (error) {
       console.error("Error signing out:", error);
       setGuestMode(true);
-      setUser(makeGuestUser());
+      setUser(GUEST_USER);
     }
   };
 
