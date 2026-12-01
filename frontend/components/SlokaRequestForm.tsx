@@ -23,7 +23,6 @@ export default function SlokaRequestForm({ onClose }: SlokaRequestFormProps) {
       sanskrit: v.mantra.trim(),
       transliteration: '',
       translation: v.meaning.trim(),
-      category: v.category,
       purport: '',
       reference: '',
       requesterId: user.uid,

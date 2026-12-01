@@ -27,7 +27,7 @@ export interface SlokaRequest {
   sanskrit: string;
   transliteration: string;
   translation: string;
-  category: string;
+  category?: string;
   purport?: string;
   reference?: string;
   requesterId: string;
@@ -346,7 +346,6 @@ export const reviewSlokaRequest = async (
           title: request.title,
           mantra: request.sanskrit,
           meaning: request.translation || '',
-          category: request.category || '',
           lines: 0, // keep the lines and gaps exactly as the devotee typed them
           addedBy: request.requesterId,
           addedByName: request.requesterName,

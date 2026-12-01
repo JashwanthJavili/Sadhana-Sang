@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ref, get, set, push, remove, update } from 'firebase/database';
 import {
-  BookHeart, Plus, Heart, MessageCircle, Trash2, Copy, Check, ChevronDown, ChevronUp, ChevronRight, ArrowLeft, Send, Pencil, ScrollText, UserRound,
+  BookHeart, Plus, Heart, MessageCircle, Trash2, Copy, Check, ChevronDown, ChevronUp, ChevronRight, ArrowLeft, Send, Pencil, Wrench, UserRound,
 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
@@ -44,7 +44,6 @@ interface Sloka {
   title: string;
   mantra: string;
   meaning?: string;
-  category?: string;
   /** undefined = Auto, 0 = as typed, n = n lines. Set by an admin. */
   lines?: number;
   /** undefined = fit to screen, n = font size in px. Set by an admin. */
@@ -78,7 +77,6 @@ const SlokasLibrary: React.FC = () => {
   const [slokas, setSlokas] = useState<Sloka[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
-  const [category, setCategory] = useState('All');
   const { slokaId } = useParams<{ slokaId?: string }>();
   const navigate = useNavigate();
   const [commentsOpen, setCommentsOpen] = useState<string | null>(null);
@@ -93,6 +91,13 @@ const SlokasLibrary: React.FC = () => {
   const [requestLang, setRequestLang] = useState(false);
   const langOptions = useMemo(() => [...BUILTIN_LANGS, ...customLangs], [customLangs]);
   const [userIsAdmin, setUserIsAdmin] = useState(false);
+  // admin-only switch that reveals edit / reorder / delete
+  const [devMode, setDevMode] = useState(() => {
+    try { return localStorage.getItem('mantraDev') === '1'; } catch { return false; }
+  });
+  useEffect(() => {
+    try { localStorage.setItem('mantraDev', devMode ? '1' : '0'); } catch { /* ignore */ }
+  }, [devMode]);
   const [requests, setRequests] = useState<SlokaRequest[]>([]);
 
   // Languages an admin has approved
@@ -155,19 +160,13 @@ const SlokasLibrary: React.FC = () => {
     if (signedIn) return getUserSlokaRequests(user!.uid, setRequests);
   }, [user, signedIn]);
 
-  const categories = useMemo(() => {
-    const set_ = new Set(slokas.map((s) => s.category).filter(Boolean) as string[]);
-    return set_.size > 1 ? ['All', ...set_] : [];
-  }, [slokas]);
-
   const shown = useMemo(() => {
     const q = search.trim().toLowerCase();
     return slokas.filter(
       (s) =>
-        (category === 'All' || s.category === category) &&
         (!q || s.title.toLowerCase().includes(q) || s.mantra.toLowerCase().includes(q) || s.meaning?.toLowerCase().includes(q))
     );
-  }, [slokas, search, category]);
+  }, [slokas, search]);
 
   const textIn = (s: Sloka, lang: Lang) =>
     s.translations?.[lang]?.mantra?.trim() || (lang === 'hi' || lang === 'te' ? knownTranslation(s.mantra, lang) : null) || '';
@@ -264,7 +263,6 @@ const SlokasLibrary: React.FC = () => {
       title: v.title.trim(),
       mantra: v.mantra.trim(),
       meaning: v.meaning.trim(),
-      category: v.category,
       ...(v.lines !== undefined ? { lines: v.lines } : {}),
       ...(v.fontSize !== undefined ? { fontSize: v.fontSize } : {}),
       ...(Object.keys(translations).length ? { translations } : {}),
@@ -286,7 +284,6 @@ const SlokasLibrary: React.FC = () => {
       title: v.title.trim(),
       mantra: v.mantra.trim(),
       meaning: v.meaning.trim(),
-      category: v.category,
       lines: v.lines ?? null,
       fontSize: v.fontSize ?? null,
       'translations/hi': tr.hi,
@@ -301,7 +298,7 @@ const SlokasLibrary: React.FC = () => {
 
   if (loading) return <PageLoader label={t('mantras.loading')} />;
 
-  const filtering = !!search || category !== 'All';
+  const filtering = !!search;
   const current = slokaId ? slokas.find((x) => x.id === slokaId) : undefined;
 
   const editSheet = editing && (
@@ -311,7 +308,6 @@ const SlokasLibrary: React.FC = () => {
         title: editing.title,
         mantra: editing.mantra,
         meaning: editing.meaning || '',
-        category: editing.category || 'Mantra',
         lines: editing.lines,
         fontSize: editing.fontSize,
         hiMantra: editing.translations?.hi?.mantra || '',
@@ -325,47 +321,53 @@ const SlokasLibrary: React.FC = () => {
   );
 
   /* --------------------------- detail page --------------------------- */
+  const devToggle = userIsAdmin && (
+    <button
+      onClick={() => setDevMode((d) => !d)}
+      aria-pressed={devMode}
+      className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold ring-1 transition ${devMode ? 'bg-sandal-200 text-brand-800 ring-brand-300' : 'bg-white text-maroon-900/55 ring-sandal-200 hover:bg-sandal-100'}`}
+      style={{ minHeight: 0 }}
+    >
+      <Wrench size={13} /> Developer
+    </button>
+  );
+
   const renderDetail = (s: Sloka) => {
     const v = view(s);
     const liked = !!user && s.likedBy?.includes(user.uid);
     const comments = Object.values(s.comments || {}).sort((a, b) => a.timestamp - b.timestamp);
     const idx = slokas.findIndex((x) => x.id === s.id);
     const langName = langOptions.find((l) => l.code === v.lang)?.label || v.lang;
-    const iconBtn = `${act} w-10 !px-0 bg-white text-maroon-800/70 ring-sandal-200 hover:bg-sandal-100 disabled:opacity-30`;
+    const chip = 'inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-3 text-[13px] font-semibold ring-1 transition';
+    const tool = `${chip} w-9 !px-0 bg-white text-maroon-800/70 ring-sandal-200 hover:bg-sandal-100 disabled:opacity-30`;
     return (
-      <article key={s.id} className="space-y-4 motion-safe:animate-fadeIn">
-        {/* Back + language */}
+      <article key={s.id} className="space-y-3.5 motion-safe:animate-fadeIn">
+        {/* Back, developer switch, language */}
         <div className="flex items-center justify-between gap-2">
           <button
             onClick={() => navigate('/slokas')}
-            className="inline-flex h-10 items-center gap-1.5 rounded-xl px-2.5 text-sm font-semibold text-maroon-900/70 transition hover:bg-white hover:text-maroon-900"
+            className="inline-flex h-9 items-center gap-1 rounded-xl pr-2 text-sm font-semibold text-maroon-900/70 transition hover:text-maroon-900"
             style={{ minHeight: 0 }}
           >
-            <ArrowLeft size={18} /> All mantras
+            <ArrowLeft size={18} /> Back
           </button>
-          <LangPicker
-            value={v.lang}
-            options={langOptions}
-            onChange={(l) => setLangs((x) => ({ ...x, [s.id]: l }))}
-            onRequest={() => (signedIn ? setRequestLang(true) : showInfo('Please sign in to request a language.'))}
-          />
+          <div className="flex items-center gap-2">
+            {devToggle}
+            <LangPicker
+              value={v.lang}
+              options={langOptions}
+              onChange={(l) => setLangs((x) => ({ ...x, [s.id]: l }))}
+              onRequest={() => (signedIn ? setRequestLang(true) : showInfo('Please sign in to request a language.'))}
+            />
+          </div>
         </div>
 
         {/* Title */}
-        <header className="px-1 text-center">
-          {s.category && <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-600/80">{s.category}</p>}
-          <h1 className="mt-1 break-words text-xl font-semibold leading-snug text-maroon-900 sm:text-2xl">{s.title}</h1>
-          {!v.missing && v.by && (
-            <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs text-maroon-900/50">
-              <UserRound size={12} className="text-brand-500/70" />
-              {v.lang === 'en' ? 'Added by' : `${langName} version by`} <span className="font-semibold text-maroon-900/65">{v.by}</span>
-            </p>
-          )}
-        </header>
+        <h1 className="break-words px-1 text-center text-lg font-semibold leading-snug text-maroon-900 sm:text-xl">{s.title}</h1>
 
         {/* The mantra */}
         {v.missing ? (
-          <div className="flex flex-col items-center gap-3 rounded-3xl bg-white p-6 text-center ring-1 ring-sandal-200">
+          <div className="flex flex-col items-center gap-3 rounded-3xl bg-white p-5 text-center ring-1 ring-sandal-200">
             <p className="break-words text-sm leading-relaxed text-maroon-900/65">
               The {langName} version is not here yet. If you know it, please add it. It will help other devotees too.
             </p>
@@ -377,42 +379,57 @@ const SlokasLibrary: React.FC = () => {
             </button>
           </div>
         ) : (
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-sandal-100 via-white to-sandal-50 px-5 py-8 shadow-card ring-1 ring-sandal-200 sm:px-10 sm:py-10">
-            <div className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-marigold-300/25 blur-3xl" aria-hidden="true" />
-            <div className="pointer-events-none absolute -bottom-16 -left-16 h-40 w-40 rounded-full bg-brand-100/60 blur-3xl" aria-hidden="true" />
-            <div className="relative mx-auto mb-5 flex items-center justify-center gap-2 text-brand-400" aria-hidden="true">
-              <span className="h-px w-10 bg-gradient-to-r from-transparent to-brand-300" />
-              <span className="text-lg leading-none">ॐ</span>
-              <span className="h-px w-10 bg-gradient-to-l from-transparent to-brand-300" />
-            </div>
-            <div key={v.lang} className="relative break-words text-center font-medium text-maroon-900 motion-safe:animate-fadeIn">
+          <div className="rounded-3xl bg-gradient-to-b from-sandal-100 to-sandal-50 px-4 py-6 shadow-soft ring-1 ring-sandal-200 sm:px-8">
+            <div key={v.lang} className="break-words text-center font-medium text-maroon-900 motion-safe:animate-fadeIn">
               <MantraText text={v.mantra} lines={v.lang === 'en' ? s.lines : 0} maxSize={26} fontSize={s.fontSize} />
             </div>
           </div>
         )}
 
-        {/* Actions */}
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          <button onClick={() => like(s)} className={`${act} ${liked ? 'bg-rose-50 text-rose-600 ring-rose-200' : 'bg-white text-maroon-800/70 ring-sandal-200 hover:bg-sandal-100'}`} aria-label={liked ? 'Unlike' : 'Like'} style={{ minHeight: 0 }}>
-            <Heart size={16} fill={liked ? 'currentColor' : 'none'} /> {s.likes || 0}
-          </button>
-          <button onClick={() => setCommentsOpen(commentsOpen === s.id ? null : s.id)} className={`${act} ${commentsOpen === s.id ? 'bg-sandal-100 text-brand-700 ring-brand-200' : 'bg-white text-maroon-800/70 ring-sandal-200 hover:bg-sandal-100'}`} aria-label="Comments" aria-expanded={commentsOpen === s.id} style={{ minHeight: 0 }}>
-            <MessageCircle size={16} /> {comments.length}
-          </button>
-          {!v.missing && (
-            <button onClick={() => copy(s)} className={`${act} bg-white text-maroon-800/70 ring-sandal-200 hover:bg-sandal-100`} aria-label="Copy" style={{ minHeight: 0 }}>
-              {copied === s.id ? <Check size={16} className="text-emerald-600" /> : <Copy size={16} />}
-              {copied === s.id ? 'Copied' : 'Copy'}
+        {/* Purport */}
+        {!v.missing && v.meaning && (
+          <section className="rounded-2xl border-l-4 border-brand-300 bg-white py-3.5 pl-4 pr-4 shadow-soft ring-1 ring-sandal-200/70">
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-600">Purport</h2>
+            <p className="mt-1.5 whitespace-pre-line break-words text-[15px] leading-[1.75] text-maroon-900/80">{v.meaning}</p>
+          </section>
+        )}
+
+        {/* Developer tools (admins, only when switched on) */}
+        {userIsAdmin && devMode && (
+          <div className="flex items-center justify-end gap-2 rounded-2xl border border-dashed border-sandal-300 bg-sandal-50/60 p-2 motion-safe:animate-fadeIn">
+            <span className="mr-auto pl-2 text-[11px] font-semibold uppercase tracking-wide text-maroon-900/45">Developer</span>
+            <button onClick={() => setEditing(s)} className={tool} aria-label="Edit" title="Edit" style={{ minHeight: 0 }}><Pencil size={15} /></button>
+            <button onClick={() => move(idx, -1)} disabled={idx <= 0} className={tool} aria-label="Move up" title="Move up" style={{ minHeight: 0 }}><ChevronUp size={16} /></button>
+            <button onClick={() => move(idx, 1)} disabled={idx >= slokas.length - 1} className={tool} aria-label="Move down" title="Move down" style={{ minHeight: 0 }}><ChevronDown size={16} /></button>
+            <button onClick={() => removeSloka(s)} className={`${chip} w-9 !px-0 bg-white text-rose-600 ring-rose-200 hover:bg-rose-50`} aria-label="Delete" title="Delete" style={{ minHeight: 0 }}><Trash2 size={15} /></button>
+          </div>
+        )}
+
+        {/* Footer: added by (left) · like, comments, copy (right) */}
+        <div className="flex items-center justify-between gap-3 pt-0.5">
+          <p className="flex min-w-0 items-center gap-1.5 text-xs text-maroon-900/50">
+            {!v.missing && v.by && (
+              <>
+                <UserRound size={13} className="shrink-0 text-brand-500/70" />
+                <span className="min-w-0 truncate">
+                  {v.lang === 'en' ? 'Added by' : `${langName} by`} <span className="font-semibold text-maroon-900/65">{v.by}</span>
+                </span>
+              </>
+            )}
+          </p>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button onClick={() => like(s)} className={`${chip} ${liked ? 'bg-rose-50 text-rose-600 ring-rose-200' : 'bg-white text-maroon-800/70 ring-sandal-200 hover:bg-sandal-100'}`} aria-label={liked ? 'Unlike' : 'Like'} style={{ minHeight: 0 }}>
+              <Heart size={15} fill={liked ? 'currentColor' : 'none'} /> {s.likes || 0}
             </button>
-          )}
-          {userIsAdmin && (
-            <>
-              <button onClick={() => setEditing(s)} className={iconBtn} aria-label="Edit" title="Edit" style={{ minHeight: 0 }}><Pencil size={16} /></button>
-              <button onClick={() => move(idx, -1)} disabled={idx <= 0} className={iconBtn} aria-label="Move up" title="Move up" style={{ minHeight: 0 }}><ChevronUp size={17} /></button>
-              <button onClick={() => move(idx, 1)} disabled={idx >= slokas.length - 1} className={iconBtn} aria-label="Move down" title="Move down" style={{ minHeight: 0 }}><ChevronDown size={17} /></button>
-              <button onClick={() => removeSloka(s)} className={`${act} w-10 !px-0 bg-white text-rose-600 ring-rose-200 hover:bg-rose-50`} aria-label="Delete" title="Delete" style={{ minHeight: 0 }}><Trash2 size={16} /></button>
-            </>
-          )}
+            <button onClick={() => setCommentsOpen(commentsOpen === s.id ? null : s.id)} className={`${chip} ${commentsOpen === s.id ? 'bg-sandal-100 text-brand-700 ring-brand-200' : 'bg-white text-maroon-800/70 ring-sandal-200 hover:bg-sandal-100'}`} aria-label="Comments" aria-expanded={commentsOpen === s.id} style={{ minHeight: 0 }}>
+              <MessageCircle size={15} /> {comments.length}
+            </button>
+            {!v.missing && (
+              <button onClick={() => copy(s)} className={`${chip} w-9 !px-0 bg-white text-maroon-800/70 ring-sandal-200 hover:bg-sandal-100`} aria-label="Copy" title="Copy" style={{ minHeight: 0 }}>
+                {copied === s.id ? <Check size={15} className="text-emerald-600" /> : <Copy size={15} />}
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Comments */}
@@ -447,17 +464,6 @@ const SlokasLibrary: React.FC = () => {
               </button>
             </div>
           </div>
-        )}
-
-        {/* Purport */}
-        {!v.missing && v.meaning && (
-          <section className="rounded-3xl bg-white px-5 py-5 shadow-soft ring-1 ring-sandal-200 sm:px-7 sm:py-6">
-            <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.14em] text-brand-700">
-              <ScrollText size={16} /> Purport
-            </h2>
-            <div className="mt-2 h-px bg-gradient-to-r from-brand-200 via-sandal-200 to-transparent" aria-hidden="true" />
-            <p className="mt-3 whitespace-pre-line break-words text-[15px] leading-[1.8] text-maroon-900/80">{v.meaning}</p>
-          </section>
         )}
       </article>
     );
@@ -499,6 +505,7 @@ const SlokasLibrary: React.FC = () => {
               <Plus size={15} /> Add a mantra
             </button>
           )}
+          {devToggle}
           {userIsAdmin && (
             <button onClick={() => setShowAdd(true)} className="btn-primary btn-sm">
               <Plus size={15} /> Add
@@ -508,27 +515,12 @@ const SlokasLibrary: React.FC = () => {
         </div>
       </div>
 
-      {categories.length > 0 && (
-        <div className="scrollbar-none -mx-4 -my-1.5 flex gap-1.5 overflow-x-auto px-4 py-1.5 sm:mx-0 sm:px-0">
-          {categories.map((c) => (
-            <button
-              key={c}
-              onClick={() => setCategory(c)}
-              className={`${pill} shrink-0 ring-1 ${category === c ? 'bg-white text-brand-700 shadow-soft ring-brand-200' : 'bg-sandal-100 text-maroon-800/65 ring-sandal-200 hover:bg-sandal-200/60'}`}
-              style={{ minHeight: 0 }}
-            >
-              {c}
-            </button>
-          ))}
-        </div>
-      )}
-
       {/* List */}
       {shown.length === 0 ? (
         <div className="rounded-3xl bg-white px-6 py-12 text-center shadow-soft ring-1 ring-sandal-200">
           <BookHeart size={30} className="mx-auto text-brand-300" />
           <p className="mt-3 text-sm font-medium text-maroon-900">{filtering ? 'No mantra found' : 'No mantras yet'}</p>
-          <p className="mt-1 text-xs text-maroon-900/55">{filtering ? 'Try a different word or category.' : 'Mantras added by the community will appear here.'}</p>
+          <p className="mt-1 text-xs text-maroon-900/55">{filtering ? 'Try a different word.' : 'Mantras added by the community will appear here.'}</p>
         </div>
       ) : (
         <ul className="overflow-hidden rounded-3xl bg-white shadow-soft ring-1 ring-sandal-200">
@@ -539,16 +531,8 @@ const SlokasLibrary: React.FC = () => {
                 className="group flex w-full items-center gap-3.5 px-4 py-3.5 text-left transition-colors duration-200 hover:bg-sandal-50 active:bg-sandal-100/70 sm:px-5"
                 style={{ minHeight: 0 }}
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-sandal-100 to-sandal-200 text-[13px] font-semibold text-brand-700 ring-1 ring-sandal-300/60">
-                  {slokas.indexOf(s) + 1}
-                </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[15px] font-semibold leading-snug text-maroon-900">{s.title}</span>
-                  <span className="mt-0.5 flex items-center gap-1.5 text-xs text-maroon-900/50">
-                    {s.category && <span className="shrink-0 font-medium text-brand-600/80">{s.category}</span>}
-                    {s.category && <span aria-hidden="true">·</span>}
-                    <span className="truncate">{s.mantra.split('\n')[0]}</span>
-                  </span>
                 </span>
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sandal-50 text-maroon-900/40 ring-1 ring-sandal-200 transition-all duration-200 group-hover:translate-x-0.5 group-hover:bg-white group-hover:text-brand-600">
                   <ChevronRight size={17} />
