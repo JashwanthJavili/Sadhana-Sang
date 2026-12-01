@@ -1,12 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BookOpen, Check, ChevronLeft, ChevronRight, ChevronDown, MapPin, Moon, Info } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, ChevronDown, Moon, Info } from 'lucide-react';
 import { useEkadashiCalendar } from './useEkadashiCalendar';
-import LocationPicker from './LocationPicker';
 import { ekadashiName } from './shared';
 import { FASTING_GUIDELINES } from '../../utils/ekadashi/guidelines';
 import { formatDateKey } from '../../utils/ekadashi/timezone';
-import { paranaLabel } from '../../utils/ekadashi/merge';
 import type { DisplayEkadashi } from '../../utils/ekadashi/types';
 
 /* ------------------------------------------------------------ helpers --- */
@@ -20,11 +18,7 @@ const dayDiff = (from: string, to: string) => {
 
 const whenText = (days: number) => (days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : days > 1 ? `In ${days} days` : `${-days} days ago`);
 
-const breakFastText = (row: DisplayEkadashi, tz: string) => {
-  const p = paranaLabel(row, tz);
-  if (!p) return 'Time not available — please ask your temple';
-  return p.end ? `${p.start.toLowerCase()} – ${p.end.toLowerCase()}` : `after ${p.start.toLowerCase()}`;
-};
+const breakFastText = () => 'Next day after Sunrise';
 
 /** Only show a note when the date is not from an official calendar */
 const needsCheck = (row: DisplayEkadashi) => row.status === 'calculated' || row.status === 'disputed';
@@ -35,7 +29,6 @@ const EkadashiSection: React.FC = () => {
   const navigate = useNavigate();
   const cal = useEkadashiCalendar();
   const { location, rows, content, loading, todayKey, nextIndex } = cal;
-  const [pickerOpen, setPickerOpen] = useState(false);
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [openGuide, setOpenGuide] = useState<number | null>(null);
 
@@ -56,14 +49,6 @@ const EkadashiSection: React.FC = () => {
 
   const openStory = (row: DisplayEkadashi) => navigate(`/ekadashi/${row.slug}?date=${row.fastDate}`);
 
-  const locationButton = (
-    <button onClick={() => setPickerOpen(true)} className="btn-secondary btn-sm" aria-label="Change city">
-      <MapPin size={15} className="text-brand-500" />
-      <span className="max-w-[160px] truncate">{location.name}</span>
-      <ChevronDown size={14} className="text-[#7A6A64]" />
-    </button>
-  );
-
   if (loading && !current) {
     return (
       <div className="space-y-4">
@@ -77,9 +62,7 @@ const EkadashiSection: React.FC = () => {
     return (
       <div className="card flex flex-col items-center gap-3 p-8 text-center">
         <Moon size={36} className="text-stone-300" />
-        <p className="text-sm text-stone-500">We could not find dates for this city. Please choose another city.</p>
-        {locationButton}
-        {pickerOpen && <LocationPicker current={location} onSelect={cal.setLocation} onClose={() => setPickerOpen(false)} />}
+        <p className="text-sm text-stone-500">We could not find Ekadashi dates right now.</p>
       </div>
     );
   }
@@ -95,17 +78,14 @@ const EkadashiSection: React.FC = () => {
       {/* ===================== Next fasting day ===================== */}
       <section id="ekadashi-hero" className="scroll-mt-24 overflow-hidden rounded-3xl bg-gradient-to-br from-amber-50 via-white to-orange-50 p-5 shadow-card ring-1 ring-amber-200/70 sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-3 py-1 text-xs font-semibold text-white">
-            <Moon size={13} />
-            {isFastToday ? 'Fasting today' : isBreakToday ? 'Break your fast today' : isBrowsing ? 'Ekadashi' : 'Next Ekadashi'}
+          <span className="inline-flex items-center rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-brand-700 shadow-soft ring-1 ring-brand-200">
+            {isFastToday ? 'Fasting today' : isBreakToday ? 'Break your fast today' : whenText(days)}
           </span>
-          {locationButton}
         </div>
 
         <div className="mt-4 flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 className="text-2xl font-semibold leading-tight text-maroon-900 sm:text-3xl">{names(current.slug)}</h2>
-            <p className="mt-1 text-sm font-medium text-brand-600">{whenText(days)}</p>
           </div>
           <div className="flex shrink-0 gap-1.5">
             <button onClick={() => setSelectedIdx(Math.max(0, idx - 1))} disabled={idx <= 0} className="icon-btn bg-white ring-1 ring-sandal-200 disabled:opacity-30" aria-label="Previous Ekadashi">
@@ -118,16 +98,15 @@ const EkadashiSection: React.FC = () => {
         </div>
 
         {/* Two simple facts */}
-        <div className="mt-5 grid grid-cols-2 gap-2.5 sm:gap-3">
+        <div className="mt-5 grid grid-cols-1 gap-2.5 sm:gap-3">
           <div className="min-w-0 rounded-2xl bg-white p-3 ring-1 ring-brand-200/70 sm:p-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-brand-600">Fast on</p>
             <p className="mt-1 text-base font-semibold leading-snug text-maroon-900 sm:text-lg">{formatDateKey(current.fastDate, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-            <p className="text-xs text-[#6B5D58]">From sunrise</p>
           </div>
           <div className="min-w-0 rounded-2xl bg-white p-3 ring-1 ring-brand-200 sm:p-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">Break the fast on</p>
             <p className="mt-1 text-base font-semibold leading-snug text-maroon-900 sm:text-lg">{formatDateKey(current.paranaDate, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-            <p className="text-xs font-medium text-brand-700">{breakFastText(current, location.tz)}</p>
+            <p className="text-xs font-medium text-brand-700">{breakFastText()}</p>
           </div>
         </div>
 
@@ -135,13 +114,16 @@ const EkadashiSection: React.FC = () => {
 
         {needsCheck(current) && (
           <p className="mt-3 flex items-start gap-1.5 text-xs text-[#6B5D58]">
-            <Info size={14} className="mt-0.5 shrink-0" /> This date is worked out by the app. Please also check with your local temple.
+            <Info size={14} className="mt-0.5 shrink-0" /> This date is based on astronomical calculation. We recommend confirming it with your local temple.
           </p>
         )}
 
         <div className="mt-5 flex flex-wrap gap-2">
-          <button onClick={() => openStory(current)} className="btn-primary btn-sm">
-            <BookOpen size={15} /> Read the story
+          <button
+            onClick={() => openStory(current)}
+            className="inline-flex h-11 w-full items-center justify-center rounded-full bg-brand-600 px-8 text-[15px] font-semibold tracking-wide text-white shadow-soft transition hover:bg-brand-700 active:scale-[0.98] sm:w-auto"
+          >
+            Read the story
           </button>
           {isBrowsing && (
             <button onClick={() => setSelectedIdx(null)} className="btn-secondary btn-sm">
@@ -176,7 +158,7 @@ const EkadashiSection: React.FC = () => {
                     <span className="min-w-0 flex-1">
                       <span className="block break-words text-[15px] font-semibold leading-snug text-maroon-900">{names(r.slug)}</span>
                       <span className="mt-0.5 block text-xs text-[#6B5D58]">
-                        {formatDateKey(r.fastDate, { weekday: 'long' })} · break the fast {breakFastText(r, location.tz)}
+                        {formatDateKey(r.fastDate, { weekday: 'long' })} · break the fast {breakFastText().toLowerCase()}
                       </span>
                     </span>
                     <span className="shrink-0 whitespace-nowrap rounded-full bg-sandal-100 px-3 py-1 text-xs font-semibold text-maroon-900/65">{whenText(d)}</span>
@@ -187,6 +169,10 @@ const EkadashiSection: React.FC = () => {
           </ul>
         </section>
       )}
+
+      <p className="rounded-2xl bg-sandal-50 px-4 py-3 text-center text-sm text-maroon-900/60 ring-1 ring-sandal-200">
+        Ekadashis after 18 March 2027 will be updated soon.
+      </p>
 
       {/* ===================== How to keep Ekadashi ===================== */}
       <section>
@@ -222,8 +208,6 @@ const EkadashiSection: React.FC = () => {
           })}
         </div>
       </section>
-
-      {pickerOpen && <LocationPicker current={location} onSelect={cal.setLocation} onClose={() => setPickerOpen(false)} />}
     </div>
   );
 };

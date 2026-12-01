@@ -186,10 +186,10 @@ const FestivalsPage: React.FC = () => {
     <div className="inline-grid grid-cols-2 rounded-2xl bg-sandal-200/60 p-1 ring-1 ring-sandal-300/50" role="tablist" aria-label="Calendar">
       {(
         [
-          { id: 'ekadashi', label: 'Ekadashi', Icon: Moon },
-          { id: 'festivals', label: 'Festivals', Icon: Sparkles },
+          { id: 'ekadashi', label: 'Ekadashi' },
+          { id: 'festivals', label: 'Festivals' },
         ] as const
-      ).map(({ id, label, Icon }) => (
+      ).map(({ id, label }) => (
         <button
           key={id}
           role="tab"
@@ -200,7 +200,6 @@ const FestivalsPage: React.FC = () => {
           }`}
           style={{ minHeight: 0 }}
         >
-          <Icon size={15} className={activeTab === id ? 'text-brand-500' : ''} />
           {label}
         </button>
       ))}

@@ -351,8 +351,7 @@ const Dashboard: React.FC = () => {
           </p>
           {nextItem.parana && (
             <p className="mt-2 break-words text-xs text-[#6B5D58]">
-              Break fast: {nextItem.parana.start}
-              {nextItem.parana.end ? ` - ${nextItem.parana.end}` : ''} · {ekadashi.location.name}
+              Break the fast: next day after sunrise
             </p>
           )}
           {nextItem.note && <p className="mt-1.5 line-clamp-1 break-words text-sm text-maroon-900/60">{nextItem.note}</p>}

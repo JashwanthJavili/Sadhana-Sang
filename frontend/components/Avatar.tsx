@@ -22,6 +22,10 @@ const getInitials = (name?: string | null) =>
     .map((p) => p[0]?.toUpperCase())
     .join('') || 'D';
 
+/** Best guess from a devotional name when gender isn't stored (e.g. "… Devi Dasi" is female) */
+export const guessGender = (name?: string | null): 'male' | 'female' =>
+  /(devi|dasi|dasī|mataji|mata|rani|priya devi)/i.test(name || '') ? 'female' : 'male';
+
 /** Devotee avatar — a friendly illustration by gender (initials if gender is unknown). */
 const Avatar: React.FC<AvatarProps> = ({ name, gender, className = 'h-10 w-10', textClassName = 'text-sm' }) => {
   if (name !== undefined || gender) {

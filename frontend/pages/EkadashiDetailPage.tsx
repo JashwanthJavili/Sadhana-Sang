@@ -9,7 +9,6 @@ import {
   Flower2,
   Library,
   Lightbulb,
-  MapPin,
   Quote,
   ScrollText,
   ShieldCheck,
@@ -18,13 +17,15 @@ import {
 } from 'lucide-react';
 import { useEkadashiCalendar } from '../components/ekadashi/useEkadashiCalendar';
 import { ObservanceTimings, StatusBadge, VerificationNote, ekadashiName } from '../components/ekadashi/shared';
-import LocationPicker from '../components/ekadashi/LocationPicker';
 import { formatDateKey } from '../utils/ekadashi/timezone';
 import { RULE_LABELS } from '../utils/ekadashi/calendar';
 import type { SourceRef } from '../utils/ekadashi/types';
 import { isAdmin } from '../services/admin';
 import { PageLoader } from '../components/LoadingScreen';
-import { EKADASHI_LANGS, EKADASHI_UI, localizeEkadashi, useEkadashiLang } from '../utils/ekadashi/i18n';
+import { EKADASHI_UI, localizeEkadashi, useEkadashiLang } from '../utils/ekadashi/i18n';
+
+// Lessons, Prabhupada teachings and references are kept in the data but hidden for now
+const SHOW_EXTRAS = false;
 
 const Section: React.FC<{ icon: React.ReactNode; title: string; children: React.ReactNode; id?: string }> = ({ icon, title, children, id }) => (
   <section id={id} className="scroll-mt-24 rounded-3xl bg-white/90 p-5 shadow-card ring-1 ring-sandal-200 sm:p-7">
@@ -59,14 +60,13 @@ const EkadashiDetailPage: React.FC = () => {
   const navigate = useNavigate();
   const cal = useEkadashiCalendar();
   const { rows, content, location, todayKey, loading } = cal;
-  const [pickerOpen, setPickerOpen] = useState(false);
   const [userIsAdmin, setUserIsAdmin] = useState(false);
   useEffect(() => {
     isAdmin().then(setUserIsAdmin).catch(() => undefined);
   }, []);
 
   const c = content[slug];
-  const [lang, setLang] = useEkadashiLang();
+  const lang = 'en' as ReturnType<typeof useEkadashiLang>[0];
   const t = EKADASHI_UI[lang];
   const dateParam = params.get('date');
 
@@ -117,9 +117,6 @@ const EkadashiDetailPage: React.FC = () => {
         <button onClick={() => navigate('/festivals?tab=ekadashi')} className="btn-ghost btn-sm -ml-2">
           <ArrowLeft size={16} /> Ekadashi calendar
         </button>
-        <button onClick={() => setPickerOpen(true)} className="btn-secondary btn-sm">
-          <MapPin size={14} className="text-brand-600" /> {location.name}
-        </button>
       </div>
 
       {/* Hero */}
@@ -130,20 +127,6 @@ const EkadashiDetailPage: React.FC = () => {
             <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-500 px-3 py-1 text-xs font-semibold text-white">
               {t.ekadashi} · {L.month}
             </span>
-            <div className="inline-flex rounded-xl bg-white/80 p-1 ring-1 ring-amber-200" role="tablist" aria-label="Language">
-              {EKADASHI_LANGS.map((l) => (
-                <button
-                  key={l.id}
-                  role="tab"
-                  aria-selected={lang === l.id}
-                  onClick={() => setLang(l.id)}
-                  className={`h-8 rounded-lg px-3 text-sm font-semibold transition ${lang === l.id ? 'bg-brand-600 text-white shadow-soft' : 'text-maroon-900/60 hover:text-maroon-900'}`}
-                  style={{ minHeight: 0 }}
-                >
-                  {l.label}
-                </button>
-              ))}
-            </div>
           </div>
           <h1 className="mt-4 text-3xl font-bold leading-tight text-maroon-900 sm:text-5xl">{L.name}</h1>
           {L.altNames.length > 0 && (
@@ -155,8 +138,7 @@ const EkadashiDetailPage: React.FC = () => {
           <nav className="-mx-1 mt-4 flex gap-2 overflow-x-auto px-1 py-1" style={{ scrollbarWidth: 'none' }} aria-label="Sections">
             {[
               ['#story', t.story],
-              ['#teachings', t.teachings],
-              ['#references', t.references],
+              ...(SHOW_EXTRAS ? [['#teachings', t.teachings], ['#references', t.references]] : []),
             ].map(([href, label]) => (
               <a
                 key={href}
@@ -176,7 +158,7 @@ const EkadashiDetailPage: React.FC = () => {
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-[15px] font-semibold text-maroon-900">
               <CalendarDays size={17} className="text-brand-600" />
-              {formatDateKey(occurrence.fastDate, { day: 'numeric', month: 'long', year: 'numeric' })} · {location.name}
+              {formatDateKey(occurrence.fastDate, { day: 'numeric', month: 'long', year: 'numeric' })}
             </h2>
             <StatusBadge status={occurrence.status} />
           </div>
@@ -214,26 +196,11 @@ const EkadashiDetailPage: React.FC = () => {
 
       <Section icon={<Flower2 size={18} />} title={t.significance}>
         <p className="text-[15px] leading-relaxed text-maroon-900/80 text-justify hyphens-auto">{L.significance}</p>
-        {L.specialObservance && (
-          <div className="mt-4 rounded-2xl bg-amber-50/70 p-4 ring-1 ring-amber-200/70">
-            <p className="eyebrow mb-1 text-amber-800/70">{t.specialObservance}</p>
-            <p className="text-sm leading-relaxed text-maroon-900/80 text-justify hyphens-auto">{L.specialObservance}</p>
-          </div>
-        )}
       </Section>
 
       <Section id="story" icon={<ScrollText size={18} />} title={t.storyTitle}>
         <p className="mb-5 text-xs leading-relaxed text-[#6B5D58]">
-          {lang === 'en' ? (
-            <>
-              From the <b className="text-maroon-900/75">{c.katha.scripture}</b>. {c.katha.speakers} Retold in summary from the traditional Ekadashi-mahatmya; see the
-              sources below for the full narration.
-            </>
-          ) : (
-            <>
-              {t.storyFrom} <b className="text-maroon-900/75">{L.katha.scripture}</b>. {L.katha.speakers}
-            </>
-          )}
+          Source: <b className="text-maroon-900/75">{c.katha.scripture}</b>.
         </p>
         <div className={`space-y-4 text-[15px] text-maroon-900/85 sm:text-base ${lang === 'en' ? 'leading-[1.85]' : 'leading-[2]'}`}>
           {L.katha.paragraphs.map((p, i) => (
@@ -244,6 +211,7 @@ const EkadashiDetailPage: React.FC = () => {
         </div>
       </Section>
 
+      {SHOW_EXTRAS && (<>
       <Section icon={<Lightbulb size={18} />} title={t.lessons}>
         <ul className="space-y-3">
           {L.lessons.map((l) => (
@@ -306,6 +274,7 @@ const EkadashiDetailPage: React.FC = () => {
         </div>
         )}
       </Section>
+      </>)}
 
       {/* Prev / next */}
       <nav className="grid gap-3 sm:grid-cols-2" aria-label="Previous and next Ekadashi">
@@ -329,7 +298,6 @@ const EkadashiDetailPage: React.FC = () => {
         )}
       </nav>
 
-      {pickerOpen && <LocationPicker current={location} onSelect={cal.setLocation} onClose={() => setPickerOpen(false)} />}
     </article>
   );
 };

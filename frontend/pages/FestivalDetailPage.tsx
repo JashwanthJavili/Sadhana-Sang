@@ -4,11 +4,8 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { db } from '../services/firebase';
 import { contentPath } from '../services/guest';
 import { ref, get } from 'firebase/database';
-import { ArrowLeft, CalendarHeart, Languages, Check, Sparkles } from 'lucide-react';
-import { translateText, SUPPORTED_LANGUAGES } from '../services/translator';
-import SelectField from '../components/SelectField';
+import { ArrowLeft, CalendarHeart, Check, Sparkles } from 'lucide-react';
 import { parseDateKey, daysUntil } from '../utils/date';
-import { useToast } from '../contexts/ToastContext';
 
 interface Festival {
   id: string;
@@ -44,14 +41,9 @@ const Section: React.FC<{ title: string; children: React.ReactNode }> = ({ title
 const FestivalDetailPage: React.FC = () => {
   const { festivalId } = useParams<{ festivalId: string }>();
   const navigate = useNavigate();
-  const toast = useToast();
   const [festival, setFestival] = useState<Festival | null>(null);
   const [loading, setLoading] = useState(true);
-  const [translating, setTranslating] = useState(false);
-  const [selectedLang, setSelectedLang] = useState('');
-  const [showTranslate, setShowTranslate] = useState(false);
-  const [translated, setTranslated] = useState<Translated>({});
-  const isTranslated = Object.keys(translated).length > 0;
+  const translated: Translated = {};
 
   useEffect(() => {
     const load = async () => {
@@ -67,28 +59,6 @@ const FestivalDetailPage: React.FC = () => {
     };
     load();
   }, [festivalId]);
-
-  const handleTranslate = async () => {
-    if (!selectedLang || !festival) return;
-    setTranslating(true);
-    try {
-      const keys: (keyof Translated)[] = ['name', 'shortDescription', 'fullDescription', 'significance'];
-      const out: Translated = {};
-      await Promise.all(
-        keys.map(async (k) => {
-          const text = festival[k];
-          if (text) out[k] = await translateText(text, selectedLang);
-        })
-      );
-      setTranslated(out);
-      setShowTranslate(false);
-    } catch (error) {
-      console.error('Translation error:', error);
-      toast.showError('Could not translate', 'Please try again.');
-    } finally {
-      setTranslating(false);
-    }
-  };
 
   const back = () => navigate('/festivals?tab=festivals');
 
@@ -127,39 +97,6 @@ const FestivalDetailPage: React.FC = () => {
         <h1 className="mt-4 text-3xl font-semibold leading-tight text-maroon-900 sm:text-4xl">{translated.name || festival.name}</h1>
         <p className="mt-3 text-base leading-relaxed text-maroon-900/70 text-justify hyphens-auto">{translated.shortDescription || festival.shortDescription}</p>
 
-        <div className="mt-5 flex flex-wrap items-center gap-2">
-          <button onClick={() => setShowTranslate((s) => !s)} className="btn-secondary btn-sm">
-            <Languages size={15} /> {isTranslated ? 'Change language' : 'Translate'}
-          </button>
-          {isTranslated && (
-            <button
-              onClick={() => {
-                setTranslated({});
-                setSelectedLang('');
-              }}
-              className="text-sm font-semibold text-brand-700 hover:underline"
-              style={{ minHeight: 0 }}
-            >
-              Show original
-            </button>
-          )}
-        </div>
-
-        {showTranslate && (
-          <div className="mt-4 flex flex-wrap items-end gap-2 rounded-2xl bg-white/80 p-3 ring-1 ring-sandal-200 animate-fadeIn">
-            <SelectField label="Language" value={selectedLang} onChange={(e) => setSelectedLang(e.target.value)} wrapperClassName="min-w-[180px] flex-1">
-              <option value="">Choose a language…</option>
-              {SUPPORTED_LANGUAGES.map((lang) => (
-                <option key={lang.code} value={lang.code}>
-                  {lang.name}
-                </option>
-              ))}
-            </SelectField>
-            <button onClick={handleTranslate} disabled={!selectedLang || translating} className="btn-primary h-10 shrink-0 disabled:opacity-40">
-              {translating ? 'Translating…' : 'Translate'}
-            </button>
-          </div>
-        )}
       </header>
 
       {festival.fullDescription && (
