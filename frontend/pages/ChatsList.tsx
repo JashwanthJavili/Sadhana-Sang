@@ -122,9 +122,8 @@ const ChatsList: React.FC = () => {
     <div className="mx-auto w-full max-w-3xl animate-rise-in motion-reduce:animate-none">
       {/* Toolbar + search stay pinned under the app header while the list scrolls */}
       <div className="sticky top-[calc(4rem+env(safe-area-inset-top))] z-20 -mx-4 bg-stone-50/90 px-4 pb-3 pt-1 backdrop-blur-md sm:top-[calc(72px+env(safe-area-inset-top))] sm:-mx-6 sm:px-6">
-        <div className="flex items-center gap-2">
-          {unreadChats > 0 && (
-          <div className="flex min-w-0 flex-1 gap-1 rounded-xl bg-sandal-200/60 p-1 sm:max-w-[16rem]" role="tablist" aria-label="Filter conversations">
+        {unreadChats > 0 && (
+          <div className="flex gap-1 rounded-xl bg-sandal-200/60 p-1 sm:max-w-[16rem]" role="tablist" aria-label="Filter conversations">
             <button role="tab" aria-selected={!unreadOnly} onClick={() => setUnreadOnly(false)} className={seg(!unreadOnly)} style={{ minHeight: 0 }}>
               All
             </button>
@@ -137,8 +136,31 @@ const ChatsList: React.FC = () => {
               )}
             </button>
           </div>
-          )}
-          <div className="flex-1" />
+        )}
+
+        {chats.length > 0 && (
+        <div className={`flex items-center gap-2 ${unreadChats > 0 ? 'mt-2.5' : ''}`}>
+          <label className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-white px-4 shadow-soft ring-1 ring-sandal-200 transition focus-within:ring-2 focus-within:ring-marigold-400">
+              <Search size={17} className="shrink-0 text-maroon-900/40" />
+              <input
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search chats"
+                aria-label="Search chats"
+                className="h-full w-full min-w-0 bg-transparent text-[15px] text-maroon-900 outline-none placeholder:text-maroon-900/40"
+              />
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm('')}
+                  className="-mr-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-maroon-900/45 transition hover:bg-sandal-100 hover:text-maroon-900"
+                  aria-label="Clear search"
+                  style={{ minHeight: 0 }}
+                >
+                  <X size={16} />
+                </button>
+              )}
+            </label>
           <button
             onClick={goToCommunity}
             className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-white px-3.5 text-sm font-semibold text-brand-700 shadow-soft ring-1 ring-sandal-200 transition hover:bg-sandal-50 active:scale-95 motion-reduce:transform-none"
@@ -147,29 +169,6 @@ const ChatsList: React.FC = () => {
             <Users size={17} /> Explore
           </button>
         </div>
-
-        {chats.length > 0 && (
-          <label className="mt-2.5 flex h-11 items-center gap-2.5 rounded-full bg-white px-4 shadow-soft ring-1 ring-sandal-200 transition focus-within:ring-2 focus-within:ring-marigold-400">
-            <Search size={17} className="shrink-0 text-maroon-900/40" />
-            <input
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search chats"
-              aria-label="Search chats"
-              className="h-full w-full min-w-0 bg-transparent text-[15px] text-maroon-900 outline-none placeholder:text-maroon-900/40"
-            />
-            {searchTerm && (
-              <button
-                type="button"
-                onClick={() => setSearchTerm('')}
-                className="-mr-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-maroon-900/45 transition hover:bg-sandal-100 hover:text-maroon-900"
-                aria-label="Clear search"
-                style={{ minHeight: 0 }}
-              >
-                <X size={16} />
-              </button>
-            )}
-          </label>
         )}
       </div>
 

@@ -118,15 +118,15 @@ const EkadashiSection: React.FC = () => {
         </div>
 
         {/* Two simple facts */}
-        <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-2xl bg-white p-4 ring-1 ring-amber-200/70">
+        <div className="mt-5 grid grid-cols-2 gap-2.5 sm:gap-3">
+          <div className="min-w-0 rounded-2xl bg-white p-3 ring-1 ring-brand-200/70 sm:p-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-brand-600">Fast on</p>
-            <p className="mt-1 text-lg font-semibold text-maroon-900">{formatDateKey(current.fastDate, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+            <p className="mt-1 text-base font-semibold leading-snug text-maroon-900 sm:text-lg">{formatDateKey(current.fastDate, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
             <p className="text-xs text-maroon-900/55">From sunrise</p>
           </div>
-          <div className="rounded-2xl bg-white p-4 ring-1 ring-brand-200">
+          <div className="min-w-0 rounded-2xl bg-white p-3 ring-1 ring-brand-200 sm:p-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">Break the fast on</p>
-            <p className="mt-1 text-lg font-semibold text-maroon-900">{formatDateKey(current.paranaDate, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+            <p className="mt-1 text-base font-semibold leading-snug text-maroon-900 sm:text-lg">{formatDateKey(current.paranaDate, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
             <p className="text-xs font-medium text-brand-700">{breakFastText(current, location.tz)}</p>
           </div>
         </div>

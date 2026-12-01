@@ -529,7 +529,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           <div className="grid h-16 grid-cols-4">
             {renderBottomTab('/', 'Home', Home)}
             {renderBottomTab('/chanting', 'Japa', MalaIcon)}
-            {renderBottomTab('/slokas', 'Mantras', BookHeart, isGuest ? ['/slokas'] : ['/slokas', '/festivals', '/festival/', '/ekadashi/'])}
+            {renderBottomTab('/slokas', 'Mantras', BookHeart, isGuest ? ['/slokas'] : ['/slokas'])}
             {isGuest
               ? renderBottomTab('/festivals', 'Calendar', CalendarDays, ['/festivals', '/festival/', '/ekadashi/'])
               : renderBottomTab('/chats', 'Messages', MessageCircle, ['/chats', '/chat/'], unreadCount > 0)}

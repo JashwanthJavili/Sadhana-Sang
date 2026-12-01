@@ -82,7 +82,7 @@ export const ObservanceTimings: React.FC<{ row: DisplayEkadashi; location: Ekada
   const abbrev = tzAbbrev(localMidnight(row.fastDate, tz), tz);
 
   return (
-    <div className={`grid gap-3 ${compact ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
+    <div className={`grid gap-3 ${compact ? 'grid-cols-2' : 'sm:grid-cols-3'}`}>
       <div className="rounded-2xl bg-white/80 p-4 ring-1 ring-sandal-200">
         <p className="eyebrow mb-1.5 flex items-center gap-1.5 text-maroon-900/50">
           <Moon size={13} /> Fasting day
