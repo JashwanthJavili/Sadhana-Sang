@@ -637,8 +637,8 @@ const AdminPanel: React.FC = () => {
         <div className="-mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 py-1 sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0" style={{ scrollbarWidth: 'none' }}>
           {[
             { label: 'Users', value: stats.totalUsers, icon: Users, tone: 'bg-marigold-100 text-brand-700' },
-            { label: 'Active today', value: stats.activeUsers, icon: Activity, tone: 'bg-emerald-100 text-emerald-700' },
-            { label: 'Chats', value: stats.totalChats, icon: MessageSquare, tone: 'bg-sky-100 text-sky-700' },
+            { label: 'Active today', value: stats.activeUsers, icon: Activity, tone: 'bg-brand-100 text-brand-700' },
+            { label: 'Chats', value: stats.totalChats, icon: MessageSquare, tone: 'bg-brand-100 text-brand-700' },
             { label: 'Questions', value: stats.totalQuestions, icon: HelpCircle, tone: 'bg-amber-100 text-amber-700' },
             { label: 'Answers', value: stats.totalAnswers, icon: MessageCircle, tone: 'bg-rose-100 text-rose-700' },
           ].map((s) => (
@@ -716,8 +716,8 @@ const AdminPanel: React.FC = () => {
                         </span>
                         <span className="block break-all text-xs text-maroon-900/55">{u.email}</span>
                         {subtitle && <span className="mt-0.5 block break-words text-xs text-maroon-900/60">{subtitle}</span>}
-                        <span className={`mt-1 block text-[11px] font-medium ${online ? 'text-emerald-600' : 'text-maroon-900/40'}`}>
-                          {online && <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-emerald-500 align-middle" />}
+                        <span className={`mt-1 block text-[11px] font-medium ${online ? 'text-brand-600' : 'text-maroon-900/40'}`}>
+                          {online && <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-brand-500 align-middle" />}
                           Active {fmtAgo(u.lastActive).toLowerCase()}
                         </span>
                       </span>
@@ -946,7 +946,7 @@ const AdminPanel: React.FC = () => {
                     <span className="text-xs text-maroon-900/50">of {FREE_TIER_MB} MB free tier</span>
                   </div>
                   <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-sandal-200">
-                    <div className={`h-full rounded-full transition-all ${usage.percent > 80 ? 'bg-red-500' : usage.percent > 50 ? 'bg-yellow-500' : 'bg-emerald-500'}`} style={{ width: `${Math.max(Math.min(usage.percent, 100), 1)}%` }} />
+                    <div className={`h-full rounded-full transition-all ${usage.percent > 80 ? 'bg-red-500' : usage.percent > 50 ? 'bg-yellow-500' : 'bg-brand-500'}`} style={{ width: `${Math.max(Math.min(usage.percent, 100), 1)}%` }} />
                   </div>
                   <p className="mt-1.5 text-xs text-maroon-900/50">{usage.percent}% used (users, questions and chats)</p>
                 </div>
@@ -974,7 +974,7 @@ const AdminPanel: React.FC = () => {
               onClick={runMigration}
               disabled={migration === 'running'}
               className={`mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold text-white transition ${
-                migration === 'success' ? 'bg-emerald-500' : migration === 'error' ? 'bg-red-500' : 'bg-brand-600 hover:bg-brand-700'
+                migration === 'success' ? 'bg-brand-500' : migration === 'error' ? 'bg-red-500' : 'bg-brand-600 hover:bg-brand-700'
               } disabled:opacity-70`}
               style={{ minHeight: 0 }}
             >

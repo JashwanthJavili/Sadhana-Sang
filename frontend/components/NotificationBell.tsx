@@ -22,11 +22,11 @@ const timeAgo = (ts: number) => {
 };
 
 const iconFor = (n: UserNotification) => {
-  if (n.type === 'connection_request') return { Icon: UserPlus, tone: 'bg-sky-50 text-sky-600' };
+  if (n.type === 'connection_request') return { Icon: UserPlus, tone: 'bg-brand-50 text-brand-600' };
   if (n.type === 'broadcast') return { Icon: Megaphone, tone: 'bg-brand-50 text-brand-600' };
-  if (n.type.endsWith('approved')) return { Icon: CheckCircle2, tone: 'bg-emerald-50 text-emerald-600' };
+  if (n.type.endsWith('approved')) return { Icon: CheckCircle2, tone: 'bg-brand-50 text-brand-600' };
   if (n.type.endsWith('rejected')) return { Icon: XCircle, tone: 'bg-rose-50 text-rose-600' };
-  if (n.type.includes('festival')) return { Icon: CalendarDays, tone: 'bg-indigo-50 text-indigo-600' };
+  if (n.type.includes('festival')) return { Icon: CalendarDays, tone: 'bg-brand-50 text-brand-600' };
   return { Icon: Music2, tone: 'bg-violet-50 text-violet-600' };
 };
 

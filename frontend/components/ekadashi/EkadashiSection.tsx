@@ -124,10 +124,10 @@ const EkadashiSection: React.FC = () => {
             <p className="mt-1 text-lg font-semibold text-maroon-900">{formatDateKey(current.fastDate, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
             <p className="text-xs text-maroon-900/55">From sunrise</p>
           </div>
-          <div className="rounded-2xl bg-white p-4 ring-1 ring-emerald-200">
-            <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">Break the fast on</p>
+          <div className="rounded-2xl bg-white p-4 ring-1 ring-brand-200">
+            <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">Break the fast on</p>
             <p className="mt-1 text-lg font-semibold text-maroon-900">{formatDateKey(current.paranaDate, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-            <p className="text-xs font-medium text-emerald-700">{breakFastText(current, location.tz)}</p>
+            <p className="text-xs font-medium text-brand-700">{breakFastText(current, location.tz)}</p>
           </div>
         </div>
 
@@ -208,7 +208,7 @@ const EkadashiSection: React.FC = () => {
                     <ul className="space-y-2.5 border-t border-sandal-200/70 px-4 pb-4 pt-3.5">
                       {g.points.map((p) => (
                         <li key={p} className="flex gap-2.5 text-sm leading-relaxed text-maroon-900/75">
-                          <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200">
+                          <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-200">
                             <Check size={12} strokeWidth={3} />
                           </span>
                           {p}

@@ -855,8 +855,8 @@ const Settings: React.FC = () => {
       {!isGuest && (
         <Section title="Privacy & safety">
           {settings.gender === 'female' && (
-            <p className="flex items-start gap-2 bg-emerald-50/70 px-4 py-3 text-xs leading-relaxed text-emerald-900/80">
-              <ShieldAlert size={15} className="mt-0.5 shrink-0 text-emerald-600" />
+            <p className="flex items-start gap-2 bg-brand-50/70 px-4 py-3 text-xs leading-relaxed text-brand-900/80">
+              <ShieldAlert size={15} className="mt-0.5 shrink-0 text-brand-600" />
               Mataji, your journal, sadhana and email are never visible to anyone. Below you choose what devotees can see and who can reach you.
             </p>
           )}

@@ -71,10 +71,10 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, [showToast]);
 
   const toastConfig = {
-    success: { icon: CheckCircle, tone: 'text-emerald-400' },
+    success: { icon: CheckCircle, tone: 'text-brand-400' },
     error: { icon: XCircle, tone: 'text-rose-400' },
     warning: { icon: AlertTriangle, tone: 'text-amber-300' },
-    info: { icon: Info, tone: 'text-sky-300' },
+    info: { icon: Info, tone: 'text-brand-300' },
   };
 
   return (

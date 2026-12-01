@@ -34,9 +34,9 @@ const moodIcons: Record<Mood, LucideIcon> = {
 };
 
 const moodTint: Record<Mood, string> = {
-  peaceful: 'bg-emerald-50 text-emerald-700',
+  peaceful: 'bg-brand-50 text-brand-700',
   joyful: 'bg-amber-100 text-amber-700',
-  contemplative: 'bg-sky-50 text-sky-700',
+  contemplative: 'bg-brand-50 text-brand-700',
   struggling: 'bg-stone-100 text-stone-600',
   grateful: 'bg-rose-50 text-rose-700',
 };

@@ -290,7 +290,7 @@ const EkadashiDetailPage: React.FC = () => {
           ))}
         </ul>
         <div className="mt-5 flex items-start gap-2 rounded-2xl bg-stone-50 p-3 text-xs leading-relaxed text-stone-600 ring-1 ring-stone-200">
-          {c.status === 'verified' ? <ShieldCheck size={15} className="mt-0.5 shrink-0 text-emerald-600" /> : <AlertTriangle size={15} className="mt-0.5 shrink-0 text-amber-600" />}
+          {c.status === 'verified' ? <ShieldCheck size={15} className="mt-0.5 shrink-0 text-brand-600" /> : <AlertTriangle size={15} className="mt-0.5 shrink-0 text-amber-600" />}
           <span>
             {c.status === 'verified'
               ? `Content reviewed and verified${c.verifiedBy ? ' by an administrator' : ''}${c.verifiedAt ? ` on ${new Date(c.verifiedAt).toLocaleDateString()}` : ''}.`

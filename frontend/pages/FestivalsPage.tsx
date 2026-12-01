@@ -382,7 +382,7 @@ const FestivalsPage: React.FC = () => {
                       <span className="text-sm font-semibold text-maroon-900">{r.name}</span>
                       <span
                         className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                          r.status === 'pending' ? 'bg-amber-100 text-amber-800' : r.status === 'approved' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'
+                          r.status === 'pending' ? 'bg-amber-100 text-amber-800' : r.status === 'approved' ? 'bg-brand-100 text-brand-800' : 'bg-rose-100 text-rose-700'
                         }`}
                       >
                         {r.status === 'pending' ? 'Waiting' : r.status === 'approved' ? 'Added' : 'Not added'}

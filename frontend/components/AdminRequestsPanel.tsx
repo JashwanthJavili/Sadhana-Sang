@@ -17,7 +17,7 @@ type Status = 'pending' | 'approved' | 'rejected' | 'all';
 
 const STATUS_STYLE: Record<string, string> = {
   pending: 'bg-amber-100 text-amber-800',
-  approved: 'bg-emerald-100 text-emerald-800',
+  approved: 'bg-brand-100 text-brand-800',
   rejected: 'bg-rose-100 text-rose-800',
 };
 
@@ -64,9 +64,9 @@ const RequestCard: React.FC<CardProps> = ({ title, meta, status, open, onToggle,
         <div className="space-y-3 border-t border-sandal-200/70 px-4 pb-4 pt-3">
           {children}
           {comment && (
-            <div className="rounded-xl bg-sky-50 px-3 py-2.5 ring-1 ring-sky-100">
-              <p className="text-xs font-semibold text-sky-900">Admin note{reviewedBy ? ` · ${reviewedBy}` : ''}</p>
-              <p className="mt-0.5 whitespace-pre-line break-words text-sm text-sky-800">{comment}</p>
+            <div className="rounded-xl bg-brand-50 px-3 py-2.5 ring-1 ring-brand-100">
+              <p className="text-xs font-semibold text-brand-900">Admin note{reviewedBy ? ` · ${reviewedBy}` : ''}</p>
+              <p className="mt-0.5 whitespace-pre-line break-words text-sm text-brand-800">{comment}</p>
             </div>
           )}
           {review}

@@ -390,7 +390,7 @@ function AppContent() {
               <ul className="space-y-2.5">
                 {versionInfo.latestFeatures.map((feature: string, idx: number) => (
                   <li key={idx} className="flex items-start gap-3 text-sm text-stone-700">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-[11px] font-bold text-emerald-600">✓</span>
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-50 text-[11px] font-bold text-brand-600">✓</span>
                     <span>{feature}</span>
                   </li>
                 ))}

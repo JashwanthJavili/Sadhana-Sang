@@ -154,7 +154,7 @@ const QuestionsPage: React.FC = () => {
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     {answered ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2.5 py-0.5 text-[11px] font-semibold text-brand-700">
                         <CheckCircle2 size={12} /> Answered
                       </span>
                     ) : (

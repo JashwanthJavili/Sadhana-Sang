@@ -181,7 +181,7 @@ const SlokasLibrary: React.FC = () => {
         : r.publishedId
           ? slokas.some((x) => x.id === r.publishedId)
           : slokas.some((x) => x.title === r.title && x.addedBy === r.requesterId);
-    return live ? { label: 'Added', cls: 'bg-emerald-100 text-emerald-800' } : { label: 'Removed', cls: 'bg-stone-100 text-stone-600' };
+    return live ? { label: 'Added', cls: 'bg-brand-100 text-brand-800' } : { label: 'Removed', cls: 'bg-stone-100 text-stone-600' };
   };
 
   const textIn = (s: Sloka, lang: Lang) =>
@@ -447,7 +447,7 @@ const SlokasLibrary: React.FC = () => {
             </button>
             {!v.missing && (
               <button onClick={() => copy(s)} className={`${chip} w-9 !px-0 bg-white text-maroon-800/70 ring-sandal-200 hover:bg-sandal-100`} aria-label="Copy" title="Copy" style={{ minHeight: 0 }}>
-                {copied === s.id ? <Check size={15} className="text-emerald-600" /> : <Copy size={15} />}
+                {copied === s.id ? <Check size={15} className="text-brand-600" /> : <Copy size={15} />}
               </button>
             )}
           </div>

@@ -119,9 +119,9 @@ export default function FestivalRequestForm({ onClose }: FestivalRequestFormProp
         {/* Form */}
         <form onSubmit={handleSubmit} className="p-6 space-y-5">
           {/* Info Banner */}
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex gap-3">
-            <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-            <p className="text-sm text-blue-800">
+          <div className="bg-brand-50 border border-brand-200 rounded-lg p-4 flex gap-3">
+            <Info className="w-5 h-5 text-brand-600 flex-shrink-0 mt-0.5" />
+            <p className="text-sm text-brand-800">
               🙏 Dear Mataji/Prabhuji, kindly share the festival details here. For the best devotional experience, we will verify and approve it with care. Thank you for your patience and contribution to our spiritual community! Hare Krishna 🌺
             </p>
           </div>

@@ -149,7 +149,7 @@ const PracticeEditor: React.FC<Props> = ({ row, dateKey, metrics: m, onSet, onCl
       <div className="grid grid-cols-2 gap-3">
         {(
           [
-            { val: 'yes', text: 'Attended', on: 'bg-emerald-500 text-white ring-emerald-500' },
+            { val: 'yes', text: 'Attended', on: 'bg-brand-500 text-white ring-brand-500' },
             { val: 'no', text: 'Missed', on: 'bg-rose-400 text-white ring-rose-400' },
           ] as const
         ).map((o) => (

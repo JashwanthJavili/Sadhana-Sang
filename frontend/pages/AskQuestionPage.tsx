@@ -75,7 +75,7 @@ const AskQuestionPage: React.FC = () => {
 
         <div className="space-y-5 px-5 py-5 sm:px-7">
           {isGuest && (
-            <div className="flex items-center gap-2.5 rounded-xl bg-sky-50 px-3.5 py-2.5 text-sm text-sky-900 ring-1 ring-sky-100">
+            <div className="flex items-center gap-2.5 rounded-xl bg-brand-50 px-3.5 py-2.5 text-sm text-brand-900 ring-1 ring-brand-100">
               <UserRound size={16} className="shrink-0" />
               <span>
                 You will be posted as <b>{getGuestName()}</b>

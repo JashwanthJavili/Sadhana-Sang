@@ -207,7 +207,7 @@ const Login: React.FC = () => {
                 </div>
               )}
               {notice && (
-                <div className="flex animate-fadeIn items-start gap-2 rounded-xl bg-emerald-50 px-3.5 py-3 text-sm text-emerald-800 ring-1 ring-emerald-200">
+                <div className="flex animate-fadeIn items-start gap-2 rounded-xl bg-brand-50 px-3.5 py-3 text-sm text-brand-800 ring-1 ring-brand-200">
                   <CheckCircle2 size={16} className="mt-0.5 shrink-0" /> <span>{notice}</span>
                 </div>
               )}

@@ -300,12 +300,12 @@ const ChatWindow: React.FC = () => {
                 <Avatar gender={otherUser.gender} name={otherUser.userName} className="h-full w-full" />
               </span>
               {otherUser.showLastSeen !== false && (
-                <span className={`absolute -bottom-px -right-px h-3 w-3 rounded-full ring-2 ring-white ${otherUser.isOnline ? 'bg-emerald-500' : 'bg-stone-300'}`} />
+                <span className={`absolute -bottom-px -right-px h-3 w-3 rounded-full ring-2 ring-white ${otherUser.isOnline ? 'bg-brand-500' : 'bg-stone-300'}`} />
               )}
             </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[15.5px] font-semibold leading-5 text-maroon-900">{otherUser.userName || 'Devotee'}</span>
-              <span className={`block truncate text-[12px] leading-4 ${isOtherUserTyping ? 'font-medium text-brand-600' : otherUser.isOnline ? 'font-medium text-emerald-600' : 'text-maroon-900/50'}`}>
+              <span className={`block truncate text-[12px] leading-4 ${isOtherUserTyping ? 'font-medium text-brand-600' : otherUser.isOnline ? 'font-medium text-brand-600' : 'text-maroon-900/50'}`}>
                 {isOtherUserTyping ? 'typing…' : otherUser.showLastSeen === false ? '\u00a0' : otherUser.isOnline ? 'Online' : 'Offline'}
               </span>
             </span>
@@ -397,7 +397,7 @@ const ChatWindow: React.FC = () => {
                         <span>{new Date(message.timestamp).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}</span>
                         {own &&
                           (message.read ? (
-                            <CheckCheck size={15} strokeWidth={2.4} className="text-sky-600" aria-label="Seen" />
+                            <CheckCheck size={15} strokeWidth={2.4} className="text-brand-600" aria-label="Seen" />
                           ) : (
                             <Check size={15} strokeWidth={2.4} className="text-maroon-900/40" aria-label="Sent" />
                           ))}

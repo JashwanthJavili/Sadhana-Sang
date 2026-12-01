@@ -278,7 +278,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                 }
                 window.location.reload();
               }}
-              className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-100 active:scale-[0.98]"
+              className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-xl border border-brand-200 bg-brand-50 text-sm font-semibold text-brand-800 transition hover:bg-brand-100 active:scale-[0.98]"
             >
               Refresh
             </button>

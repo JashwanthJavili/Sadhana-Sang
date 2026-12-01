@@ -214,7 +214,7 @@ const About: React.FC = () => {
             { icon: Smartphone, text: 'Your planner, journal and japa are visible only to you.' },
           ].map(({ icon: Icon, text }) => (
             <p key={text} className="flex items-start gap-3 text-sm text-maroon-900/75">
-              <Icon size={17} className="mt-0.5 shrink-0 text-emerald-600" />
+              <Icon size={17} className="mt-0.5 shrink-0 text-brand-600" />
               {text}
             </p>
           ))}

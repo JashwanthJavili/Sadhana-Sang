@@ -113,7 +113,7 @@ const FeedbackViewer: React.FC = () => {
     switch (status) {
       case 'new': return <AlertCircle className="w-4 h-4 text-brand-600" />;
       case 'reviewed': return <Clock className="w-4 h-4 text-marigold-600" />;
-      case 'resolved': return <CheckCircle className="w-4 h-4 text-green-600" />;
+      case 'resolved': return <CheckCircle className="w-4 h-4 text-brand-600" />;
       default: return null;
     }
   };

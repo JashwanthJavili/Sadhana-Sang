@@ -42,7 +42,7 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({ otherUserName, isOpen
   if (!isOpen) return null;
 
   const items = [
-    { id: 'export', label: 'Save chat as a file', Icon: Download, tone: 'text-emerald-600', run: () => (onExportChat(), onClose()) },
+    { id: 'export', label: 'Save chat as a file', Icon: Download, tone: 'text-brand-600', run: () => (onExportChat(), onClose()) },
     { id: 'clear', label: 'Clear messages', Icon: Eraser, tone: 'text-amber-600', run: () => setConfirm('clear') },
     { id: 'remove', label: 'Remove connection', Icon: UserX, tone: 'text-rose-600', run: () => setConfirm('remove') },
     ...(onBlock ? [{ id: 'block', label: 'Block & report', Icon: ShieldBan, tone: 'text-rose-600', run: () => setConfirm('block') }] : []),

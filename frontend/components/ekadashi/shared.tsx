@@ -32,13 +32,13 @@ export const paranaEndMs = (row: DisplayEkadashi, tz: string): number => {
 const STATUS_META: Record<DisplayStatus, { label: string; cls: string; icon: React.ReactNode; help: string }> = {
   verified: {
     label: 'Checked',
-    cls: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
+    cls: 'bg-brand-50 text-brand-700 ring-brand-200',
     icon: <ShieldCheck size={13} />,
     help: 'Checked against the temple calendar for this city.',
   },
   source_imported: {
     label: 'From temple calendar',
-    cls: 'bg-sky-50 text-sky-700 ring-sky-200',
+    cls: 'bg-brand-50 text-brand-700 ring-brand-200',
     icon: <FileText size={13} />,
     help: 'Taken from a published temple calendar.',
   },
@@ -135,7 +135,7 @@ export const ObservanceTimings: React.FC<{ row: DisplayEkadashi; location: Ekada
         <p className="font-semibold text-maroon-900">{formatDateKey(row.paranaDate, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
         {p ? (
           <>
-            <p className="mt-1 text-sm font-semibold text-emerald-700">
+            <p className="mt-1 text-sm font-semibold text-brand-700">
               {p.end ? `${p.start} – ${p.end}` : `Any time after ${p.start}`} <span className="font-normal text-maroon-900/45">{abbrev}</span>
             </p>
             

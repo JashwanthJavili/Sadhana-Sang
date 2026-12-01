@@ -415,11 +415,11 @@ const Community: React.FC = () => {
             onClick={() => setFilters({ ...filters, onlineOnly: !filters.onlineOnly })}
             aria-pressed={filters.onlineOnly}
             className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold shadow-soft ring-1 transition-colors ${
-              filters.onlineOnly ? 'bg-emerald-50 text-emerald-800 ring-emerald-300' : 'bg-white text-maroon-800 ring-sandal-200 hover:bg-sandal-50'
+              filters.onlineOnly ? 'bg-brand-50 text-brand-800 ring-brand-300' : 'bg-white text-maroon-800 ring-sandal-200 hover:bg-sandal-50'
             }`}
             style={{ minHeight: 0 }}
           >
-            <span className={`h-2 w-2 rounded-full ${filters.onlineOnly ? 'bg-emerald-500' : 'bg-emerald-500/70'}`} />
+            <span className={`h-2 w-2 rounded-full ${filters.onlineOnly ? 'bg-brand-500' : 'bg-brand-500/70'}`} />
             Online
             {onlineCount > 0 && <span className="text-xs font-medium opacity-60">{onlineCount}</span>}
           </button>
@@ -475,13 +475,13 @@ const Community: React.FC = () => {
                     <div className="relative shrink-0">
                       <Avatar gender={profile.gender} name={profile.userName} className="h-11 w-11" textClassName="text-sm" />
                       {canSeeStatus(profile) && profile.isOnline && (
-                        <span className="absolute -bottom-px -right-px h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-white" />
+                        <span className="absolute -bottom-px -right-px h-3 w-3 rounded-full bg-brand-500 ring-2 ring-white" />
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
                       <h3 className="truncate text-[15px] font-semibold leading-tight text-maroon-900">{profile.userName || 'Devotee'}</h3>
                       {canSeeStatus(profile) ? (
-                        <p className={`mt-0.5 truncate text-xs leading-tight ${profile.isOnline ? 'font-medium text-emerald-700' : 'text-maroon-900/50'}`}>
+                        <p className={`mt-0.5 truncate text-xs leading-tight ${profile.isOnline ? 'font-medium text-brand-700' : 'text-maroon-900/50'}`}>
                           {profile.isOnline ? 'Online now' : profile.lastSeen ? `Active ${getTimeAgo(profile.lastSeen)}` : 'Connected'}
                         </p>
                       ) : (

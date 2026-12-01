@@ -55,12 +55,12 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({ profile, isOpen, on
               <Avatar gender={profile.gender} name={profile.userName} className="h-full w-full" />
             </span>
             {showStatus && profile.showLastSeen !== false && (
-              <span className={`absolute bottom-1 right-1 h-5 w-5 rounded-full ring-4 ring-white ${profile.isOnline ? 'bg-emerald-500' : 'bg-stone-300'}`} />
+              <span className={`absolute bottom-1 right-1 h-5 w-5 rounded-full ring-4 ring-white ${profile.isOnline ? 'bg-brand-500' : 'bg-stone-300'}`} />
             )}
           </div>
           <h3 className="mt-3 break-words text-xl font-semibold text-maroon-900">{profile.userName || 'Devotee'}</h3>
           {showStatus && profile.showLastSeen !== false && (
-            <p className={`mt-0.5 text-sm font-medium ${profile.isOnline ? 'text-emerald-600' : 'text-maroon-900/45'}`}>
+            <p className={`mt-0.5 text-sm font-medium ${profile.isOnline ? 'text-brand-600' : 'text-maroon-900/45'}`}>
               {profile.isOnline ? 'Online now' : `Last seen ${timeAgo(profile.lastSeen)}`}
             </p>
           )}

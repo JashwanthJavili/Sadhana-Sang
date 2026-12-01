@@ -456,8 +456,8 @@ const DatesAdmin: React.FC = () => {
       {/* Summary */}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         {[
-          { n: stats.verified, label: 'Verified', bar: 'bg-emerald-500', num: 'text-emerald-700' },
-          { n: stats.imported, label: 'Review pending', bar: 'bg-sky-500', num: 'text-sky-700' },
+          { n: stats.verified, label: 'Verified', bar: 'bg-brand-500', num: 'text-brand-700' },
+          { n: stats.imported, label: 'Review pending', bar: 'bg-brand-500', num: 'text-brand-700' },
           { n: stats.calculated, label: 'Calculated only', bar: 'bg-amber-500', num: 'text-amber-700' },
           { n: stats.issues, label: 'Discrepancies', bar: 'bg-red-500', num: 'text-red-700' },
         ].map((s) => (
@@ -470,16 +470,16 @@ const DatesAdmin: React.FC = () => {
       </div>
 
       {stats.imported > 0 && (
-        <div className="flex flex-col gap-3 rounded-2xl bg-emerald-50 p-4 ring-1 ring-emerald-200 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-3 rounded-2xl bg-brand-50 p-4 ring-1 ring-brand-200 sm:flex-row sm:items-center">
           <div className="flex min-w-0 flex-1 items-start gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-600 ring-1 ring-emerald-200">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-brand-600 ring-1 ring-brand-200">
               <ShieldCheck size={18} />
             </span>
-            <p className="text-sm text-emerald-900">
+            <p className="text-sm text-brand-900">
               <b>{stats.imported} official records</b> are waiting for review. Those that agree with the calculation can be verified in one go.
             </p>
           </div>
-          <button className={`${btnBase} bg-emerald-600 text-white hover:bg-emerald-700`} style={{ minHeight: 0 }} onClick={verifyAllMatching} disabled={busy}>
+          <button className={`${btnBase} bg-brand-600 text-white hover:bg-brand-700`} style={{ minHeight: 0 }} onClick={verifyAllMatching} disabled={busy}>
             Verify all matching…
           </button>
         </div>
@@ -519,7 +519,7 @@ const DatesAdmin: React.FC = () => {
                 </div>
                 {r.record && (
                   <span
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${r.discrepancies.length ? 'bg-red-50 text-red-600 ring-1 ring-red-200' : 'bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200'}`}
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${r.discrepancies.length ? 'bg-red-50 text-red-600 ring-1 ring-red-200' : 'bg-brand-50 text-brand-600 ring-1 ring-brand-200'}`}
                     title={r.discrepancies.length ? 'Official record differs from the calculation' : 'Official record matches the calculation'}
                   >
                     {r.discrepancies.length ? <AlertTriangle size={15} /> : <Check size={16} />}
@@ -583,7 +583,7 @@ const DatesAdmin: React.FC = () => {
 
               <div className="flex flex-wrap items-center gap-1.5 border-t border-sandal-200/70 bg-sandal-50/50 px-3 py-2.5">
                 {r.record && r.status !== 'verified' && (
-                  <button className={`${actBtn} text-emerald-700 hover:bg-emerald-50`} style={{ minHeight: 0 }} disabled={busy} onClick={() => setStatus(r, 'verified')}>
+                  <button className={`${actBtn} text-brand-700 hover:bg-brand-50`} style={{ minHeight: 0 }} disabled={busy} onClick={() => setStatus(r, 'verified')}>
                     <CheckCircle2 size={15} /> Verify
                   </button>
                 )}
@@ -718,7 +718,7 @@ const ContentEditor: React.FC<{ initial: EkadashiContent; onSaved: () => void }>
         </div>
         <span
           className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset ${
-            c.status === 'verified' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-amber-50 text-amber-800 ring-amber-200'
+            c.status === 'verified' ? 'bg-brand-50 text-brand-700 ring-brand-200' : 'bg-amber-50 text-amber-800 ring-amber-200'
           }`}
         >
           {c.status === 'verified' ? <ShieldCheck size={12} /> : <AlertTriangle size={12} />}
@@ -834,8 +834,8 @@ const ContentEditor: React.FC<{ initial: EkadashiContent; onSaved: () => void }>
         <input className={inputCls} value={c.reviewNote || ''} onChange={(e) => set('reviewNote', e.target.value || undefined)} />
       </label>
 
-      <div className="space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4">
-        <label className="flex items-start gap-2 text-sm text-emerald-900">
+      <div className="space-y-3 rounded-2xl border border-brand-200 bg-brand-50/60 p-4">
+        <label className="flex items-start gap-2 text-sm text-brand-900">
           <input type="checkbox" className="mt-1" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
           I have checked this story, the references and Srila Prabhupada’s teachings against the cited sources, and nothing is fabricated.
         </label>
@@ -897,7 +897,7 @@ const ContentAdmin: React.FC = () => {
             </p>
           </div>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-sandal-200">
-            <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${list.length ? (verified / list.length) * 100 : 0}%` }} />
+            <div className="h-full rounded-full bg-brand-500 transition-all" style={{ width: `${list.length ? (verified / list.length) * 100 : 0}%` }} />
           </div>
         </div>
         <div className="max-h-60 space-y-0.5 overflow-y-auto pr-0.5 lg:max-h-[62vh]">
@@ -912,7 +912,7 @@ const ContentAdmin: React.FC = () => {
             >
               <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${slug === c.slug ? 'bg-brand-600 text-white' : 'bg-sandal-100 text-maroon-900/50'}`}>{i + 1}</span>
               <span className="min-w-0 flex-1 break-words leading-tight">{c.name}</span>
-              {c.status === 'verified' ? <ShieldCheck size={15} className="shrink-0 text-emerald-600" /> : <span className="h-2 w-2 shrink-0 rounded-full bg-amber-400" title="Not verified yet" />}
+              {c.status === 'verified' ? <ShieldCheck size={15} className="shrink-0 text-brand-600" /> : <span className="h-2 w-2 shrink-0 rounded-full bg-amber-400" title="Not verified yet" />}
             </button>
           ))}
         </div>

@@ -281,10 +281,10 @@ const QuestionDetailPage: React.FC = () => {
               return (
                 <li
                   key={answer.id}
-                  className={`rounded-2xl bg-white p-4 shadow-soft transition sm:p-5 ${answer.isAccepted ? 'bg-emerald-50/40 ring-2 ring-emerald-300' : 'ring-1 ring-sandal-200'}`}
+                  className={`rounded-2xl bg-white p-4 shadow-soft transition sm:p-5 ${answer.isAccepted ? 'bg-brand-50/40 ring-2 ring-brand-300' : 'ring-1 ring-sandal-200'}`}
                 >
                   {answer.isAccepted && (
-                    <span className="mb-3 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                    <span className="mb-3 inline-flex items-center gap-1 rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700">
                       <CheckCircle2 size={14} /> Chosen as best answer
                     </span>
                   )}
@@ -321,7 +321,7 @@ const QuestionDetailPage: React.FC = () => {
                     {isOwner && !answer.isAccepted && (
                       <button
                         onClick={() => handleAcceptAnswer(answer.id)}
-                        className="inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200 transition hover:bg-emerald-50"
+                        className="inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-brand-700 ring-1 ring-brand-200 transition hover:bg-brand-50"
                       >
                         <CheckCircle2 size={14} /> Mark as best
                       </button>

@@ -77,7 +77,7 @@ const DayRing: React.FC<{ count: number; label: string | number; size?: number; 
           strokeLinecap="round"
           strokeDasharray={c}
           strokeDashoffset={c * (1 - pct)}
-          className={`transition-[stroke-dashoffset] duration-500 ${done ? 'stroke-emerald-500' : 'stroke-amber-500'}`}
+          className={`transition-[stroke-dashoffset] duration-500 ${done ? 'stroke-brand-500' : 'stroke-amber-500'}`}
         />
       </svg>
       <span
@@ -85,7 +85,7 @@ const DayRing: React.FC<{ count: number; label: string | number; size?: number; 
           active ? 'text-maroon-900' : today ? 'text-brand-700' : 'text-maroon-900'
         }`}
       >
-        {done ? <Check size={16} strokeWidth={3} className='text-emerald-600' /> : label}
+        {done ? <Check size={16} strokeWidth={3} className='text-brand-600' /> : label}
       </span>
     </span>
   );
@@ -316,7 +316,7 @@ const WeeklyCard: React.FC<Props> = ({ anchorDate, onAnchorChange }) => {
       idle: { icon: <CheckCircle2 size={15} />, text: 'Auto-saves', cls: 'text-maroon-900/45' },
       pending: { icon: <Loader2 size={15} className="animate-spin" />, text: 'Saving…', cls: 'text-maroon-900/55' },
       saving: { icon: <Loader2 size={15} className="animate-spin" />, text: 'Saving…', cls: 'text-maroon-900/55' },
-      saved: { icon: <CheckCircle2 size={15} />, text: 'Saved', cls: 'text-emerald-700' },
+      saved: { icon: <CheckCircle2 size={15} />, text: 'Saved', cls: 'text-brand-700' },
       error: { icon: <AlertCircle size={15} />, text: 'Not saved — retry', cls: 'text-rose-700' },
     };
     const s = map[saveState];
@@ -342,7 +342,7 @@ const WeeklyCard: React.FC<Props> = ({ anchorDate, onAnchorChange }) => {
     const tone =
       row.kind === 'yesno' && filled
         ? m.classAttended === 'yes'
-          ? 'bg-emerald-50 text-emerald-800 ring-emerald-200'
+          ? 'bg-brand-50 text-brand-800 ring-brand-200'
           : 'bg-rose-50 text-rose-700 ring-rose-200'
         : row.kind === 'rounds' && filled && goal > 0 && (Number(m.chantingRounds) || 0) >= goal
           ? 'bg-gradient-to-br from-marigold-400/25 to-brand-500/15 text-maroon-900 ring-marigold-400/50'
@@ -432,7 +432,7 @@ const WeeklyCard: React.FC<Props> = ({ anchorDate, onAnchorChange }) => {
                     onChange={(e) => setProfileField(f.key, e.target.value)}
                     placeholder={f.ph}
                     inputMode={f.mode as 'text' | 'tel'}
-                    className="h-11 w-full rounded-xl border border-sandal-300/80 bg-white px-3.5 text-sm font-medium text-maroon-900 placeholder:font-normal placeholder:text-maroon-900/30 transition focus:border-emerald-400 focus:outline-none focus:ring-4 focus:ring-emerald-400/15"
+                    className="h-11 w-full rounded-xl border border-sandal-300/80 bg-white px-3.5 text-sm font-medium text-maroon-900 placeholder:font-normal placeholder:text-maroon-900/30 transition focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-400/15"
                   />
                 </label>
               ))}
@@ -517,7 +517,7 @@ const WeeklyCard: React.FC<Props> = ({ anchorDate, onAnchorChange }) => {
                   <span className={`text-[10px] font-semibold uppercase tracking-wide ${active || isToday ? 'text-brand-700' : 'text-maroon-900/45'}`}>{WEEKDAYS[i].slice(0, 3)}</span>
                   <span className={`text-base font-semibold tabular-nums leading-none ${active ? 'text-maroon-900' : 'text-maroon-900/80'}`}>{parseDateKey(d).getDate()}</span>
                   <span className="mt-0.5 block h-1 w-6 overflow-hidden rounded-full bg-sandal-200">
-                    <span className={`block h-full rounded-full ${done ? 'bg-emerald-500' : 'bg-amber-400'}`} style={{ width: `${pct}%` }} />
+                    <span className={`block h-full rounded-full ${done ? 'bg-brand-500' : 'bg-amber-400'}`} style={{ width: `${pct}%` }} />
                   </span>
                 </button>
               );
@@ -575,7 +575,7 @@ const WeeklyCard: React.FC<Props> = ({ anchorDate, onAnchorChange }) => {
         </div>
         <div className="grid gap-4 lg:grid-cols-3">
           {REFLECTIONS.map((r) => (
-            <label key={r.key} className="group block rounded-2xl bg-white p-4 ring-1 ring-sandal-200 transition focus-within:ring-emerald-300">
+            <label key={r.key} className="group block rounded-2xl bg-white p-4 ring-1 ring-sandal-200 transition focus-within:ring-brand-300">
               <span className="mb-2 flex items-center gap-2 text-sm font-semibold text-maroon-900">
                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-brand-600 ring-1 ring-sandal-200">
                   <r.Icon size={15} />

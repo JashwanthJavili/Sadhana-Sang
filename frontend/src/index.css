@@ -128,16 +128,16 @@
     @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
   }
   .btn-primary {
-    @apply btn bg-navy-700 text-white shadow-sm hover:bg-navy-800 hover:shadow-md;
+    @apply btn bg-brand-600 text-white shadow-sm hover:bg-brand-700 hover:shadow-md;
   }
   .btn-secondary {
     @apply btn border border-stone-200 bg-white text-stone-700 shadow-soft hover:border-stone-300 hover:bg-stone-50;
   }
   .btn-soft {
-    @apply btn border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100;
+    @apply btn border border-brand-200 bg-brand-50 text-brand-800 hover:bg-brand-100;
   }
   .btn-sky {
-    @apply btn border border-sky-200 bg-sky-50 text-sky-800 hover:bg-sky-100;
+    @apply btn border border-brand-200 bg-brand-50 text-brand-800 hover:bg-brand-100;
   }
   .btn-amber {
     @apply btn border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100;
@@ -177,8 +177,8 @@
     @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium;
   }
   .badge-brand { @apply badge bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200; }
-  .badge-green { @apply badge bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200; }
-  .badge-blue { @apply badge bg-sky-50 text-sky-700 ring-1 ring-inset ring-sky-200; }
+  .badge-green { @apply badge bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200; }
+  .badge-blue { @apply badge bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200; }
   .badge-violet { @apply badge bg-violet-50 text-violet-700 ring-1 ring-inset ring-violet-200; }
   .badge-stone { @apply badge bg-stone-100 text-stone-600 ring-1 ring-inset ring-stone-200; }
   .badge-red { @apply badge bg-red-50 text-red-700 ring-1 ring-inset ring-red-200; }
