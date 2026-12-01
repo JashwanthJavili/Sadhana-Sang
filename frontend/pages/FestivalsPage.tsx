@@ -287,7 +287,7 @@ const FestivalsPage: React.FC = () => {
             </div>
             <div className="flex items-center gap-2">
               {user && user.uid !== 'guest' && (
-                <button onClick={() => setShowRequestModal(true)} className="btn-secondary btn-sm">
+                <button onClick={() => setShowRequestModal(true)} className="btn-amber btn-sm">
                   <Plus size={15} /> Add festival
                 </button>
               )}

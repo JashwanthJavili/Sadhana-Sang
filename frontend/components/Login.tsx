@@ -113,7 +113,7 @@ const Login: React.FC = () => {
       <section className="flex justify-center px-4 py-8 lg:items-center lg:px-14">
         <div className="w-full max-w-[420px] animate-rise-in overflow-hidden rounded-3xl bg-white shadow-soft ring-1 ring-sandal-200">
           <div className="bg-gradient-to-br from-amber-50 via-white to-orange-50 px-6 pb-5 pt-7 text-center sm:px-8">
-            <img src="/logo.png" alt="" aria-hidden="true" className="mx-auto mb-2 h-24 w-24 object-contain" />
+            <img src="/logo.png" alt="" aria-hidden="true" className="mx-auto mb-2 h-24 w-24 rounded-full object-cover shadow-soft ring-1 ring-sandal-200" />
             <p className="font-elegant text-3xl font-semibold text-maroon-900">Sadhana Sang</p>
             <p className="mt-1 text-sm text-maroon-900/60">Practise, learn and grow together in devotion.</p>
           </div>

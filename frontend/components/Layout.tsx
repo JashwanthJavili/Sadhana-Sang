@@ -318,10 +318,10 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             style={{ minHeight: 0 }}
           >
             {compact ? (
-              <img src="/logo.png" alt="Sadhana Sang" className="h-10 w-10 object-contain" />
+              <img src="/logo.png" alt="Sadhana Sang" className="h-10 w-10 rounded-full object-cover ring-1 ring-sandal-200" />
             ) : (
               <>
-              <img src="/logo.png" alt="" aria-hidden="true" className="h-11 w-11 shrink-0 object-contain" />
+              <img src="/logo.png" alt="" aria-hidden="true" className="h-11 w-11 shrink-0 rounded-full object-cover shadow-soft ring-1 ring-sandal-200" />
               <span className="flex flex-col leading-tight">
                 <span className="text-[19px] font-semibold tracking-tight text-maroon-900 transition-colors group-hover:text-brand-700">Sadhana Sang</span>
                 <span className="text-[10px] font-medium tracking-[0.08em] text-maroon-900/45">Learn. Practise. Enlighten</span>

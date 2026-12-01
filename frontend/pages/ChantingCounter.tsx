@@ -123,6 +123,43 @@ const Switch: React.FC<{ on: boolean; onChange: (v: boolean) => void; label: str
 );
 
 /** Round tap target: soft glow, smooth progress ring, calm centre */
+
+/**
+ * Counts a bead only for a deliberate tap on the circle itself:
+ * - the finger must land inside the circle (not its corners or anything around it)
+ * - it must lift inside the circle without sliding (so scrolling never counts)
+ * - palms / large contacts and multi-finger touches are ignored
+ */
+const useCircleTap = (onCount: () => void) => {
+  const start = useRef<{ id: number; x: number; y: number } | null>(null);
+  const inside = (e: React.PointerEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const radius = Math.min(r.width, r.height) / 2;
+    return Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) <= radius * 0.92;
+  };
+  return {
+    onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
+      if (e.button !== 0 || start.current) return;
+      if (e.pointerType === 'touch' && (e.width > 48 || e.height > 48)) return; // palm
+      if (!inside(e)) return;
+      start.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    },
+    onPointerUp: (e: React.PointerEvent<HTMLElement>) => {
+      const s = start.current;
+      if (!s || s.id !== e.pointerId) return;
+      start.current = null;
+      if (Math.hypot(e.clientX - s.x, e.clientY - s.y) > 12 || !inside(e)) return;
+      onCount();
+    },
+    onPointerCancel: () => {
+      start.current = null;
+    },
+    onPointerLeave: () => {
+      start.current = null;
+    },
+  };
+};
+
 const TapCircle: React.FC<{ value: number; total: number; className?: string; children: React.ReactNode }> = ({ value, total, className = '', children }) => {
   const r = 46;
   const c = 2 * Math.PI * r;
@@ -381,6 +418,8 @@ export default function ChantingCounter() {
     return () => window.removeEventListener('online', flush);
   }, [live.rounds, flush]);
 
+  const circleTap = useCircleTap(count);
+
   /* ----------------------------- derived ----------------------------- */
 
   const goal = settings.goal;
@@ -492,7 +531,7 @@ export default function ChantingCounter() {
       <section className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-amber-50 via-white to-white px-4 pb-4 pt-7 shadow-card ring-1 ring-amber-200/60 sm:px-5">
         <button
           type="button"
-          onPointerDown={(e) => e.button === 0 && count()}
+          {...circleTap}
           onKeyDown={(e) => (e.key === ' ' || e.key === 'Enter') && e.preventDefault()}
           className="relative mx-auto block w-full max-w-[280px] select-none rounded-full outline-none transition-transform duration-100 [-webkit-tap-highlight-color:transparent] [touch-action:manipulation] focus-visible:ring-2 focus-visible:ring-marigold-400 active:scale-[0.98]"
           aria-label={`Count. ${live.beads} beads, round ${live.rounds + 1}`}
@@ -508,18 +547,18 @@ export default function ChantingCounter() {
           <button
             type="button"
             onClick={() => setFocus(true)}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-sandal-50 text-sm font-semibold text-maroon-800 ring-1 ring-sandal-200 transition active:scale-[0.98]"
+            className="btn-sky h-11"
             style={{ minHeight: 0 }}
           >
-            <Maximize2 size={17} className="text-brand-600" /> Full screen
+            <Maximize2 size={17} /> Full screen
           </button>
           <button
             type="button"
             onClick={() => setShowSettings(true)}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-sandal-50 text-sm font-semibold text-maroon-800 ring-1 ring-sandal-200 transition active:scale-[0.98]"
+            className="btn-violet h-11"
             style={{ minHeight: 0 }}
           >
-            <Settings2 size={17} className="text-brand-600" /> Settings
+            <Settings2 size={17} /> Settings
           </button>
         </div>
       </section>
@@ -572,7 +611,7 @@ export default function ChantingCounter() {
               <div
                 role="button"
                 tabIndex={0}
-                onPointerDown={(e) => e.button === 0 && count()}
+                {...circleTap}
                 className="w-full max-w-[min(80vw,55vh)] select-none rounded-full outline-none active:scale-[0.98]"
                 aria-label="Count"
               >

@@ -164,7 +164,7 @@ const About: React.FC = () => {
 
       {/* Intro */}
       <div className="rounded-3xl bg-gradient-to-br from-amber-50 via-white to-orange-50 p-6 text-center ring-1 ring-amber-200/70 sm:p-8">
-        <img src="/logo.png" alt="Sadhana Sang" className="mx-auto h-28 w-28 object-contain" />
+        <img src="/logo.png" alt="Sadhana Sang" className="mx-auto h-28 w-28 rounded-full object-cover shadow-soft ring-1 ring-amber-200" />
         <h2 className="mt-4 font-elegant text-2xl font-semibold text-maroon-900">Sadhana Sang</h2>
         <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-maroon-900/65">
           A small companion for devotees: keep your daily sadhana, chant with focus, and stay close to the sangha.

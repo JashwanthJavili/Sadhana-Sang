@@ -20,15 +20,15 @@ export interface PracticeRow {
 
 /** The nine practices on the weekly card, in order. */
 export const PRACTICES: PracticeRow[] = [
-  { id: 'wake', label: 'Wake up', short: 'Wake', kind: 'time', key: 'wakeUpTime', Icon: Sunrise, tone: 'bg-amber-50 text-amber-600' },
-  { id: 'japa', label: 'Japa rounds', short: 'Japa', kind: 'rounds', key: 'chantingRounds', Icon: MalaIcon, tone: 'bg-brand-50 text-brand-600' },
+  { id: 'wake', label: 'Wake-up time', short: 'Wake', kind: 'time', key: 'wakeUpTime', Icon: Sunrise, tone: 'bg-amber-50 text-amber-600' },
+  { id: 'japa', label: 'Japa (rounds)', short: 'Japa', kind: 'rounds', key: 'chantingRounds', Icon: MalaIcon, tone: 'bg-brand-50 text-brand-600' },
   { id: 'exercise', label: 'Exercise', short: 'Exercise', kind: 'duration', key: 'exerciseMinutes', Icon: Dumbbell, tone: 'bg-emerald-50 text-emerald-600' },
-  { id: 'class', label: 'Class attended', short: 'Class', kind: 'yesno', key: 'classAttended', Icon: GraduationCap, tone: 'bg-sky-50 text-sky-600' },
-  { id: 'seva', label: 'Seva', short: 'Seva', kind: 'text', key: 'sevaPerformed', Icon: HandHeart, tone: 'bg-rose-50 text-rose-500' },
-  { id: 'daySleep', label: 'Day sleep', short: 'Day sleep', kind: 'duration', key: 'daySleepMinutes', Icon: Sun, tone: 'bg-yellow-50 text-yellow-600', allowNone: true },
+  { id: 'class', label: 'Class attendance', short: 'Class', kind: 'yesno', key: 'classAttended', Icon: GraduationCap, tone: 'bg-sky-50 text-sky-600' },
+  { id: 'seva', label: 'Seva (service)', short: 'Seva', kind: 'text', key: 'sevaPerformed', Icon: HandHeart, tone: 'bg-rose-50 text-rose-500' },
+  { id: 'daySleep', label: 'Daytime sleep', short: 'Day sleep', kind: 'duration', key: 'daySleepMinutes', Icon: Sun, tone: 'bg-yellow-50 text-yellow-600', allowNone: true },
   { id: 'screen', label: 'Screen time', short: 'Screen', kind: 'duration', key: 'phoneUsage', Icon: Smartphone, tone: 'bg-violet-50 text-violet-600' },
-  { id: 'reading', label: 'Reading', short: 'Reading', kind: 'duration', key: 'readingMinutes', Icon: BookOpen, tone: 'bg-indigo-50 text-indigo-600' },
-  { id: 'rest', label: 'Went to rest', short: 'Rest', kind: 'time', key: 'sleepTime', Icon: Moon, tone: 'bg-slate-100 text-slate-600' },
+  { id: 'reading', label: 'Reading time', short: 'Reading', kind: 'duration', key: 'readingMinutes', Icon: BookOpen, tone: 'bg-indigo-50 text-indigo-600' },
+  { id: 'rest', label: 'Bedtime', short: 'Rest', kind: 'time', key: 'sleepTime', Icon: Moon, tone: 'bg-slate-100 text-slate-600' },
 ];
 
 /** A day counts as complete when at least this many of the nine practices are filled. */

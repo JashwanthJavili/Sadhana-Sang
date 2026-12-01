@@ -7,16 +7,6 @@ import { Question } from '../types/questions';
 import { getAllQuestions, upvoteQuestion } from '../services/questions';
 import { Plus, ThumbsUp, MessageCircle, CheckCircle2, HelpCircle } from 'lucide-react';
 
-const QUESTION_CATEGORIES: Array<{ value: Question['category']; label: string }> = [
-  { value: 'spiritual', label: 'Spiritual guidance' },
-  { value: 'sadhana', label: 'Daily practice' },
-  { value: 'scripture', label: 'Scriptures' },
-  { value: 'lifestyle', label: 'Devotional life' },
-  { value: 'general', label: 'General' },
-];
-
-const categoryLabel = (c: Question['category']) => QUESTION_CATEGORIES.find((x) => x.value === c)?.label ?? c;
-
 const timeAgo = (timestamp: number) => {
   const seconds = Math.floor((Date.now() - timestamp) / 1000);
   if (seconds < 60) return 'just now';
@@ -53,7 +43,6 @@ const QuestionsPage: React.FC = () => {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [filteredQuestions, setFilteredQuestions] = useState<Question[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<Question['category'] | 'all'>('all');
   const [sortBy, setSortBy] = useState<SortKey>('recent');
   const [loading, setLoading] = useState(true);
 
@@ -68,10 +57,6 @@ const QuestionsPage: React.FC = () => {
 
   useEffect(() => {
     let filtered = [...questions];
-
-    if (selectedCategory !== 'all') {
-      filtered = filtered.filter((q) => q.category === selectedCategory);
-    }
 
     if (searchTerm) {
       const s = searchTerm.toLowerCase();
@@ -97,7 +82,7 @@ const QuestionsPage: React.FC = () => {
     });
 
     setFilteredQuestions(filtered);
-  }, [questions, searchTerm, selectedCategory, sortBy]);
+  }, [questions, searchTerm, sortBy]);
 
   const handleUpvote = async (questionId: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -108,8 +93,7 @@ const QuestionsPage: React.FC = () => {
 
   if (loading) return <PageLoader label="Loading questions…" />;
 
-  const filtering = !!searchTerm || selectedCategory !== 'all';
-  const chips: Array<{ value: Question['category'] | 'all'; label: string }> = [{ value: 'all', label: 'All' }, ...QUESTION_CATEGORIES];
+  const filtering = !!searchTerm;
 
   return (
     <div className="mx-auto max-w-3xl space-y-4 animate-rise-in sm:space-y-5">
@@ -120,27 +104,6 @@ const QuestionsPage: React.FC = () => {
         </button>
         <div className="flex flex-1 justify-end">
           <CollapsibleSearch value={searchTerm} onChange={setSearchTerm} placeholder="Search questions" />
-        </div>
-      </div>
-
-      {/* Category chips */}
-      <div className="overflow-x-auto py-1 scrollbar-none">
-        <div className="flex w-max gap-2">
-          {chips.map((c) => {
-            const active = selectedCategory === c.value;
-            return (
-              <button
-                key={c.value}
-                onClick={() => setSelectedCategory(c.value)}
-                aria-pressed={active}
-                className={`h-10 whitespace-nowrap rounded-xl px-4 text-sm font-semibold transition ${
-                  active ? 'bg-brand-600 text-white shadow-soft' : 'bg-white text-maroon-900/70 ring-1 ring-sandal-200 hover:ring-marigold-400/60'
-                }`}
-              >
-                {c.label}
-              </button>
-            );
-          })}
         </div>
       </div>
 
@@ -193,9 +156,6 @@ const QuestionsPage: React.FC = () => {
                   className="cursor-pointer rounded-2xl bg-white p-4 shadow-soft ring-1 ring-sandal-200 transition hover:-translate-y-px hover:shadow-card hover:ring-marigold-400/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-marigold-400 sm:p-5"
                 >
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-brand-700 ring-1 ring-amber-200/70">
-                      {categoryLabel(q.category)}
-                    </span>
                     {answered ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
                         <CheckCircle2 size={12} /> Answered

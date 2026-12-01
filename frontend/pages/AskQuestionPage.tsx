@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { createQuestion } from '../services/questions';
+import { createQuestion, createGuestQuestion, getGuestName } from '../services/questions';
 import { useToast } from '../contexts/ToastContext';
-import { Question } from '../types/questions';
-import { ArrowLeft, Send, Check, Loader2 } from 'lucide-react';
+import { ArrowLeft, Send, Check, Loader2, UserRound } from 'lucide-react';
 
 const fieldCls =
   'block w-full rounded-xl border border-sandal-300 bg-white px-3.5 py-2.5 text-base text-maroon-900 placeholder:text-maroon-900/30 focus:border-marigold-400 focus:outline-none focus:ring-4 focus:ring-marigold-400/20 sm:text-sm';
@@ -15,17 +14,9 @@ const AskQuestionPage: React.FC = () => {
   const { showError, showWarning } = useToast();
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
-  const [category, setCategory] = useState<Question['category']>('general');
+  const isGuest = user?.uid === 'guest';
   const [tagsInput, setTagsInput] = useState('');
   const [submitting, setSubmitting] = useState(false);
-
-  const categories: Array<{ value: Question['category']; label: string; description: string }> = [
-    { value: 'spiritual', label: 'Spiritual guidance', description: 'Prayer, faith and inner life' },
-    { value: 'sadhana', label: 'Daily practice', description: 'Chanting, reading and daily routine' },
-    { value: 'scripture', label: 'Scriptures', description: 'Bhagavad Gita, Srimad Bhagavatam and more' },
-    { value: 'lifestyle', label: 'Devotional life', description: 'Home, food, work and family' },
-    { value: 'general', label: 'General', description: 'Anything else you want to ask' },
-  ];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -44,20 +35,14 @@ const AskQuestionPage: React.FC = () => {
         .filter((tag) => tag.length > 0)
         .slice(0, 5);
 
-      const questionId = await createQuestion(
-        user.uid,
-        user.displayName || 'Anonymous',
-        title.trim(),
-        content.trim(),
-        category,
-        tags,
-        user.photoURL || undefined
-      );
+      const questionId = isGuest
+        ? await createGuestQuestion(title.trim(), content.trim(), tags)
+        : await createQuestion(user.uid, user.displayName || 'Anonymous', title.trim(), content.trim(), 'general', tags, user.photoURL || undefined);
 
       navigate(`/questions/${questionId}`);
     } catch (error) {
       console.error('Error creating question:', error);
-      showError('Could not post your question', 'Please try again.');
+      showError('Could not post your question', error instanceof Error && error.message === 'rate-limited' ? 'You have asked a few questions already. Please try again later.' : 'Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -89,6 +74,14 @@ const AskQuestionPage: React.FC = () => {
         </div>
 
         <div className="space-y-5 px-5 py-5 sm:px-7">
+          {isGuest && (
+            <div className="flex items-center gap-2.5 rounded-xl bg-sky-50 px-3.5 py-2.5 text-sm text-sky-900 ring-1 ring-sky-100">
+              <UserRound size={16} className="shrink-0" />
+              <span>
+                You will be posted as <b>{getGuestName()}</b>
+              </span>
+            </div>
+          )}
           {/* Title */}
           <div>
             <label htmlFor="q-title" className="mb-1.5 block text-sm font-semibold text-maroon-900">
@@ -109,42 +102,6 @@ const AskQuestionPage: React.FC = () => {
               <span className="shrink-0">{title.length}/200</span>
             </div>
           </div>
-
-          {/* Category */}
-          <fieldset>
-            <legend className="mb-1.5 text-sm font-semibold text-maroon-900">
-              Topic <span className="text-brand-600">*</span>
-            </legend>
-            <p className="mb-3 text-xs text-maroon-900/50">Pick the one that fits best.</p>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {categories.map((cat) => {
-                const active = category === cat.value;
-                return (
-                  <button
-                    key={cat.value}
-                    type="button"
-                    onClick={() => setCategory(cat.value)}
-                    aria-pressed={active}
-                    className={`flex items-start gap-3 rounded-xl p-3 text-left transition ${
-                      active ? 'bg-amber-50 ring-2 ring-marigold-400' : 'bg-white ring-1 ring-sandal-200 hover:ring-marigold-400/60'
-                    }`}
-                  >
-                    <span
-                      className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
-                        active ? 'bg-brand-600 text-white' : 'ring-1 ring-sandal-300'
-                      }`}
-                    >
-                      {active && <Check size={12} strokeWidth={3} />}
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-sm font-semibold text-maroon-900">{cat.label}</span>
-                      <span className="block text-xs text-maroon-900/55">{cat.description}</span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </fieldset>
 
           {/* Details */}
           <div>

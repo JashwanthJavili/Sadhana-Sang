@@ -14,7 +14,8 @@ import logging
 import time
 
 from apscheduler.schedulers.background import BackgroundScheduler
-from fastapi import FastAPI, Header, HTTPException
+from fastapi import FastAPI, Header, HTTPException, Request
+from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import config, firebase
@@ -92,3 +93,52 @@ def cron(x_cron_secret: str | None = Header(None), secret: str | None = None, fo
   if force_reminders:
     out['forced'] = send_due_reminders(force=True)
   return {'status': 'ok', **out}
+
+
+# ---------------------------------------------------------------- guest questions
+# Guests are never signed in to Firebase, so they cannot write to the database.
+# This endpoint lets them post one forum question, under a made-up "Guest-1234" name,
+# with basic validation and a per-visitor rate limit.
+_guest_hits: dict[str, list[float]] = {}
+
+
+class GuestQuestion(BaseModel):
+  title: str
+  content: str
+  tags: list[str] = []
+  guestName: str
+
+
+@app.post('/guest-question')
+def guest_question(body: GuestQuestion, request: Request):
+  import re
+  title, content = body.title.strip(), body.content.strip()
+  name = body.guestName.strip()
+  if not (3 <= len(title) <= 200) or not (5 <= len(content) <= 4000):
+    raise HTTPException(status_code=400, detail='Invalid question')
+  if not re.fullmatch(r'Guest-\d{4}', name):
+    raise HTTPException(status_code=400, detail='Invalid name')
+
+  fwd = request.headers.get('x-forwarded-for', '')
+  who = (fwd.split(',')[0].strip() or (request.client.host if request.client else 'unknown'))
+  now = time.time()
+  hits = [t for t in _guest_hits.get(who, []) if now - t < 3600]
+  if len(hits) >= 3:
+    raise HTTPException(status_code=429, detail='Too many questions. Please try again later.')
+  hits.append(now)
+  _guest_hits[who] = hits
+
+  tags = [t.strip()[:30] for t in body.tags if t.strip()][:5]
+  node = firebase.ref('questions').push()
+  qid = node.key
+  stamp = int(now * 1000)
+  node.set({
+    'id': qid, 'userId': f'guest:{name}', 'userName': name, 'isGuest': True,
+    'title': title, 'content': content, 'category': 'general', 'tags': tags,
+    'timestamp': stamp, 'upvotes': [], 'viewCount': 0, 'answerCount': 0,
+  })
+  firebase.ref(f'publicContent/questions/{qid}').set({
+    'id': qid, 'title': title, 'content': content, 'category': 'general', 'tags': tags,
+    'timestamp': stamp, 'viewCount': 0, 'answerCount': 0, 'upvoteCount': 0, 'guestName': name,
+  })
+  return {'status': 'ok', 'id': qid}

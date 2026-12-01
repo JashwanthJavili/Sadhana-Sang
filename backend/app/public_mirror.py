@@ -54,6 +54,8 @@ def _questions(raw: dict) -> dict:
       'answerCount': q.get('answerCount') or 0,
       'upvoteCount': len(up) if isinstance(up, (list, dict)) else 0,
     }
+    if q.get('isGuest') and q.get('userName'):
+      out[qid]['guestName'] = q['userName']  # a made-up "Guest-1234" name, not a real person
   return out
 
 

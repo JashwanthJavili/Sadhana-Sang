@@ -23,9 +23,9 @@ const WeekReport = forwardRef<HTMLDivElement, Props>(({ weekStart, days, entries
   const chantedDays = rounds.filter(Boolean).length;
   const avgRounds = chantedDays ? Math.round((rounds.reduce((a, b) => a + b, 0) / chantedDays) * 10) / 10 : 0;
   const reflections = [
-    { q: 'Nice points I heard or read this week', a: notes.nicePoints },
-    { q: 'My realisations', a: notes.realizations },
-    { q: 'Concerns or questions', a: notes.concerns },
+    { q: 'Key learnings', a: notes.nicePoints },
+    { q: 'Realisations', a: notes.realizations },
+    { q: 'Questions for mentor', a: notes.concerns },
   ].filter((r) => r.a.trim());
 
   return (

@@ -5,6 +5,33 @@ import { Question, Answer, Reply } from '../types/questions';
 
 // ============= QUESTIONS =============
 
+const GUEST_NAME_KEY = 'ss_guest_name';
+const PUSH_SERVER = ((import.meta.env.VITE_PUSH_SERVER_URL as string | undefined) || 'https://sadhana-sang.onrender.com').replace(/\/$/, '');
+
+/** A random, stable name for this device, e.g. "Guest-4821" */
+export const getGuestName = (): string => {
+  try {
+    const saved = localStorage.getItem(GUEST_NAME_KEY);
+    if (saved && /^Guest-\d{4}$/.test(saved)) return saved;
+    const name = `Guest-${Math.floor(1000 + Math.random() * 9000)}`;
+    localStorage.setItem(GUEST_NAME_KEY, name);
+    return name;
+  } catch {
+    return `Guest-${Math.floor(1000 + Math.random() * 9000)}`;
+  }
+};
+
+/** Guests are not signed in, so their question is posted through the server. */
+export const createGuestQuestion = async (title: string, content: string, tags: string[]): Promise<string> => {
+  const res = await fetch(`${PUSH_SERVER}/guest-question`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title, content, tags, guestName: getGuestName() }),
+  });
+  if (!res.ok) throw new Error(res.status === 429 ? 'rate-limited' : 'failed');
+  return (await res.json()).id as string;
+};
+
 export const createQuestion = async (
   userId: string,
   userName: string,
@@ -40,7 +67,7 @@ export const createQuestion = async (
 const fromPublic = (id: string, q: any): Question => ({
   id,
   userId: '',
-  userName: 'A devotee',
+  userName: q.guestName || 'A devotee',
   title: q.title || '',
   content: q.content || '',
   category: q.category || 'general',

@@ -45,9 +45,9 @@ const AUTOSAVE_MS = 800;
 type SaveState = 'idle' | 'pending' | 'saving' | 'saved' | 'error';
 
 const REFLECTIONS: { key: 'nicePoints' | 'realizations' | 'concerns'; label: string; hint: string; Icon: React.ComponentType<any> }[] = [
-  { key: 'nicePoints', label: 'Nice points I heard or read', hint: 'A verse, a class, a line from a book…', Icon: Lightbulb },
-  { key: 'realizations', label: 'My realisations', hint: 'What did Krishna teach you this week?', Icon: Sparkles },
-  { key: 'concerns', label: 'Concerns or questions', hint: 'Anything you would like to ask your mentor', Icon: MessageCircle },
+  { key: 'nicePoints', label: 'Key learnings', hint: 'Verses, classes or readings that stood out this week', Icon: Lightbulb },
+  { key: 'realizations', label: 'Realisations', hint: 'What you understood or experienced in your practice', Icon: Sparkles },
+  { key: 'concerns', label: 'Questions for mentor', hint: 'Challenges or doubts you would like guidance on', Icon: MessageCircle },
 ];
 
 /* ----------------------------- progress ring ----------------------------- */
@@ -401,7 +401,7 @@ const WeeklyCard: React.FC<Props> = ({ anchorDate, onAnchorChange }) => {
                 <CalendarDays size={14} />
               </button>
             )}
-            <button onClick={onDownload} disabled={!!busy} className="btn-secondary btn-sm" aria-label="Download card">
+            <button onClick={onDownload} disabled={!!busy} className="btn-sky btn-sm" aria-label="Download card">
               {busy === 'download' ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
               <span className="hidden md:inline">Download</span>
             </button>
@@ -489,30 +489,36 @@ const WeeklyCard: React.FC<Props> = ({ anchorDate, onAnchorChange }) => {
               ))}
             </div>
             <p className="mt-4 text-center text-xs text-maroon-900/40">
-              Tap any box to fill it · a day is complete when {DAY_GOAL} of the {PRACTICES.length} practices are filled
+              Select a box to record it · a day is complete when {DAY_GOAL} of the {PRACTICES.length} practices are filled
             </p>
           </div>
         </div>
 
         {/* ---------- Mobile: day rail + list ---------- */}
         <div className="md:hidden">
-          <div className="grid grid-cols-7 gap-1 border-b border-sandal-200 px-2 py-3">
+          <div className="grid grid-cols-7 gap-1.5 border-b border-sandal-200 px-3 py-3">
             {days.map((d, i) => {
               const active = d === selectedDay;
               const isToday = d === today;
+              const done = counts[i] >= DAY_GOAL;
+              const pct = Math.min(counts[i] / PRACTICES.length, 1) * 100;
               return (
                 <button
                   key={d}
                   type="button"
                   onClick={() => setSelectedDay(d)}
                   aria-pressed={active}
-                  className={`flex flex-col items-center gap-1 rounded-2xl py-2 transition ${active ? 'bg-amber-100 ring-1 ring-amber-300' : ''}`}
+                  aria-label={parseDateKey(d).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}
+                  className={`flex flex-col items-center gap-1 rounded-xl px-0.5 pb-2 pt-2 ring-1 transition ${
+                    active ? 'bg-amber-50 ring-amber-300' : 'bg-white ring-sandal-200 hover:bg-sandal-50'
+                  }`}
                   style={{ minHeight: 0 }}
                 >
-                  <span className={`text-[10px] font-semibold uppercase tracking-[0.08em] ${active ? 'text-brand-800' : isToday ? 'text-brand-700' : 'text-maroon-900/45'}`}>
-                    {WEEKDAYS[i].slice(0, 2)}
+                  <span className={`text-[10px] font-semibold uppercase tracking-wide ${active || isToday ? 'text-brand-700' : 'text-maroon-900/45'}`}>{WEEKDAYS[i].slice(0, 3)}</span>
+                  <span className={`text-base font-semibold tabular-nums leading-none ${active ? 'text-maroon-900' : 'text-maroon-900/80'}`}>{parseDateKey(d).getDate()}</span>
+                  <span className="mt-0.5 block h-1 w-6 overflow-hidden rounded-full bg-sandal-200">
+                    <span className={`block h-full rounded-full ${done ? 'bg-emerald-500' : 'bg-amber-400'}`} style={{ width: `${pct}%` }} />
                   </span>
-                  <DayRing count={counts[i]} label={parseDateKey(d).getDate()} size={36} active={active} today={isToday} />
                 </button>
               );
             })}
@@ -564,8 +570,8 @@ const WeeklyCard: React.FC<Props> = ({ anchorDate, onAnchorChange }) => {
       {/* ============ Weekly reflection ============ */}
       <section className="rounded-3xl bg-white/90 p-5 shadow-[0_1px_2px_rgba(67,27,17,0.04),0_8px_24px_-12px_rgba(67,27,17,0.12)] ring-1 ring-sandal-200 sm:p-6">
         <div className="mb-5">
-          <h2 className="text-base font-semibold text-maroon-900">Looking back on the week</h2>
-          <p className="mt-0.5 text-xs text-maroon-900/45">Shared with your mentor along with the card</p>
+          <h2 className="text-base font-semibold text-maroon-900">Weekly reflection</h2>
+          <p className="mt-0.5 text-xs text-maroon-900/45">Included when you send the card to your mentor</p>
         </div>
         <div className="grid gap-4 lg:grid-cols-3">
           {REFLECTIONS.map((r) => (

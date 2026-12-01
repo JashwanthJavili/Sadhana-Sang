@@ -227,6 +227,19 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
+    // After a new version is published, an open tab can't find its old script files.
+    // Reload once, silently, instead of showing an error.
+    if (/dynamically imported module|Importing a module script|Loading chunk|Failed to fetch dynamically/i.test(error.message || '')) {
+      try {
+        if (!sessionStorage.getItem('ss_chunk_reload')) {
+          sessionStorage.setItem('ss_chunk_reload', '1');
+          window.location.reload();
+          return;
+        }
+      } catch {
+        /* ignore */
+      }
+    }
     const errorType = classifyError(error);
 
     errorLogger.log({
@@ -253,54 +266,22 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       }
 
       return (
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-50 to-red-50 p-4">
-          <div className="max-w-md w-full bg-white rounded-2xl shadow-2xl p-8 text-center">
-            <div className="mb-6">
-              <div className="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <span className="text-4xl">😕</span>
-              </div>
-              <h2 className="text-2xl font-bold text-stone-800 mb-2">
-                Oops! Something went wrong
-              </h2>
-              <p className="text-stone-600">
-                Don't worry, your data is safe. Let's try refreshing the page.
-              </p>
-            </div>
-
-            <div className="space-y-3">
-              <button
-                onClick={this.handleReset}
-                className="w-full px-6 py-3 bg-gradient-to-r from-orange-600 to-orange-700 text-white rounded-xl font-semibold hover:from-orange-700 hover:to-orange-800 transition-all shadow-lg hover:shadow-xl transform hover:scale-105 active:scale-95"
-              >
-                Try Again
-              </button>
-
-              <button
-                onClick={() => {
-                  // Hard refresh: Clear cache and reload
-                  if ('caches' in window) {
-                    caches.keys().then(names => {
-                      names.forEach(name => caches.delete(name));
-                    });
-                  }
-                  window.location.reload();
-                }}
-                className="w-full px-6 py-3 border-2 border-stone-300 text-stone-700 rounded-xl font-semibold hover:bg-stone-50 transition-all"
-              >
-                Refresh Page
-              </button>
-            </div>
-
-            {process.env.NODE_ENV === 'development' && this.state.error && (
-              <details className="mt-6 text-left">
-                <summary className="cursor-pointer text-sm text-stone-500 hover:text-stone-700">
-                  Error Details (Dev Only)
-                </summary>
-                <pre className="mt-2 p-3 bg-stone-100 rounded text-xs overflow-auto max-h-40">
-                  {this.state.error.toString()}
-                </pre>
-              </details>
-            )}
+        <div className="fixed inset-0 z-[300] flex items-center justify-center bg-stone-900/40 p-4 backdrop-blur-sm" role="alertdialog" aria-modal="true" aria-labelledby="eb-title">
+          <div className="w-full max-w-sm rounded-3xl bg-white p-7 text-center shadow-2xl ring-1 ring-stone-200">
+            <img src="/logo.png" alt="" aria-hidden="true" className="mx-auto h-16 w-16 rounded-full object-cover ring-1 ring-stone-200" />
+            <h2 id="eb-title" className="mt-4 text-lg font-semibold text-stone-900">This page needs a refresh</h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-stone-500">Something interrupted the page. Your saved data is safe.</p>
+            <button
+              onClick={() => {
+                if ('caches' in window) {
+                  caches.keys().then((names) => names.forEach((name) => caches.delete(name)));
+                }
+                window.location.reload();
+              }}
+              className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-100 active:scale-[0.98]"
+            >
+              Refresh
+            </button>
           </div>
         </div>
       );
