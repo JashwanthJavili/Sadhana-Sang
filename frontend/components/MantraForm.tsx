@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Loader2, Send, Check, ChevronDown, Wand2, Smartphone } from 'lucide-react';
 import MantraText from './MantraText';
-import { LINE_CHOICES } from '../utils/mantraText';
+import { LINE_CHOICES, FONT_SIZE_CHOICES } from '../utils/mantraText';
 import { transliterate } from '../utils/transliterate';
 import { useKeyboardSafe } from './useKeyboardSafe';
 
@@ -13,6 +13,8 @@ export interface MantraFormValues {
   category: string;
   /** undefined = Auto, 0 = as typed, n = n lines (admins only) */
   lines?: number;
+  /** undefined = Auto (fit screen), n = font size in px (admins only) */
+  fontSize?: number;
   hiMantra: string;
   hiMeaning: string;
   teMantra: string;
@@ -21,7 +23,7 @@ export interface MantraFormValues {
 
 export const MANTRA_CATEGORIES = ['Mantra', 'Prayer', 'Kirtan', 'Bhagavad-gita', 'Srimad-Bhagavatam', 'Other'];
 
-const EMPTY: MantraFormValues = { title: '', mantra: '', meaning: '', category: 'Mantra', lines: undefined, hiMantra: '', hiMeaning: '', teMantra: '', teMeaning: '' };
+const EMPTY: MantraFormValues = { title: '', mantra: '', meaning: '', category: 'Mantra', lines: undefined, fontSize: undefined, hiMantra: '', hiMeaning: '', teMantra: '', teMeaning: '' };
 
 const field =
   'block w-full rounded-xl border border-sandal-300 bg-white px-3.5 py-2.5 text-[15px] text-maroon-900 placeholder:text-maroon-900/30 transition focus:border-marigold-400 focus:outline-none focus:ring-4 focus:ring-marigold-400/20';
@@ -122,7 +124,7 @@ const MantraForm: React.FC<Props> = ({ mode, initial, onClose, onSubmit }) => {
         <div className="flex-1 space-y-6 overflow-y-auto overscroll-contain scroll-smooth px-5 py-5 sm:px-6">
           <Step n={1} title="Name and type">
             <input value={v.title} onChange={(e) => set({ title: e.target.value })} placeholder="e.g. Hare Krishna Maha-mantra" className={field} autoFocus={mode !== 'edit'} />
-            <div className="scrollbar-none -mx-1 mt-2.5 flex gap-1.5 overflow-x-auto px-1 pb-0.5">
+            <div className="scrollbar-none -mx-1 mt-2.5 flex gap-1.5 overflow-x-auto px-1 py-1">
               {MANTRA_CATEGORIES.map((c) => (
                 <button
                   key={c}
@@ -148,26 +150,38 @@ const MantraForm: React.FC<Props> = ({ mode, initial, onClose, onSubmit }) => {
             <p className="mt-1.5 text-xs text-maroon-900/45">Press Enter to start a new line.</p>
 
             {admin && (
-              <div className="mt-3">
-                <p className="mb-1.5 text-xs font-semibold text-maroon-900/60">Show it in</p>
-                <div className="grid grid-cols-6 gap-1 rounded-xl bg-sandal-100/80 p-1">
-                  {LINE_CHOICES.map((c) => {
-                    const on = v.lines === c.value;
-                    return (
-                      <button
-                        key={c.label}
-                        type="button"
-                        onClick={() => set({ lines: c.value })}
-                        className={`rounded-lg px-1 py-1.5 text-[12px] font-semibold transition ${on ? 'bg-white text-brand-700 shadow-sm ring-1 ring-amber-200' : 'text-maroon-800/60 hover:text-maroon-900'}`}
-                        style={{ minHeight: 0 }}
-                        aria-pressed={on}
-                      >
-                        {c.label}
-                      </button>
-                    );
-                  })}
-                </div>
-                <p className="mt-1 text-[11px] text-maroon-900/40">Numbers = lines. "As typed" keeps your own line breaks.</p>
+              <div className="mt-3 grid grid-cols-2 gap-2.5">
+                <label className="block">
+                  <span className="mb-1 block text-xs font-semibold text-maroon-900/60">Lines</span>
+                  <span className="relative block">
+                    <select
+                      value={v.lines === undefined ? '' : String(v.lines)}
+                      onChange={(e) => set({ lines: e.target.value === '' ? undefined : Number(e.target.value) })}
+                      className={`${field} h-11 appearance-none py-0 pr-9 text-sm`}
+                    >
+                      {LINE_CHOICES.map((c) => (
+                        <option key={c.label} value={c.value === undefined ? '' : String(c.value)}>{c.label}</option>
+                      ))}
+                    </select>
+                    <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-maroon-900/40" />
+                  </span>
+                </label>
+                <label className="block">
+                  <span className="mb-1 block text-xs font-semibold text-maroon-900/60">Font size</span>
+                  <span className="relative block">
+                    <select
+                      value={v.fontSize === undefined ? '' : String(v.fontSize)}
+                      onChange={(e) => set({ fontSize: e.target.value === '' ? undefined : Number(e.target.value) })}
+                      className={`${field} h-11 appearance-none py-0 pr-9 text-sm`}
+                    >
+                      {FONT_SIZE_CHOICES.map((c) => (
+                        <option key={c.label} value={c.value === undefined ? '' : String(c.value)}>{c.label}</option>
+                      ))}
+                    </select>
+                    <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-maroon-900/40" />
+                  </span>
+                </label>
+                <p className="col-span-2 -mt-1 text-[11px] text-maroon-900/40">"As typed" keeps your own line breaks. Auto size shrinks text to fit the screen.</p>
               </div>
             )}
 
@@ -176,8 +190,8 @@ const MantraForm: React.FC<Props> = ({ mode, initial, onClose, onSubmit }) => {
                 <p className="mb-2 flex items-center justify-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-maroon-900/45">
                   <Smartphone size={12} /> On a phone
                 </p>
-                <div className="mx-auto max-w-[320px] rounded-xl bg-amber-50 px-3 py-3 text-center font-medium text-maroon-900 ring-1 ring-amber-200/70">
-                  <MantraText text={v.mantra} lines={admin ? v.lines : 0} />
+                <div className="mx-auto max-w-[320px] rounded-xl bg-sandal-50 px-3 py-3 text-center font-medium text-maroon-900 ring-1 ring-sandal-200">
+                  <MantraText text={v.mantra} lines={admin ? v.lines : 0} fontSize={admin ? v.fontSize : undefined} />
                 </div>
               </div>
             )}
@@ -221,8 +235,8 @@ const MantraForm: React.FC<Props> = ({ mode, initial, onClose, onSubmit }) => {
                   <textarea rows={3} value={v[transKey]} onChange={(e) => set({ [transKey]: e.target.value } as Partial<MantraFormValues>)} placeholder={tab === 'hi' ? 'Mantra in Hindi' : 'Mantra in Telugu'} className={`${field} resize-y leading-relaxed`} />
                   <textarea rows={2} value={v[meanKey]} onChange={(e) => set({ [meanKey]: e.target.value } as Partial<MantraFormValues>)} placeholder={tab === 'hi' ? 'Meaning in Hindi (optional)' : 'Meaning in Telugu (optional)'} className={`${field} resize-y`} />
                   {v[transKey].trim().split(/\s+/).length >= 2 && (
-                    <div className="mx-auto max-w-[320px] rounded-xl bg-amber-50 px-3 py-3 text-center font-medium text-maroon-900 ring-1 ring-amber-200/70">
-                      <MantraText text={v[transKey]} lines={v.lines} />
+                    <div className="mx-auto max-w-[320px] rounded-xl bg-sandal-50 px-3 py-3 text-center font-medium text-maroon-900 ring-1 ring-sandal-200">
+                      <MantraText text={v[transKey]} lines={v.lines} fontSize={v.fontSize} />
                     </div>
                   )}
                 </div>

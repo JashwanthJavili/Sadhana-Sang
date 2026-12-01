@@ -333,6 +333,7 @@ function AppContent() {
             <Route path="/questions/:questionId" element={<MemberRoute feature="answers"><QuestionDetailPage /></MemberRoute>} />
             <Route path="/chanting" element={<PrivateRoute><ChantingCounter /></PrivateRoute>} />
             <Route path="/slokas" element={<PrivateRoute><SlokasLibrary /></PrivateRoute>} />
+            <Route path="/slokas/:slokaId" element={<PrivateRoute><SlokasLibrary /></PrivateRoute>} />
             <Route path="/festivals" element={<PrivateRoute><FestivalsPage /></PrivateRoute>} />
             <Route path="/festival/:festivalId" element={<PrivateRoute><FestivalDetailPage /></PrivateRoute>} />
             <Route path="/ekadashi/:slug" element={<PrivateRoute><EkadashiDetailPage /></PrivateRoute>} />

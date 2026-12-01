@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Crosshair, MapPin, Search, X, Check, Loader2 } from 'lucide-react';
+import { useKeyboardSafe } from '../useKeyboardSafe';
 import type { EkadashiLocation } from '../../utils/ekadashi/calendar';
 import { PRESET_LOCATIONS, nearestPreset } from '../../utils/ekadashi/locations';
 
@@ -10,7 +11,9 @@ interface Props {
 }
 
 const LocationPicker: React.FC<Props> = ({ current, onSelect, onClose }) => {
+  const kb = useKeyboardSafe();
   const [q, setQ] = useState('');
+  const [searching, setSearching] = useState(false);
   const [detecting, setDetecting] = useState(false);
   const [geoError, setGeoError] = useState('');
   const [suggestion, setSuggestion] = useState<{ custom: EkadashiLocation; nearest: EkadashiLocation; km: number } | null>(null);
@@ -73,9 +76,9 @@ const LocationPicker: React.FC<Props> = ({ current, onSelect, onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Choose location">
+    <div className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-4" style={kb} role="dialog" aria-modal="true" aria-label="Choose location">
       <div className="absolute inset-0 bg-maroon-900/40 backdrop-blur-sm animate-fadeIn" onClick={onClose} />
-      <div className="relative flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-sandal-50 shadow-2xl animate-scale-in sm:rounded-3xl">
+      <div className="relative flex max-h-[94%] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-sandal-50 shadow-2xl animate-scale-in sm:rounded-3xl">
         <div className="flex items-center justify-between border-b border-sandal-200 px-5 py-4">
           <div>
             <h2 className="text-base font-semibold text-maroon-900">Your location</h2>
@@ -87,10 +90,13 @@ const LocationPicker: React.FC<Props> = ({ current, onSelect, onClose }) => {
         </div>
 
         <div className="space-y-3 px-5 py-4">
+          <div className={searching ? 'hidden sm:block' : ''}>
           <button onClick={detect} disabled={detecting} className="btn-secondary w-full justify-start">
             {detecting ? <Loader2 size={16} className="animate-spin" /> : <Crosshair size={16} className="text-brand-600" />}
             {detecting ? 'Detecting your location…' : 'Use my current location'}
           </button>
+          </div>
+          <div className={searching ? 'hidden sm:block' : ''}>
           {geoError && <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800 ring-1 ring-amber-200">{geoError}</p>}
 
           {suggestion && (
@@ -120,10 +126,11 @@ const LocationPicker: React.FC<Props> = ({ current, onSelect, onClose }) => {
               </button>
             </div>
           )}
+          </div>
 
           <label className="relative block">
             <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
-            <input className="field pl-9" placeholder="Search city or country…" value={q} onChange={(e) => setQ(e.target.value)} autoFocus />
+            <input className="field pl-9" placeholder="Search city or country…" value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => setSearching(true)} onBlur={() => !q && setSearching(false)} enterKeyHint="search" />
           </label>
         </div>
 

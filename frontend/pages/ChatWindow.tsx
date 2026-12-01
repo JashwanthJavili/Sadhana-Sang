@@ -365,7 +365,7 @@ const ChatWindow: React.FC = () => {
                     <div
                       className={`relative min-w-0 max-w-[85%] px-3 pb-1 pt-1.5 sm:max-w-[75%] ${shape} ${
                         own
-                          ? 'bg-gradient-to-br from-brand-500 to-brand-600 text-white shadow-[0_1px_2px_rgba(124,45,18,0.18)]'
+                          ? 'bg-[#F5E6D1] text-maroon-900 shadow-[0_1px_2px_rgba(67,27,17,0.1)]'
                           : 'bg-white text-maroon-900 shadow-[0_1px_2px_rgba(67,27,17,0.1)]'
                       }`}
                     >
@@ -373,25 +373,25 @@ const ChatWindow: React.FC = () => {
                         <svg
                           viewBox="0 0 8 13"
                           aria-hidden="true"
-                          className={`absolute bottom-0 h-[13px] w-2 ${own ? '-right-[7px] text-brand-600' : '-left-[7px] -scale-x-100 text-white'}`}
+                          className={`absolute bottom-0 h-[13px] w-2 ${own ? '-right-[7px] text-[#F5E6D1]' : '-left-[7px] -scale-x-100 text-white'}`}
                         >
                           <path d="M0 0v13h8C4.5 12 1.2 8.5 0 0z" fill="currentColor" />
                         </svg>
                       )}
                       {message.replyTo && (
-                        <div className={`mb-1 mt-0.5 rounded-xl border-l-[3px] px-2.5 py-1.5 ${own ? 'border-white/70 bg-black/10' : 'border-brand-400 bg-sandal-100'}`}>
-                          <p className={`truncate text-[11.5px] font-semibold ${own ? 'text-white' : 'text-brand-700'}`}>{message.replyTo.senderName}</p>
-                          <p className={`truncate text-xs ${own ? 'text-white/85' : 'text-maroon-900/60'}`}>{message.replyTo.text}</p>
+                        <div className={`mb-1 mt-0.5 rounded-xl border-l-[3px] px-2.5 py-1.5 ${own ? 'border-brand-400 bg-white/60' : 'border-brand-400 bg-sandal-100'}`}>
+                          <p className={`truncate text-[11.5px] font-semibold text-brand-700`}>{message.replyTo.senderName}</p>
+                          <p className={`truncate text-xs text-maroon-900/60`}>{message.replyTo.text}</p>
                         </div>
                       )}
                       <p className="whitespace-pre-wrap break-words text-[15px] leading-[1.4] [overflow-wrap:anywhere]">{decryptedMessages.get(message.id) || '…'}</p>
-                      <div className={`mt-0.5 flex items-center justify-end gap-1 text-[10.5px] leading-4 tabular-nums ${own ? 'text-white/75' : 'text-maroon-900/45'}`}>
+                      <div className={`mt-0.5 flex items-center justify-end gap-1 text-[10.5px] leading-4 tabular-nums text-maroon-900/45`}>
                         <span>{new Date(message.timestamp).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}</span>
                         {own &&
                           (message.read ? (
-                            <CheckCheck size={15} strokeWidth={2.4} className="text-white" aria-label="Seen" />
+                            <CheckCheck size={15} strokeWidth={2.4} className="text-sky-600" aria-label="Seen" />
                           ) : (
-                            <Check size={15} strokeWidth={2.4} className="text-white/60" aria-label="Sent" />
+                            <Check size={15} strokeWidth={2.4} className="text-maroon-900/40" aria-label="Sent" />
                           ))}
                       </div>
                     </div>

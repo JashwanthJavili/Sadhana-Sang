@@ -1,3 +1,4 @@
+import { useKeyboardSafe } from '../useKeyboardSafe';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -120,11 +121,12 @@ const RecordEditor: React.FC<{
     }
   };
 
+  const kb = useKeyboardSafe();
   const field = inputCls;
   return (
-    <div className="fixed inset-0 z-[90] flex items-end justify-center sm:items-center sm:p-4">
+    <div className="fixed inset-0 z-[90] flex items-end justify-center sm:items-center sm:p-4" style={kb}>
       <div className="absolute inset-0 animate-fadeIn bg-maroon-900/40 backdrop-blur-[2px]" onClick={onClose} />
-      <div className="relative flex max-h-[90dvh] w-full max-w-2xl animate-rise-in flex-col overflow-hidden rounded-t-[28px] bg-white shadow-lift sm:rounded-[28px]">
+      <div className="relative flex max-h-[94%] w-full max-w-2xl animate-rise-in flex-col overflow-hidden rounded-t-[28px] bg-white shadow-lift sm:rounded-[28px]">
         <div className="flex items-start justify-between gap-3 border-b border-sandal-200 bg-gradient-to-br from-amber-50 to-white px-5 py-4">
           <div className="flex min-w-0 items-start gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-marigold-400 to-brand-500 text-white">

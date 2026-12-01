@@ -115,7 +115,7 @@ const Switch: React.FC<{ on: boolean; onChange: (v: boolean) => void; label: str
     aria-checked={on}
     aria-label={label}
     onClick={() => onChange(!on)}
-    className={`relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200 ${on ? 'bg-gradient-to-r from-marigold-400 to-brand-500' : 'bg-sandal-300'}`}
+    className={`relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200 ${on ? 'bg-gradient-to-r from-marigold-400 to-brand-400' : 'bg-sandal-300'}`}
     style={{ minHeight: 0 }}
   >
     <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all duration-200 ${on ? 'left-6' : 'left-1'}`} />
@@ -180,7 +180,7 @@ const TapCircle: React.FC<{ value: number; total: number; className?: string; ch
           className="stroke-brand-500 transition-[stroke-dashoffset] duration-300 ease-out"
         />
       </svg>
-      <div className="absolute inset-[8%] flex flex-col items-center justify-center rounded-full bg-gradient-to-b from-white to-sandal-50 text-center shadow-[0_14px_36px_-14px_rgba(238,154,30,0.5)] ring-1 ring-sandal-200">
+      <div className="absolute inset-[8%] flex flex-col items-center justify-center rounded-full bg-gradient-to-b from-white to-sandal-50 text-center shadow-[0_14px_36px_-14px_rgba(194,141,92,0.28)] ring-1 ring-sandal-200">
         {children}
       </div>
     </div>
@@ -494,7 +494,7 @@ export default function ChantingCounter() {
               <span className="font-medium text-maroon-900/70">{left ? `${todayTotal} of ${goal} rounds` : 'Reached for today'}</span>
             </div>
             <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-sandal-100">
-              <div className="h-full rounded-full bg-gradient-to-r from-marigold-400 to-brand-500 transition-[width] duration-500" style={{ width: `${pct}%` }} />
+              <div className="h-full rounded-full bg-gradient-to-r from-marigold-300 to-brand-400 transition-[width] duration-500" style={{ width: `${pct}%` }} />
             </div>
           </div>
         )}
@@ -528,7 +528,7 @@ export default function ChantingCounter() {
       </div>
 
       {/* Counter */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-amber-50 via-white to-white px-4 pb-4 pt-7 shadow-card ring-1 ring-amber-200/60 sm:px-5">
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-sandal-100 via-white to-white px-4 pb-4 pt-7 shadow-card ring-1 ring-sandal-200 sm:px-5">
         <button
           type="button"
           {...circleTap}
@@ -651,7 +651,7 @@ export default function ChantingCounter() {
                         key={n}
                         type="button"
                         onClick={() => updateSettings({ goal: n })}
-                        className={`h-10 rounded-xl px-4 text-sm font-semibold transition ${goal === n ? 'bg-brand-500 text-white' : 'bg-sandal-50 text-maroon-800/75 ring-1 ring-sandal-200'}`}
+                        className={`h-10 rounded-xl px-4 text-sm font-semibold transition ${goal === n ? 'bg-brand-100 text-brand-800 ring-1 ring-brand-300' : 'bg-sandal-50 text-maroon-800/75 ring-1 ring-sandal-200'}`}
                         style={{ minHeight: 0 }}
                       >
                         {n === 0 ? 'No goal' : n}
@@ -712,7 +712,7 @@ export default function ChantingCounter() {
                 <button type="button" onClick={() => setConfirmReset(false)} className="btn-secondary flex-1">
                   Keep counting
                 </button>
-                <button type="button" onClick={reset} className="flex-1 rounded-xl bg-rose-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-600">
+                <button type="button" onClick={reset} className="flex-1 rounded-xl bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-700 ring-1 ring-rose-200 transition hover:bg-rose-100">
                   Start again
                 </button>
               </div>

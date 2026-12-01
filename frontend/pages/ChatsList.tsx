@@ -102,6 +102,11 @@ const ChatsList: React.FC = () => {
   // derived from the live list — no polling
   const unreadChats = chats.filter((c) => unreadOf(c) > 0).length;
 
+  // the filter only exists while something is unread — fall back to everything once it is all read
+  useEffect(() => {
+    if (unreadOnly && unreadChats === 0) setUnreadOnly(false);
+  }, [unreadOnly, unreadChats]);
+
   const shown = chats.filter((chat) => {
     const o = other(chat);
     if (!o) return false;
@@ -118,6 +123,7 @@ const ChatsList: React.FC = () => {
       {/* Toolbar + search stay pinned under the app header while the list scrolls */}
       <div className="sticky top-[calc(4rem+env(safe-area-inset-top))] z-20 -mx-4 bg-stone-50/90 px-4 pb-3 pt-1 backdrop-blur-md sm:top-[calc(72px+env(safe-area-inset-top))] sm:-mx-6 sm:px-6">
         <div className="flex items-center gap-2">
+          {unreadChats > 0 && (
           <div className="flex min-w-0 flex-1 gap-1 rounded-xl bg-sandal-200/60 p-1 sm:max-w-[16rem]" role="tablist" aria-label="Filter conversations">
             <button role="tab" aria-selected={!unreadOnly} onClick={() => setUnreadOnly(false)} className={seg(!unreadOnly)} style={{ minHeight: 0 }}>
               All
@@ -125,13 +131,14 @@ const ChatsList: React.FC = () => {
             <button role="tab" aria-selected={unreadOnly} onClick={() => setUnreadOnly(true)} className={seg(unreadOnly)} style={{ minHeight: 0 }}>
               Unread
               {unreadChats > 0 && (
-                <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brand-600 px-1.5 text-[10.5px] font-bold leading-none text-white">
+                <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brand-500 px-1.5 text-[10.5px] font-bold leading-none text-white">
                   {unreadChats}
                 </span>
               )}
             </button>
           </div>
-          <div className="hidden flex-1 sm:block" />
+          )}
+          <div className="flex-1" />
           <button
             onClick={goToCommunity}
             className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-white px-3.5 text-sm font-semibold text-brand-700 shadow-soft ring-1 ring-sandal-200 transition hover:bg-sandal-50 active:scale-95 motion-reduce:transform-none"
@@ -236,7 +243,7 @@ const ChatsList: React.FC = () => {
                         )}
                       </span>
                       {unread > 0 && (
-                        <span className="flex h-[22px] min-w-[22px] shrink-0 items-center justify-center rounded-full bg-brand-600 px-1.5 text-[11px] font-bold leading-none text-white shadow-[0_2px_6px_-1px_rgba(234,88,12,0.5)]">
+                        <span className="flex h-[22px] min-w-[22px] shrink-0 items-center justify-center rounded-full bg-brand-500 px-1.5 text-[11px] font-bold leading-none text-white">
                           {unread > 99 ? '99+' : unread}
                         </span>
                       )}

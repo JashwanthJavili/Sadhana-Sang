@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ref, get, set, push, remove, update } from 'firebase/database';
 import {
-  BookHeart, Plus, Heart, MessageCircle, Trash2, Copy, Check, ChevronDown, ChevronUp, Send, Pencil, Lightbulb, UserRound,
+  BookHeart, Plus, Heart, MessageCircle, Trash2, Copy, Check, ChevronDown, ChevronUp, ChevronRight, ArrowLeft, Send, Pencil, ScrollText, UserRound,
 } from 'lucide-react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { db } from '../services/firebase';
 import { contentPath } from '../services/guest';
@@ -46,6 +47,8 @@ interface Sloka {
   category?: string;
   /** undefined = Auto, 0 = as typed, n = n lines. Set by an admin. */
   lines?: number;
+  /** undefined = fit to screen, n = font size in px. Set by an admin. */
+  fontSize?: number;
   addedBy: string;
   addedByName: string;
   timestamp: number;
@@ -76,8 +79,8 @@ const SlokasLibrary: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
-  const [meaningOpen, setMeaningOpen] = useState<Record<string, boolean>>({});
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const { slokaId } = useParams<{ slokaId?: string }>();
+  const navigate = useNavigate();
   const [commentsOpen, setCommentsOpen] = useState<string | null>(null);
   const [commentText, setCommentText] = useState<Record<string, string>>({});
   const [langs, setLangs] = useState<Record<string, Lang>>({}); // per mantra, English by default
@@ -121,6 +124,7 @@ const SlokasLibrary: React.FC = () => {
             mantra: v.mantra ?? v.sanskrit ?? '',
             meaning: v.meaning ?? v.translation ?? '',
             lines: typeof v.lines === 'number' ? v.lines : undefined,
+            fontSize: typeof v.fontSize === 'number' ? v.fontSize : undefined,
             timestamp: v.timestamp ?? v.createdAt ?? 0,
             addedByName: v.addedByName ?? v.contributedBy ?? '',
             likes: v.likes || 0,
@@ -140,6 +144,12 @@ const SlokasLibrary: React.FC = () => {
     load();
     isAdmin().then(setUserIsAdmin);
   }, []);
+
+  // open each mantra at the top of the page
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+    setCommentsOpen(null);
+  }, [slokaId]);
 
   useEffect(() => {
     if (signedIn) return getUserSlokaRequests(user!.uid, setRequests);
@@ -217,6 +227,7 @@ const SlokasLibrary: React.FC = () => {
   const removeSloka = async (s: Sloka) => {
     if (!(await ask({ title: t('mantras.deleteConfirm', { title: s.title }), confirmLabel: 'Delete', danger: true }))) return;
     await remove(ref(db, `slokas/${s.id}`));
+    if (slokaId) navigate('/slokas', { replace: true });
     load();
   };
 
@@ -255,6 +266,7 @@ const SlokasLibrary: React.FC = () => {
       meaning: v.meaning.trim(),
       category: v.category,
       ...(v.lines !== undefined ? { lines: v.lines } : {}),
+      ...(v.fontSize !== undefined ? { fontSize: v.fontSize } : {}),
       ...(Object.keys(translations).length ? { translations } : {}),
       addedBy: user!.uid,
       addedByName: user!.displayName || 'Devotee',
@@ -276,6 +288,7 @@ const SlokasLibrary: React.FC = () => {
       meaning: v.meaning.trim(),
       category: v.category,
       lines: v.lines ?? null,
+      fontSize: v.fontSize ?? null,
       'translations/hi': tr.hi,
       'translations/te': tr.te,
       // old field names, so the record has one source of truth
@@ -289,7 +302,190 @@ const SlokasLibrary: React.FC = () => {
   if (loading) return <PageLoader label={t('mantras.loading')} />;
 
   const filtering = !!search || category !== 'All';
+  const current = slokaId ? slokas.find((x) => x.id === slokaId) : undefined;
 
+  const editSheet = editing && (
+    <MantraForm
+      mode="edit"
+      initial={{
+        title: editing.title,
+        mantra: editing.mantra,
+        meaning: editing.meaning || '',
+        category: editing.category || 'Mantra',
+        lines: editing.lines,
+        fontSize: editing.fontSize,
+        hiMantra: editing.translations?.hi?.mantra || '',
+        hiMeaning: editing.translations?.hi?.meaning || '',
+        teMantra: editing.translations?.te?.mantra || '',
+        teMeaning: editing.translations?.te?.meaning || '',
+      }}
+      onClose={() => setEditing(null)}
+      onSubmit={saveEdit}
+    />
+  );
+
+  /* --------------------------- detail page --------------------------- */
+  const renderDetail = (s: Sloka) => {
+    const v = view(s);
+    const liked = !!user && s.likedBy?.includes(user.uid);
+    const comments = Object.values(s.comments || {}).sort((a, b) => a.timestamp - b.timestamp);
+    const idx = slokas.findIndex((x) => x.id === s.id);
+    const langName = langOptions.find((l) => l.code === v.lang)?.label || v.lang;
+    const iconBtn = `${act} w-10 !px-0 bg-white text-maroon-800/70 ring-sandal-200 hover:bg-sandal-100 disabled:opacity-30`;
+    return (
+      <article key={s.id} className="space-y-4 motion-safe:animate-fadeIn">
+        {/* Back + language */}
+        <div className="flex items-center justify-between gap-2">
+          <button
+            onClick={() => navigate('/slokas')}
+            className="inline-flex h-10 items-center gap-1.5 rounded-xl px-2.5 text-sm font-semibold text-maroon-900/70 transition hover:bg-white hover:text-maroon-900"
+            style={{ minHeight: 0 }}
+          >
+            <ArrowLeft size={18} /> All mantras
+          </button>
+          <LangPicker
+            value={v.lang}
+            options={langOptions}
+            onChange={(l) => setLangs((x) => ({ ...x, [s.id]: l }))}
+            onRequest={() => (signedIn ? setRequestLang(true) : showInfo('Please sign in to request a language.'))}
+          />
+        </div>
+
+        {/* Title */}
+        <header className="px-1 text-center">
+          {s.category && <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-600/80">{s.category}</p>}
+          <h1 className="mt-1 break-words text-xl font-semibold leading-snug text-maroon-900 sm:text-2xl">{s.title}</h1>
+          {!v.missing && v.by && (
+            <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs text-maroon-900/50">
+              <UserRound size={12} className="text-brand-500/70" />
+              {v.lang === 'en' ? 'Added by' : `${langName} version by`} <span className="font-semibold text-maroon-900/65">{v.by}</span>
+            </p>
+          )}
+        </header>
+
+        {/* The mantra */}
+        {v.missing ? (
+          <div className="flex flex-col items-center gap-3 rounded-3xl bg-white p-6 text-center ring-1 ring-sandal-200">
+            <p className="break-words text-sm leading-relaxed text-maroon-900/65">
+              The {langName} version is not here yet. If you know it, please add it. It will help other devotees too.
+            </p>
+            <button
+              onClick={() => (signedIn ? setTranslateFor({ sloka: s, lang: v.lang, langName }) : showInfo('Please sign in to add a version.'))}
+              className="btn-primary btn-sm"
+            >
+              <Plus size={15} /> Add {langName}
+            </button>
+          </div>
+        ) : (
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-sandal-100 via-white to-sandal-50 px-5 py-8 shadow-card ring-1 ring-sandal-200 sm:px-10 sm:py-10">
+            <div className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-marigold-300/25 blur-3xl" aria-hidden="true" />
+            <div className="pointer-events-none absolute -bottom-16 -left-16 h-40 w-40 rounded-full bg-brand-100/60 blur-3xl" aria-hidden="true" />
+            <div className="relative mx-auto mb-5 flex items-center justify-center gap-2 text-brand-400" aria-hidden="true">
+              <span className="h-px w-10 bg-gradient-to-r from-transparent to-brand-300" />
+              <span className="text-lg leading-none">ॐ</span>
+              <span className="h-px w-10 bg-gradient-to-l from-transparent to-brand-300" />
+            </div>
+            <div key={v.lang} className="relative break-words text-center font-medium text-maroon-900 motion-safe:animate-fadeIn">
+              <MantraText text={v.mantra} lines={v.lang === 'en' ? s.lines : 0} maxSize={26} fontSize={s.fontSize} />
+            </div>
+          </div>
+        )}
+
+        {/* Actions */}
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <button onClick={() => like(s)} className={`${act} ${liked ? 'bg-rose-50 text-rose-600 ring-rose-200' : 'bg-white text-maroon-800/70 ring-sandal-200 hover:bg-sandal-100'}`} aria-label={liked ? 'Unlike' : 'Like'} style={{ minHeight: 0 }}>
+            <Heart size={16} fill={liked ? 'currentColor' : 'none'} /> {s.likes || 0}
+          </button>
+          <button onClick={() => setCommentsOpen(commentsOpen === s.id ? null : s.id)} className={`${act} ${commentsOpen === s.id ? 'bg-sandal-100 text-brand-700 ring-brand-200' : 'bg-white text-maroon-800/70 ring-sandal-200 hover:bg-sandal-100'}`} aria-label="Comments" aria-expanded={commentsOpen === s.id} style={{ minHeight: 0 }}>
+            <MessageCircle size={16} /> {comments.length}
+          </button>
+          {!v.missing && (
+            <button onClick={() => copy(s)} className={`${act} bg-white text-maroon-800/70 ring-sandal-200 hover:bg-sandal-100`} aria-label="Copy" style={{ minHeight: 0 }}>
+              {copied === s.id ? <Check size={16} className="text-emerald-600" /> : <Copy size={16} />}
+              {copied === s.id ? 'Copied' : 'Copy'}
+            </button>
+          )}
+          {userIsAdmin && (
+            <>
+              <button onClick={() => setEditing(s)} className={iconBtn} aria-label="Edit" title="Edit" style={{ minHeight: 0 }}><Pencil size={16} /></button>
+              <button onClick={() => move(idx, -1)} disabled={idx <= 0} className={iconBtn} aria-label="Move up" title="Move up" style={{ minHeight: 0 }}><ChevronUp size={17} /></button>
+              <button onClick={() => move(idx, 1)} disabled={idx >= slokas.length - 1} className={iconBtn} aria-label="Move down" title="Move down" style={{ minHeight: 0 }}><ChevronDown size={17} /></button>
+              <button onClick={() => removeSloka(s)} className={`${act} w-10 !px-0 bg-white text-rose-600 ring-rose-200 hover:bg-rose-50`} aria-label="Delete" title="Delete" style={{ minHeight: 0 }}><Trash2 size={16} /></button>
+            </>
+          )}
+        </div>
+
+        {/* Comments */}
+        {commentsOpen === s.id && (
+          <div className="space-y-2.5 rounded-2xl bg-white p-3 ring-1 ring-sandal-200/80 motion-safe:animate-fadeIn">
+            {comments.length === 0 && <p className="py-1 text-center text-sm text-maroon-900/50">No comments yet.</p>}
+            {comments.map((c) => (
+              <div key={c.id} className="flex items-start gap-2.5 rounded-xl bg-sandal-50/70 px-3 py-2.5">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sandal-200 text-xs font-bold uppercase text-brand-700" aria-hidden="true">
+                  {(c.userName || 'D').trim().charAt(0)}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="min-w-0 truncate text-sm font-semibold text-maroon-900">{c.userName}</span>
+                    <span className="shrink-0 text-[11px] text-maroon-900/45">{new Date(c.timestamp).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span>
+                  </div>
+                  <p className="mt-0.5 whitespace-pre-line break-words text-sm leading-relaxed text-maroon-900/75">{c.text}</p>
+                </div>
+              </div>
+            ))}
+            <div className="flex items-center gap-2">
+              <input
+                value={commentText[s.id] || ''}
+                onChange={(e) => setCommentText((c) => ({ ...c, [s.id]: e.target.value }))}
+                onKeyDown={(e) => e.key === 'Enter' && addComment(s.id)}
+                placeholder="Write a comment"
+                aria-label="Write a comment"
+                className={`${fieldCls} h-11 min-w-0 flex-1`}
+              />
+              <button onClick={() => addComment(s.id)} className="btn-primary h-11 shrink-0 px-3.5" aria-label="Post comment">
+                <Send size={16} />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Purport */}
+        {!v.missing && v.meaning && (
+          <section className="rounded-3xl bg-white px-5 py-5 shadow-soft ring-1 ring-sandal-200 sm:px-7 sm:py-6">
+            <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.14em] text-brand-700">
+              <ScrollText size={16} /> Purport
+            </h2>
+            <div className="mt-2 h-px bg-gradient-to-r from-brand-200 via-sandal-200 to-transparent" aria-hidden="true" />
+            <p className="mt-3 whitespace-pre-line break-words text-[15px] leading-[1.8] text-maroon-900/80">{v.meaning}</p>
+          </section>
+        )}
+      </article>
+    );
+  };
+
+  if (slokaId) {
+    return (
+      <div className="mx-auto max-w-2xl pb-6">
+        {current ? (
+          renderDetail(current)
+        ) : (
+          <div className="rounded-3xl bg-white px-6 py-12 text-center shadow-soft ring-1 ring-sandal-200">
+            <BookHeart size={30} className="mx-auto text-brand-300" />
+            <p className="mt-3 text-sm font-medium text-maroon-900">This mantra is no longer here</p>
+            <button onClick={() => navigate('/slokas', { replace: true })} className="btn-secondary btn-sm mt-4">
+              <ArrowLeft size={15} /> All mantras
+            </button>
+          </div>
+        )}
+        {editSheet}
+        {requestLang && <LanguageRequestForm existing={langOptions.map((l) => l.label)} onClose={() => setRequestLang(false)} />}
+        {translateFor && <MantraTranslateForm sloka={translateFor.sloka} lang={translateFor.lang} langName={translateFor.langName} onClose={() => setTranslateFor(null)} />}
+        {dialog}
+      </div>
+    );
+  }
+
+  /* ----------------------------- list page ----------------------------- */
   return (
     <div className="mx-auto max-w-3xl animate-rise-in space-y-4 pb-4">
       {/* Actions — the page title is already in the top bar */}
@@ -313,12 +509,12 @@ const SlokasLibrary: React.FC = () => {
       </div>
 
       {categories.length > 0 && (
-        <div className="scrollbar-none -mx-4 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+        <div className="scrollbar-none -mx-4 -my-1.5 flex gap-1.5 overflow-x-auto px-4 py-1.5 sm:mx-0 sm:px-0">
           {categories.map((c) => (
             <button
               key={c}
               onClick={() => setCategory(c)}
-              className={`${pill} shrink-0 ring-1 ${category === c ? 'bg-white text-brand-700 shadow-soft ring-amber-300' : 'bg-sandal-100 text-maroon-800/65 ring-sandal-200 hover:bg-sandal-200/60'}`}
+              className={`${pill} shrink-0 ring-1 ${category === c ? 'bg-white text-brand-700 shadow-soft ring-brand-200' : 'bg-sandal-100 text-maroon-800/65 ring-sandal-200 hover:bg-sandal-200/60'}`}
               style={{ minHeight: 0 }}
             >
               {c}
@@ -330,180 +526,36 @@ const SlokasLibrary: React.FC = () => {
       {/* List */}
       {shown.length === 0 ? (
         <div className="rounded-3xl bg-white px-6 py-12 text-center shadow-soft ring-1 ring-sandal-200">
-          <BookHeart size={30} className="mx-auto text-amber-400" />
+          <BookHeart size={30} className="mx-auto text-brand-300" />
           <p className="mt-3 text-sm font-medium text-maroon-900">{filtering ? 'No mantra found' : 'No mantras yet'}</p>
           <p className="mt-1 text-xs text-maroon-900/55">{filtering ? 'Try a different word or category.' : 'Mantras added by the community will appear here.'}</p>
         </div>
       ) : (
-        <ul className="space-y-3">
-          {shown.map((s) => {
-            const v = view(s);
-            const liked = !!user && s.likedBy?.includes(user.uid);
-            const comments = Object.values(s.comments || {}).sort((a, b) => a.timestamp - b.timestamp);
-            const idx = slokas.findIndex((x) => x.id === s.id);
-            const langName = langOptions.find((l) => l.code === v.lang)?.label || v.lang;
-            const showMeaning = !!meaningOpen[s.id];
-            const isOpen = !!expanded[s.id];
-            const toggle = () => setExpanded((x) => ({ ...x, [s.id]: !isOpen }));
-            return (
-              <li key={s.id} className={`overflow-hidden rounded-2xl shadow-soft ring-1 transition-all duration-300 motion-reduce:transition-none ${isOpen ? 'bg-sandal-50 ring-[#C9A24A]/50' : 'bg-white ring-sandal-200 hover:ring-[#C9A24A]/40'}`}>
-                {/* Header — tap to expand */}
-                <button
-                  onClick={toggle}
-                  aria-expanded={isOpen}
-                  className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition hover:bg-sandal-50/70 sm:px-5"
-                  style={{ minHeight: 0 }}
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <span className="min-w-0 break-words text-[15px] font-semibold leading-snug text-maroon-900">{s.title}</span>
-                      {isOpen && s.category && (
-                        <span className="rounded-full bg-amber-100/80 px-2 py-0.5 text-[10.5px] font-semibold text-brand-700 ring-1 ring-amber-200/70">{s.category}</span>
-                      )}
-                    </span>
-                    {!isOpen && <span className="mt-0.5 block truncate text-xs leading-relaxed text-maroon-900/50">{s.mantra.split('\n')[0]}</span>}
+        <ul className="overflow-hidden rounded-3xl bg-white shadow-soft ring-1 ring-sandal-200">
+          {shown.map((s, i) => (
+            <li key={s.id} className={i ? 'border-t border-sandal-200/70' : ''}>
+              <button
+                onClick={() => navigate(`/slokas/${s.id}`)}
+                className="group flex w-full items-center gap-3.5 px-4 py-3.5 text-left transition-colors duration-200 hover:bg-sandal-50 active:bg-sandal-100/70 sm:px-5"
+                style={{ minHeight: 0 }}
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-sandal-100 to-sandal-200 text-[13px] font-semibold text-brand-700 ring-1 ring-sandal-300/60">
+                  {slokas.indexOf(s) + 1}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[15px] font-semibold leading-snug text-maroon-900">{s.title}</span>
+                  <span className="mt-0.5 flex items-center gap-1.5 text-xs text-maroon-900/50">
+                    {s.category && <span className="shrink-0 font-medium text-brand-600/80">{s.category}</span>}
+                    {s.category && <span aria-hidden="true">·</span>}
+                    <span className="truncate">{s.mantra.split('\n')[0]}</span>
                   </span>
-                  <ChevronDown size={18} className={`shrink-0 text-maroon-900/40 transition-transform duration-300 motion-reduce:transition-none ${isOpen ? 'rotate-180' : ''}`} />
-                </button>
-
-                <div className={`grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none ${isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
-                  <div className="min-h-0 overflow-hidden">
-                    <div className="space-y-3 px-4 pb-4 sm:px-5">
-                      {/* Meta (left) and language picker (right) */}
-                      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-                        <p className="flex min-w-0 flex-1 basis-40 items-center gap-1.5 text-xs text-maroon-900/55">
-                          {!v.missing && v.by && (
-                            <>
-                              <UserRound size={13} className="shrink-0 text-brand-500/70" />
-                              <span className="min-w-0 break-words">
-                                {v.lang === 'en' ? 'Added by' : `${langName} version by`} <span className="font-semibold text-maroon-900/70">{v.by}</span>
-                              </span>
-                            </>
-                          )}
-                        </p>
-                        <LangPicker
-                          value={v.lang}
-                          options={langOptions}
-                          onChange={(l) => setLangs((x) => ({ ...x, [s.id]: l }))}
-                          onRequest={() => (signedIn ? setRequestLang(true) : showInfo('Please sign in to request a language.'))}
-                        />
-                      </div>
-
-                      {/* The mantra */}
-                      {v.missing ? (
-                        <div className="flex flex-col items-start gap-3 rounded-2xl bg-white p-4 ring-1 ring-sandal-200 sm:flex-row sm:items-center sm:justify-between">
-                          <p className="min-w-0 break-words text-sm leading-relaxed text-maroon-900/65">
-                            The {langName} version is not here yet. If you know it, please add it. It will help other devotees too.
-                          </p>
-                          <button
-                            onClick={() => (signedIn ? setTranslateFor({ sloka: s, lang: v.lang, langName }) : showInfo('Please sign in to add a version.'))}
-                            className="btn-primary btn-sm shrink-0"
-                          >
-                            <Plus size={15} /> Add {langName}
-                          </button>
-                        </div>
-                      ) : (
-                        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-amber-50 via-white to-sandal-50 px-4 py-4 shadow-soft ring-1 ring-sandal-200 sm:px-8 sm:py-5">
-                          <div className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full bg-marigold-400/10 blur-2xl" aria-hidden="true" />
-                          <div key={v.lang} className="relative break-words text-center font-medium text-maroon-900 motion-safe:animate-fadeIn">
-                            <MantraText text={v.mantra} lines={v.lang === 'en' ? s.lines : 0} maxSize={24} />
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Meaning */}
-                      {!v.missing && v.meaning && (
-                        <div className="rounded-xl bg-white ring-1 ring-sandal-200/80">
-                          <button
-                            onClick={() => setMeaningOpen((m) => ({ ...m, [s.id]: !showMeaning }))}
-                            className="flex h-10 w-full items-center justify-between gap-2 px-3.5 text-left text-[13px] font-semibold text-brand-700 transition hover:text-brand-600"
-                            aria-expanded={showMeaning}
-                            style={{ minHeight: 0 }}
-                          >
-                            <span className="flex items-center gap-1.5">
-                              <Lightbulb size={14} /> {showMeaning ? 'Hide meaning' : 'Show meaning'}
-                            </span>
-                            <ChevronDown size={16} className={`shrink-0 transition-transform duration-300 motion-reduce:transition-none ${showMeaning ? 'rotate-180' : ''}`} />
-                          </button>
-                          <div className={`grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none ${showMeaning ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
-                            <div className="min-h-0 overflow-hidden">
-                              <p className="whitespace-pre-line break-words border-t border-sandal-200/70 px-3.5 py-3 text-left text-sm leading-relaxed text-maroon-900/75">{v.meaning}</p>
-                            </div>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Actions */}
-                      <div className="flex flex-wrap items-center gap-2 pt-1">
-                        <button onClick={() => like(s)} className={`${act} ${liked ? 'bg-rose-50 text-rose-600 ring-rose-200' : 'bg-white text-maroon-800/70 ring-sandal-200 hover:bg-sandal-100'}`} aria-label={liked ? 'Unlike' : 'Like'} style={{ minHeight: 0 }}>
-                          <Heart size={16} fill={liked ? 'currentColor' : 'none'} /> {s.likes || 0}
-                        </button>
-                        <button onClick={() => setCommentsOpen(commentsOpen === s.id ? null : s.id)} className={`${act} ${commentsOpen === s.id ? 'bg-amber-50 text-brand-700 ring-amber-200' : 'bg-white text-maroon-800/70 ring-sandal-200 hover:bg-sandal-100'}`} aria-label="Comments" aria-expanded={commentsOpen === s.id} style={{ minHeight: 0 }}>
-                          <MessageCircle size={16} /> {comments.length}
-                        </button>
-                        {!v.missing && (
-                          <button onClick={() => copy(s)} className={`${act} bg-white text-maroon-800/70 ring-sandal-200 hover:bg-sandal-100`} aria-label="Copy" style={{ minHeight: 0 }}>
-                            {copied === s.id ? <Check size={16} className="text-emerald-600" /> : <Copy size={16} />}
-                            <span className="hidden sm:inline">{copied === s.id ? 'Copied' : 'Copy'}</span>
-                          </button>
-                        )}
-                        {userIsAdmin && (
-                          <span className="ml-auto flex items-center gap-2">
-                            <button onClick={() => setEditing(s)} className={`${act} w-10 !px-0 bg-white text-maroon-800/70 ring-sandal-200 hover:bg-sandal-100`} aria-label="Edit" title="Edit" style={{ minHeight: 0 }}>
-                              <Pencil size={16} />
-                            </button>
-                            <button onClick={() => move(idx, -1)} disabled={idx <= 0} className={`${act} w-10 !px-0 bg-white text-maroon-800/70 ring-sandal-200 hover:bg-sandal-100 disabled:opacity-30`} aria-label="Move up" title="Move up" style={{ minHeight: 0 }}>
-                              <ChevronUp size={17} />
-                            </button>
-                            <button onClick={() => move(idx, 1)} disabled={idx >= slokas.length - 1} className={`${act} w-10 !px-0 bg-white text-maroon-800/70 ring-sandal-200 hover:bg-sandal-100 disabled:opacity-30`} aria-label="Move down" title="Move down" style={{ minHeight: 0 }}>
-                              <ChevronDown size={17} />
-                            </button>
-                            <button onClick={() => removeSloka(s)} className={`${act} w-10 !px-0 bg-white text-rose-600 ring-rose-200 hover:bg-rose-50`} aria-label="Delete" title="Delete" style={{ minHeight: 0 }}>
-                              <Trash2 size={16} />
-                            </button>
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Comments */}
-                      {commentsOpen === s.id && (
-                        <div className="space-y-2.5 rounded-2xl bg-white p-3 ring-1 ring-sandal-200/80 motion-safe:animate-fadeIn">
-                          {comments.length === 0 && <p className="py-1 text-center text-sm text-maroon-900/50">No comments yet.</p>}
-                          {comments.map((c) => (
-                            <div key={c.id} className="flex items-start gap-2.5 rounded-xl bg-sandal-50/70 px-3 py-2.5">
-                              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-100 text-xs font-bold uppercase text-brand-700" aria-hidden="true">
-                                {(c.userName || 'D').trim().charAt(0)}
-                              </span>
-                              <div className="min-w-0 flex-1">
-                                <div className="flex items-baseline justify-between gap-2">
-                                  <span className="min-w-0 truncate text-sm font-semibold text-maroon-900">{c.userName}</span>
-                                  <span className="shrink-0 text-[11px] text-maroon-900/45">{new Date(c.timestamp).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span>
-                                </div>
-                                <p className="mt-0.5 whitespace-pre-line break-words text-sm leading-relaxed text-maroon-900/75">{c.text}</p>
-                              </div>
-                            </div>
-                          ))}
-                          <div className="flex items-center gap-2">
-                            <input
-                              value={commentText[s.id] || ''}
-                              onChange={(e) => setCommentText((c) => ({ ...c, [s.id]: e.target.value }))}
-                              onKeyDown={(e) => e.key === 'Enter' && addComment(s.id)}
-                              placeholder="Write a comment"
-                              aria-label="Write a comment"
-                              className={`${fieldCls} h-11 min-w-0 flex-1`}
-                            />
-                            <button onClick={() => addComment(s.id)} className="btn-primary h-11 shrink-0 px-3.5" aria-label="Post comment">
-                              <Send size={16} />
-                            </button>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </li>
-            );
-          })}
+                </span>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sandal-50 text-maroon-900/40 ring-1 ring-sandal-200 transition-all duration-200 group-hover:translate-x-0.5 group-hover:bg-white group-hover:text-brand-600">
+                  <ChevronRight size={17} />
+                </span>
+              </button>
+            </li>
+          ))}
         </ul>
       )}
 
@@ -529,24 +581,7 @@ const SlokasLibrary: React.FC = () => {
       )}
 
       {showAdd && <MantraForm mode="admin" onClose={() => setShowAdd(false)} onSubmit={addSloka} />}
-      {editing && (
-        <MantraForm
-          mode="edit"
-          initial={{
-            title: editing.title,
-            mantra: editing.mantra,
-            meaning: editing.meaning || '',
-            category: editing.category || 'Mantra',
-            lines: editing.lines,
-            hiMantra: editing.translations?.hi?.mantra || '',
-            hiMeaning: editing.translations?.hi?.meaning || '',
-            teMantra: editing.translations?.te?.mantra || '',
-            teMeaning: editing.translations?.te?.meaning || '',
-          }}
-          onClose={() => setEditing(null)}
-          onSubmit={saveEdit}
-        />
-      )}
+      {editSheet}
       {showRequest && <SlokaRequestForm onClose={() => setShowRequest(false)} />}
       {requestLang && <LanguageRequestForm existing={langOptions.map((l) => l.label)} onClose={() => setRequestLang(false)} />}
       {translateFor && <MantraTranslateForm sloka={translateFor.sloka} lang={translateFor.lang} langName={translateFor.langName} onClose={() => setTranslateFor(null)} />}

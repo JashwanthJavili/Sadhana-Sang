@@ -99,9 +99,12 @@ export const typedLines = (raw: string) => {
 /** Line choices an admin can set for a mantra. 0 = keep the lines as typed. */
 export const LINE_CHOICES: { value: number | undefined; label: string }[] = [
   { value: undefined, label: 'Auto' },
-  { value: 1, label: '1' },
-  { value: 2, label: '2' },
-  { value: 3, label: '3' },
-  { value: 4, label: '4' },
   { value: 0, label: 'As typed' },
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ({ value: n, label: `${n} ${n === 1 ? 'line' : 'lines'}` })),
+];
+
+/** Font sizes (px) an admin can set for a mantra. undefined = fit to screen. */
+export const FONT_SIZE_CHOICES: { value: number | undefined; label: string }[] = [
+  { value: undefined, label: 'Auto (fit screen)' },
+  ...[14, 16, 18, 20, 22, 24, 26, 28, 32].map((n) => ({ value: n, label: `${n} px` })),
 ];

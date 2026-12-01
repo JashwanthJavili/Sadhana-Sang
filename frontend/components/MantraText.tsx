@@ -28,13 +28,15 @@ interface Props {
   className?: string;
   /** Largest font size (px) the text may grow to. Defaults to 22. */
   maxSize?: number;
+  /** Fixed font size (px) set by an admin. Lines that don't fit then wrap. */
+  fontSize?: number;
 }
 
 /**
  * Shows a mantra in a fixed number of lines, shrinking the letters so each
  * line fits the width of the screen and never wraps.
  */
-const MantraText: React.FC<Props> = ({ text, lines: wanted, className = '', maxSize = MAX_SIZE }) => {
+const MantraText: React.FC<Props> = ({ text, lines: wanted, className = '', maxSize = MAX_SIZE, fontSize }) => {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [, setFontsReady] = useState(0);
@@ -81,8 +83,13 @@ const MantraText: React.FC<Props> = ({ text, lines: wanted, className = '', maxS
     }
   }
   // too long to fit even at the smallest readable size: wrap instead of scrolling sideways
-  const wrap = size < MIN_SIZE;
+  let wrap = size < MIN_SIZE;
   size = Math.max(MIN_SIZE, Math.floor(size * 10) / 10);
+  if (fontSize && fontSize > 0) {
+    // admin chose a size: keep it, and wrap any line that would not fit
+    wrap = width > 0 && fitSize(lines) < fontSize && (20 * width) / widest(lines) < fontSize;
+    size = fontSize;
+  }
 
   return (
     <div ref={box} className={`w-full overflow-hidden text-center ${className}`}>

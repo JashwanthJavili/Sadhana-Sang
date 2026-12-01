@@ -147,7 +147,7 @@ const EkadashiDetailPage: React.FC = () => {
             </p>
           )}
           <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-maroon-900/75">{L.summary}</p>
-          <nav className="-mx-1 mt-5 flex gap-2 overflow-x-auto px-1 pb-1" style={{ scrollbarWidth: 'none' }} aria-label="Sections">
+          <nav className="-mx-1 mt-4 flex gap-2 overflow-x-auto px-1 py-1" style={{ scrollbarWidth: 'none' }} aria-label="Sections">
             {[
               ['#story', t.story],
               ['#teachings', t.teachings],

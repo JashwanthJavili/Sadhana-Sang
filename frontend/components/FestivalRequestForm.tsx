@@ -99,7 +99,7 @@ export default function FestivalRequestForm({ onClose }: FestivalRequestFormProp
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-gray-200">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-orange-400 to-pink-500 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center">
               <Calendar className="w-5 h-5 text-white" />
             </div>
             <div>
@@ -138,7 +138,7 @@ export default function FestivalRequestForm({ onClose }: FestivalRequestFormProp
                 name="name"
                 value={formData.name}
                 onChange={handleChange}
-                className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-300 focus:border-transparent"
                 placeholder="e.g., Janmashtami"
                 required
               />
@@ -159,7 +159,7 @@ export default function FestivalRequestForm({ onClose }: FestivalRequestFormProp
                   name="date"
                   value={formData.date}
                   onChange={handleChange}
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-300 focus:border-transparent"
                   required
                 />
               </div>
@@ -198,7 +198,7 @@ export default function FestivalRequestForm({ onClose }: FestivalRequestFormProp
                 value={formData.description}
                 onChange={handleChange}
                 rows={3}
-                className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent resize-none"
+                className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-300 focus:border-transparent resize-none"
                 placeholder="Brief description of the festival..."
                 required
               />
@@ -215,7 +215,7 @@ export default function FestivalRequestForm({ onClose }: FestivalRequestFormProp
               value={formData.significance}
               onChange={handleChange}
               rows={3}
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent resize-none"
+              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-300 focus:border-transparent resize-none"
               placeholder="Spiritual significance and importance..."
             />
           </div>
@@ -230,7 +230,7 @@ export default function FestivalRequestForm({ onClose }: FestivalRequestFormProp
               value={formData.observances}
               onChange={handleChange}
               rows={3}
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent resize-none"
+              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-300 focus:border-transparent resize-none"
               placeholder="How this festival is observed (fasting, ceremonies, etc.)..."
             />
           </div>
@@ -247,7 +247,7 @@ export default function FestivalRequestForm({ onClose }: FestivalRequestFormProp
             </button>
             <button
               type="submit"
-              className="flex-1 px-4 py-2.5 bg-gradient-to-r from-orange-500 to-pink-500 text-white rounded-lg hover:from-orange-600 hover:to-pink-600 transition-all font-medium shadow-lg shadow-orange-500/30 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex-1 px-4 py-2.5 bg-brand-500 text-white rounded-lg hover:bg-brand-600 transition-all font-medium disabled:opacity-50 disabled:cursor-not-allowed"
               disabled={isSubmitting}
             >
               {isSubmitting ? 'Submitting...' : 'Add Festival'}

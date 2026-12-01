@@ -244,7 +244,7 @@ const Dashboard: React.FC = () => {
   return (
     <div className="mx-auto w-full max-w-5xl space-y-3 sm:space-y-4">
       {/* 1. Greeting */}
-      <section className="relative animate-rise-in overflow-hidden rounded-3xl bg-gradient-to-br from-amber-50 via-white to-orange-50 text-maroon-900 shadow-soft ring-1 ring-amber-200/70">
+      <section className="relative animate-rise-in overflow-hidden rounded-3xl bg-gradient-to-br from-amber-50 via-white to-sandal-50 text-maroon-900 shadow-soft ring-1 ring-sandal-200">
         <img
           src={heroImage}
           alt=""
@@ -273,13 +273,13 @@ const Dashboard: React.FC = () => {
         <div className="flex items-center gap-4">
           <div className="relative h-16 w-16 shrink-0">
             <svg viewBox="0 0 36 36" className="h-16 w-16 -rotate-90">
-              <circle cx="18" cy="18" r="15.5" fill="none" stroke="#fef3c7" strokeWidth="3.5" />
+              <circle cx="18" cy="18" r="15.5" fill="none" stroke="#F4E8D3" strokeWidth="3.5" />
               <circle
                 cx="18"
                 cy="18"
                 r="15.5"
                 fill="none"
-                stroke="#f97316"
+                stroke="#C28D5C"
                 strokeWidth="3.5"
                 strokeLinecap="round"
                 strokeDasharray={`${goal > 0 ? Math.min(roundsToday / goal, 1) * 97.4 : roundsToday > 0 ? 97.4 : 0} 97.4`}
@@ -311,7 +311,7 @@ const Dashboard: React.FC = () => {
               {week.map((d) => (
                 <div key={d.key} className="flex h-5 flex-1 items-end" title={`${d.label}: ${d.rounds} rounds`}>
                   <div
-                    className={`w-full rounded-sm transition-all duration-700 ${d.isToday ? 'bg-brand-500' : 'bg-amber-200'}`}
+                    className={`w-full rounded-sm transition-all duration-700 ${d.isToday ? 'bg-brand-400' : 'bg-sandal-200'}`}
                     style={{ height: `${Math.max((d.rounds / weekMax) * 100, d.rounds > 0 ? 15 : 10)}%` }}
                   />
                 </div>

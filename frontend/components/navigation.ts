@@ -104,6 +104,7 @@ export function getPageMeta(pathname: string): { title: string; section: string 
   if (pathname.startsWith('/chat/')) return { title: 'Messages', section: 'Sangha' };
   if (pathname === '/questions/ask') return { title: 'Ask a Question', section: 'Sangha' };
   if (pathname.startsWith('/questions/')) return { title: 'Forum', section: 'Sangha' };
+  if (pathname.startsWith('/slokas/')) return { title: 'Mantras & Kirtans', section: 'Library' };
   if (pathname.startsWith('/festival/')) return { title: 'Vaishnava Calendar', section: 'Library' };
   if (pathname.startsWith('/ekadashi/')) return { title: 'Ekadashi', section: 'Library' };
   return { title: 'Sadhana Sang', section: '' };

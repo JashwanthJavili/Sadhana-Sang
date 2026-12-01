@@ -634,7 +634,7 @@ const AdminPanel: React.FC = () => {
 
       {/* Overview numbers */}
       {stats && (
-        <div className="-mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0" style={{ scrollbarWidth: 'none' }}>
+        <div className="-mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 py-1 sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0" style={{ scrollbarWidth: 'none' }}>
           {[
             { label: 'Users', value: stats.totalUsers, icon: Users, tone: 'bg-marigold-100 text-brand-700' },
             { label: 'Active today', value: stats.activeUsers, icon: Activity, tone: 'bg-emerald-100 text-emerald-700' },

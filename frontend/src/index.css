@@ -54,8 +54,8 @@
   }
 
   ::selection {
-    background-color: #fed7aa;
-    color: #7c2d12;
+    background-color: #F2DEC4;
+    color: #553723;
   }
 
   input:focus-visible,
@@ -64,7 +64,7 @@
     outline: none;
   }
   *:focus-visible {
-    outline: 2px solid #ea580c;
+    outline: 2px solid #C28D5C;
     outline-offset: 2px;
   }
 
