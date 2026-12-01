@@ -30,6 +30,8 @@ export interface SlokaRequest {
   category?: string;
   purport?: string;
   reference?: string;
+  /** id of the mantra created when this request was approved */
+  publishedId?: string;
   requesterId: string;
   requesterName: string;
   requesterEmail: string;
@@ -353,6 +355,8 @@ export const reviewSlokaRequest = async (
           likes: 0,
           likedBy: [],
         });
+        // remember which mantra this request became, so its status stays true if it is deleted later
+        await update(ref(db, `slokaRequests/${requestId}`), { publishedId: newSlokaRef.key });
       }
     }
 

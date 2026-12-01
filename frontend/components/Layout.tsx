@@ -454,7 +454,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
       <div className={`flex min-h-screen flex-col transition-[padding] duration-200 ${collapsed ? 'lg:pl-[76px]' : 'lg:pl-64'}`}>
         {/* Top bar */}
-        <header style={{ paddingTop: "env(safe-area-inset-top)" }} className={`pinned-bar sticky top-0 z-30 border-b border-sandal-200/70 bg-sandal-100/80 backdrop-blur-xl ${isChatRoute ? 'hidden' : ''}`}>
+        <header style={{ paddingTop: "env(safe-area-inset-top)" }} className={`pinned-bar sticky top-0 z-30 border-b border-sandal-200/70 backdrop-blur-xl ${'bg-sandal-100/80'} ${isChatRoute ? 'hidden' : ''}`}>
           <div className="flex h-16 items-center gap-2 px-3 sm:h-[72px] sm:px-6 lg:px-8">
             <button onClick={() => setMobileOpen(true)} data-tour="menu" className="header-icon-btn lg:hidden" aria-label="Open menu">
               <Menu size={20} />

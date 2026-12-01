@@ -18,7 +18,7 @@ interface Step {
   targets: string[];
   title: string;
   text?: string;
-  /** shown as a short numbered list when a step covers several items */
+  /** shown as a short list when a step covers several items */
   items?: GroupItem[];
 }
 
@@ -42,14 +42,10 @@ const STEPS: Step[] = [
     ],
   },
   {
-    targets: ['/chats', '/community'],
+    targets: ['/chats', '/community', '/questions'],
     title: 'Your sangha',
-    items: [
-      { target: '/chats', label: 'Messages', text: 'Private chats with devotees' },
-      { target: '/community', label: 'Devotees', text: 'Find and connect' },
-    ],
+    text: 'Message devotees, find and connect with them, and ask or answer questions in the forum.',
   },
-  { targets: ['/questions'], title: 'Forum', text: 'Ask spiritual questions and read answers from the community.' },
 ];
 
 type Box = { top: number; left: number; width: number; height: number };
@@ -177,16 +173,14 @@ const AppGuide: React.FC<AppGuideProps> = ({ active, onClose, available, onStepC
         style={{ ...box, transition: move, boxShadow: '0 0 0 9999px rgba(20,10,5,0.62)' }}
       />
 
-      {/* numbered marks on each item of a section, matching the list in the card */}
+      {/* marks on each item of a section, matching the list in the card */}
       {marks.map((m, n) =>
         m ? (
           <span
             key={`${i}-${n}`}
-            className="pointer-events-none absolute flex h-5 w-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-[11px] font-bold text-maroon-900 shadow"
+            className="pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full shadow ring-2 ring-white"
             style={{ top: m.top, left: m.left, background: '#F5CB5C', animation: `guideIn 300ms ease-out ${n * 90}ms both` }}
-          >
-            {n + 1}
-          </span>
+          />
         ) : null
       )}
 
@@ -197,9 +191,6 @@ const AppGuide: React.FC<AppGuideProps> = ({ active, onClose, available, onStepC
         style={{ top: cardTop, left: cardLeft, width: CARD_W, transition: move }}
       >
         <div className="flex items-center gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-brand-700/70">
-            {i + 1} of {steps.length}
-          </span>
           <span className="flex flex-1 gap-1" aria-hidden="true">
             {steps.map((_, n) => (
               <span key={n} className={`h-1 flex-1 rounded-full transition-colors duration-500 ${n <= i ? 'bg-gradient-to-r from-teal-500 to-emerald-500' : 'bg-sandal-200'}`} />
@@ -211,19 +202,17 @@ const AppGuide: React.FC<AppGuideProps> = ({ active, onClose, available, onStepC
           <p className="mt-1 text-[15px] font-semibold text-maroon-900">{step.title}</p>
           {step.text && <p className="mt-1 text-sm leading-relaxed text-maroon-900/65">{step.text}</p>}
           {step.items && (
-            <ol className="mt-2.5 space-y-2">
+            <ul className="mt-2.5 space-y-2.5">
               {step.items.map((it, n) => (
-                <li key={it.target} className="flex items-center gap-2.5" style={{ animation: `guideIn 300ms ease-out ${n * 90}ms both` }}>
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-maroon-900" style={{ background: '#F5CB5C' }}>
-                    {n + 1}
-                  </span>
-                  <span className="min-w-0 text-sm leading-tight">
-                    <span className="font-semibold text-maroon-900">{it.label}</span>
-                    <span className="text-maroon-900/55"> · {it.text}</span>
+                <li key={it.target} className="flex items-start gap-2.5" style={{ animation: `guideIn 300ms ease-out ${n * 90}ms both` }}>
+                  <span className="mt-[7px] h-2 w-2 shrink-0 rounded-full" style={{ background: '#F5CB5C' }} aria-hidden="true" />
+                  <span className="min-w-0 text-sm leading-snug">
+                    <span className="block font-semibold text-maroon-900">{it.label}</span>
+                    <span className="block text-maroon-900/60">{it.text}</span>
                   </span>
                 </li>
               ))}
-            </ol>
+            </ul>
           )}
         </div>
 

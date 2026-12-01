@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { RefreshCw, Sparkles } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 
 /** Set at build time (see vite.config.ts); 'dev' while developing */
 const CURRENT_BUILD = typeof __BUILD_ID__ === 'string' ? __BUILD_ID__ : 'dev';
@@ -57,10 +57,7 @@ const VersionChecker: React.FC = () => {
     <div className="fixed inset-0 z-[99999] flex items-center justify-center p-5" role="alertdialog" aria-modal="true" aria-label="Update available">
       <div className="absolute inset-0 animate-fadeIn bg-maroon-900/40 backdrop-blur-[2px]" />
       <div className="relative w-full max-w-sm animate-rise-in rounded-[28px] bg-white p-6 text-center shadow-lift">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-50 text-brand-600 ring-1 ring-amber-200">
-          <Sparkles size={24} />
-        </span>
-        <h2 className="mt-4 text-lg font-semibold text-maroon-900">A new version is ready</h2>
+        <h2 className="text-lg font-semibold text-maroon-900">A new version is ready</h2>
         <p className="mt-1.5 text-sm leading-relaxed text-maroon-900/60">Please refresh to get the latest improvements.</p>
         <button onClick={update} disabled={updating} className="btn-primary mt-5 h-11 w-full disabled:opacity-60">
           <RefreshCw size={16} className={updating ? 'animate-spin' : ''} /> {updating ? 'Updating…' : 'Refresh now'}

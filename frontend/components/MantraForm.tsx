@@ -31,18 +31,51 @@ const Block: React.FC<{ label: string; children: React.ReactNode }> = ({ label, 
   </label>
 );
 
-const Select: React.FC<{ label: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[] }> = ({ label, value, onChange, options }) => (
-  <Block label={label}>
-    <span className="relative block">
-      <select value={value} onChange={(e) => onChange(e.target.value)} className={`${field} h-11 appearance-none py-0 pr-9 text-sm`}>
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>{o.label}</option>
-        ))}
-      </select>
-      <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-maroon-900/40" />
-    </span>
-  </Block>
-);
+/** Dropdown that opens a tidy grid of choices right below it. */
+const Select: React.FC<{ label: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[] }> = ({ label, value, onChange, options }) => {
+  const [open, setOpen] = useState(false);
+  const current = options.find((o) => o.value === value) || options[0];
+  return (
+    <div>
+      <span className="mb-1.5 block text-[13px] font-semibold text-maroon-900/70">{label}</span>
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        className={`flex h-11 w-full items-center justify-between rounded-xl border bg-white px-3.5 text-sm font-medium text-maroon-900 transition ${open ? 'border-marigold-400 ring-4 ring-marigold-400/20' : 'border-sandal-300 hover:border-sandal-300/80'}`}
+        style={{ minHeight: 0 }}
+      >
+        {current.label}
+        <ChevronDown size={16} className={`text-maroon-900/40 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
+      </button>
+      <div className={`grid transition-[grid-template-rows] duration-300 ease-out ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+        <div className="min-h-0 overflow-hidden">
+          <div className="mt-2 grid grid-cols-3 gap-1.5 rounded-2xl bg-sandal-50 p-2 ring-1 ring-sandal-200/80">
+            {options.map((o) => {
+              const on = o.value === value;
+              return (
+                <button
+                  key={o.value || 'auto'}
+                  type="button"
+                  onClick={() => {
+                    onChange(o.value);
+                    setOpen(false);
+                  }}
+                  className={`flex items-center justify-center gap-1 rounded-lg px-2 py-2 text-[13px] font-semibold transition ${on ? 'bg-white text-brand-700 shadow-soft ring-1 ring-brand-200' : 'text-maroon-800/70 hover:bg-white/70'}`}
+                  style={{ minHeight: 0 }}
+                  aria-pressed={on}
+                >
+                  {on && <Check size={13} />}
+                  {o.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
 
 interface Props {
   /** suggest = devotee sends for review · admin = add now · edit = admin changes an existing one */
@@ -139,7 +172,7 @@ const MantraForm: React.FC<Props> = ({ mode, initial, onClose, onSubmit }) => {
           </Block>
 
           {admin && (
-            <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-4">
               <Select
                 label="Lines"
                 value={v.lines === undefined ? '' : String(v.lines)}

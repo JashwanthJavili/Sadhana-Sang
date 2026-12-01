@@ -105,6 +105,6 @@ export const LINE_CHOICES: { value: number | undefined; label: string }[] = [
 
 /** Font sizes (px) an admin can set for a mantra. undefined = fit to screen. */
 export const FONT_SIZE_CHOICES: { value: number | undefined; label: string }[] = [
-  { value: undefined, label: 'Auto (fit screen)' },
+  { value: undefined, label: 'Auto' },
   ...[14, 16, 18, 20, 22, 24, 26, 28, 32].map((n) => ({ value: n, label: `${n} px` })),
 ];

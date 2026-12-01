@@ -168,6 +168,22 @@ const SlokasLibrary: React.FC = () => {
     );
   }, [slokas, search]);
 
+  /** Status shown for a request. An approved one only says "Added" while it is still in the library. */
+  const requestStatus = (r: SlokaRequest): { label: string; cls: string } => {
+    if (r.status === 'pending') return { label: 'Waiting', cls: 'bg-amber-100 text-amber-800' };
+    if (r.status === 'rejected') return { label: 'Not added', cls: 'bg-rose-100 text-rose-700' };
+    const version = /^translation:([a-z0-9_-]+):(.+)$/.exec(r.reference || '');
+    const isLanguage = /^language:/.test(r.reference || '');
+    const live = isLanguage
+      ? true
+      : version
+        ? !!slokas.find((x) => x.id === version[2])?.translations?.[version[1]]?.mantra
+        : r.publishedId
+          ? slokas.some((x) => x.id === r.publishedId)
+          : slokas.some((x) => x.title === r.title && x.addedBy === r.requesterId);
+    return live ? { label: 'Added', cls: 'bg-emerald-100 text-emerald-800' } : { label: 'Removed', cls: 'bg-stone-100 text-stone-600' };
+  };
+
   const textIn = (s: Sloka, lang: Lang) =>
     s.translations?.[lang]?.mantra?.trim() || (lang === 'hi' || lang === 'te' ? knownTranslation(s.mantra, lang) : null) || '';
 
@@ -379,17 +395,22 @@ const SlokasLibrary: React.FC = () => {
             </button>
           </div>
         ) : (
-          <div className="rounded-3xl bg-gradient-to-b from-sandal-100 to-sandal-50 px-4 py-6 shadow-soft ring-1 ring-sandal-200 sm:px-8">
-            <div key={v.lang} className="break-words text-center font-medium text-maroon-900 motion-safe:animate-fadeIn">
-              <MantraText text={v.mantra} lines={v.lang === 'en' ? s.lines : 0} maxSize={26} fontSize={s.fontSize} />
-            </div>
+          <div key={v.lang} className="font-normal text-maroon-900 motion-safe:animate-fadeIn">
+            <MantraText
+              text={v.mantra}
+              lines={v.lang === 'en' ? s.lines : 0}
+              maxSize={30}
+              fontSize={s.fontSize}
+              boxPad={42}
+              boxClassName="rounded-2xl border border-brand-200 bg-white px-5 py-4 shadow-soft"
+            />
           </div>
         )}
 
         {/* Purport */}
         {!v.missing && v.meaning && (
-          <section className="rounded-2xl border-l-4 border-brand-300 bg-white py-3.5 pl-4 pr-4 shadow-soft ring-1 ring-sandal-200/70">
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-600">Purport</h2>
+          <section className="px-1 pt-1">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-maroon-900/45">Purport</h2>
             <p className="mt-1.5 whitespace-pre-line break-words text-[15px] leading-[1.75] text-maroon-900/80">{v.meaning}</p>
           </section>
         )}
@@ -523,20 +544,16 @@ const SlokasLibrary: React.FC = () => {
           <p className="mt-1 text-xs text-maroon-900/55">{filtering ? 'Try a different word.' : 'Mantras added by the community will appear here.'}</p>
         </div>
       ) : (
-        <ul className="overflow-hidden rounded-3xl bg-white shadow-soft ring-1 ring-sandal-200">
+        <ul className="space-y-2.5">
           {shown.map((s, i) => (
-            <li key={s.id} className={i ? 'border-t border-sandal-200/70' : ''}>
+            <li key={s.id} className="motion-safe:animate-fadeIn" style={{ animationDelay: `${Math.min(i, 8) * 35}ms` }}>
               <button
                 onClick={() => navigate(`/slokas/${s.id}`)}
-                className="group flex w-full items-center gap-3.5 px-4 py-3.5 text-left transition-colors duration-200 hover:bg-sandal-50 active:bg-sandal-100/70 sm:px-5"
+                className="group flex w-full items-center gap-3 rounded-2xl bg-white px-4 py-3.5 text-left shadow-soft ring-1 ring-sandal-200 transition-all duration-200 hover:-translate-y-px hover:shadow-card hover:ring-brand-200 active:scale-[0.99] active:bg-sandal-50"
                 style={{ minHeight: 0 }}
               >
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[15px] font-semibold leading-snug text-maroon-900">{s.title}</span>
-                </span>
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sandal-50 text-maroon-900/40 ring-1 ring-sandal-200 transition-all duration-200 group-hover:translate-x-0.5 group-hover:bg-white group-hover:text-brand-600">
-                  <ChevronRight size={17} />
-                </span>
+                <span className="min-w-0 flex-1 break-words text-[15px] font-semibold leading-snug text-maroon-900 [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] overflow-hidden">{s.title}</span>
+                <ChevronRight size={18} className="shrink-0 text-maroon-900/30 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-brand-600" />
               </button>
             </li>
           ))}
@@ -553,9 +570,7 @@ const SlokasLibrary: React.FC = () => {
               <li key={r.id} className="py-2.5 first:pt-0 last:pb-0">
                 <div className="flex items-start justify-between gap-3">
                   <span className="min-w-0 break-words text-sm font-medium text-maroon-900">{r.title}</span>
-                  <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${r.status === 'pending' ? 'bg-amber-100 text-amber-800' : r.status === 'approved' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}`}>
-                    {r.status === 'pending' ? 'Waiting' : r.status === 'approved' ? 'Added' : 'Not added'}
-                  </span>
+                  <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${requestStatus(r).cls}`}>{requestStatus(r).label}</span>
                 </div>
                 {r.adminComment && <p className="mt-1 break-words text-xs text-maroon-900/65">Note: {r.adminComment}</p>}
               </li>

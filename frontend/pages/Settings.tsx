@@ -26,8 +26,6 @@ import {
   Eye,
   UserPlus,
   Ban,
-  Sparkles,
-  Target,
   HeartHandshake,
   CalendarDays,
 } from 'lucide-react';
@@ -652,10 +650,8 @@ const Settings: React.FC = () => {
   }
 
   const displayName = settings.userName || user?.displayName || 'Devotee';
-  const genderLabel = settings.gender === 'male' ? 'Prabhuji' : settings.gender === 'female' ? 'Mataji' : '';
   const guide = known(settings.guruName);
   const temple = known(settings.iskconCenter);
-  const profileLine = [genderLabel, temple].filter(Boolean).join(' · ');
 
   return (
     <div className="mx-auto w-full max-w-2xl animate-rise-in space-y-6 pb-10">
@@ -675,14 +671,27 @@ const Settings: React.FC = () => {
           <Avatar gender={settings?.gender} name={displayName} className="h-16 w-16 shrink-0 ring-4 ring-white shadow-soft" textClassName="text-lg" />
           <div className="min-w-0 flex-1">
             <p className="break-words text-lg font-bold leading-tight text-maroon-900">{displayName}</p>
-            {profileLine && <p className="mt-0.5 break-words text-sm text-maroon-900/60">{profileLine}</p>}
-            {guide && <p className="mt-1 break-words text-xs text-maroon-900/55">Guided by {guide}</p>}
+            {(guide || temple) && (
+              <dl className="mt-1.5 grid grid-cols-[5.5rem_1fr] items-baseline gap-x-2 gap-y-1 text-[13px] leading-snug">
+                {guide && (
+                  <>
+                    <dt className="text-maroon-900/55">Guided by :</dt>
+                    <dd className="min-w-0 break-words text-maroon-900/80">{guide}</dd>
+                  </>
+                )}
+                {temple && (
+                  <>
+                    <dt className="text-maroon-900/55">Temple :</dt>
+                    <dd className="min-w-0 break-words text-maroon-900/80">{temple}</dd>
+                  </>
+                )}
+              </dl>
+            )}
             {(!guide || !temple) && !isGuest && (
               <button type="button" onClick={handleEdit} className="mt-1 text-left text-xs font-semibold text-[#B8860B] hover:underline" style={{ minHeight: 0 }}>
                 {!guide && !temple ? 'Add your spiritual guide and temple' : !guide ? 'Add your spiritual guide' : 'Add your temple'}
               </button>
             )}
-            {user?.email && !isGuest && <p className="mt-1 break-all text-xs text-maroon-900/45">{user.email}</p>}
           </div>
         </div>
         <button type="button" onClick={handleEdit} className="btn-secondary mt-4 h-11 w-full justify-center rounded-xl transition">
@@ -690,57 +699,6 @@ const Settings: React.FC = () => {
           Edit profile
         </button>
       </section>
-      )}
-
-      {/* My journey — private to the devotee */}
-      {!isGuest && (
-        <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-amber-50 via-white to-emerald-50/40 p-4 shadow-soft ring-1 ring-sandal-200 sm:p-5">
-          <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-[15px] font-semibold text-maroon-900">
-              <Sparkles size={16} className="text-marigold-500" /> My journey
-            </h2>
-            <span className="text-[11px] font-medium text-maroon-900/40">Only you can see this</span>
-          </div>
-          {settings.sankalpa ? (
-            <blockquote className="mt-3 rounded-2xl bg-white/80 px-4 py-3 text-[15px] italic leading-relaxed text-maroon-900/80 ring-1 ring-amber-200/60">
-              “{settings.sankalpa}”
-            </blockquote>
-          ) : (
-            <button type="button" onClick={handleEdit} className="mt-3 w-full rounded-2xl border border-dashed border-amber-300 px-4 py-3 text-left text-sm text-maroon-900/55 hover:bg-white/60">
-              Add your sankalpa — who do you wish to become?
-            </button>
-          )}
-          {!!settings.seeking?.length && (
-            <div className="mt-3">
-              <p className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-maroon-900/55">
-                <Target size={13} /> The change I am seeking
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {settings.seeking.map((x) => (
-                  <span key={x} className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-maroon-900/75 ring-1 ring-sandal-200">
-                    {x}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-          <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
-            {[
-              ['Practising', settings.practiceDuration],
-              ['Initiation', settings.initiationStatus],
-              ['Daily goal', settings.dailyRoundsGoal ? `${settings.dailyRoundsGoal} rounds` : ''],
-              ['City', settings.city],
-              ['Came through', [settings.referralSource, settings.referredBy].filter(Boolean).join(' · ')],
-            ]
-              .filter(([, v]) => v)
-              .map(([k, v]) => (
-                <div key={k} className="min-w-0 rounded-xl bg-white/80 px-3 py-2 ring-1 ring-sandal-200/80">
-                  <dt className="text-maroon-900/45">{k}</dt>
-                  <dd className="truncate font-semibold text-maroon-900">{v}</dd>
-                </div>
-              ))}
-          </dl>
-        </section>
       )}
 
       {/* Edit profile sheet */}

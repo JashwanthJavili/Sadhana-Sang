@@ -135,9 +135,6 @@ const QuestionsPage: React.FC = () => {
           <HelpCircle size={32} className="mx-auto text-maroon-900/25" />
           <p className="mt-3 text-sm font-semibold text-maroon-900">{filtering ? 'No questions found' : 'No questions yet'}</p>
           <p className="mt-1 text-sm text-maroon-900/55">{filtering ? 'Try a different word or topic.' : 'Be the first to ask something.'}</p>
-          <button onClick={() => navigate('/questions/ask')} className="btn-primary mt-5 h-11">
-            <Plus size={16} /> Ask a question
-          </button>
         </div>
       ) : (
         <ul className="space-y-3">

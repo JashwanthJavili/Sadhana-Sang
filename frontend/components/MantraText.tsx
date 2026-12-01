@@ -30,13 +30,17 @@ interface Props {
   maxSize?: number;
   /** Fixed font size (px) set by an admin. Lines that don't fit then wrap. */
   fontSize?: number;
+  /** Draw a box that hugs the text (its width follows the longest line). */
+  boxClassName?: string;
+  /** Horizontal space (px) the box adds around the text: padding + border. */
+  boxPad?: number;
 }
 
 /**
  * Shows a mantra in a fixed number of lines, shrinking the letters so each
  * line fits the width of the screen and never wraps.
  */
-const MantraText: React.FC<Props> = ({ text, lines: wanted, className = '', maxSize = MAX_SIZE, fontSize }) => {
+const MantraText: React.FC<Props> = ({ text, lines: wanted, className = '', maxSize = MAX_SIZE, fontSize, boxClassName, boxPad = 0 }) => {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [, setFontsReady] = useState(0);
@@ -57,7 +61,8 @@ const MantraText: React.FC<Props> = ({ text, lines: wanted, className = '', maxS
   }, []);
 
   // font size (px) that makes the widest line fit
-  const fitSize = (ls: string[]) => (width > 0 ? Math.min(maxSize, (20 * width) / widest(ls)) : 16);
+  const avail = Math.max(0, width - boxPad);
+  const fitSize = (ls: string[]) => (avail > 0 ? Math.min(maxSize, (20 * avail) / widest(ls)) : 16);
 
   let lines: string[];
   let size: number;
@@ -87,17 +92,27 @@ const MantraText: React.FC<Props> = ({ text, lines: wanted, className = '', maxS
   size = Math.max(MIN_SIZE, Math.floor(size * 10) / 10);
   if (fontSize && fontSize > 0) {
     // admin chose a size: keep it, and wrap any line that would not fit
-    wrap = width > 0 && fitSize(lines) < fontSize && (20 * width) / widest(lines) < fontSize;
+    wrap = avail > 0 && (20 * avail) / widest(lines) < fontSize;
     size = fontSize;
+  }
+
+  const rows = lines.map((l, i) => (
+    <div key={i} className={wrap ? 'whitespace-normal break-words' : 'whitespace-nowrap'} style={{ fontFamily: FONT_STACK, fontSize: size, lineHeight: l ? 1.55 : 0.7 }}>
+      {l || ' '}
+    </div>
+  ));
+
+  if (boxClassName) {
+    return (
+      <div ref={box} className={`flex w-full justify-center ${className}`}>
+        <div className={`max-w-full text-center ${boxClassName}`}>{rows}</div>
+      </div>
+    );
   }
 
   return (
     <div ref={box} className={`w-full overflow-hidden text-center ${className}`}>
-      {lines.map((l, i) => (
-        <div key={i} className={wrap ? 'whitespace-normal break-words' : 'whitespace-nowrap'} style={{ fontFamily: FONT_STACK, fontSize: size, lineHeight: l ? 1.55 : 0.7 }}>
-          {l || '\u00a0'}
-        </div>
-      ))}
+      {rows}
     </div>
   );
 };
