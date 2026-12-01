@@ -242,7 +242,7 @@ const About: React.FC = () => {
                 </button>
                 <div className={`grid transition-[grid-template-rows] duration-300 ease-out ${isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
                   <div className="min-h-0 overflow-hidden">
-                    <p className="px-5 pb-4 text-sm leading-relaxed text-maroon-900/65">{item.a}</p>
+                    <p className="px-5 pb-4 text-sm leading-relaxed text-maroon-900/65 text-justify hyphens-auto">{item.a}</p>
                   </div>
                 </div>
               </div>

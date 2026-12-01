@@ -151,7 +151,7 @@ const EkadashiDetailPage: React.FC = () => {
               {t.alsoKnownAs} {L.altNames.join(', ')}
             </p>
           )}
-          <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-maroon-900/75">{L.summary}</p>
+          <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-maroon-900/75 text-justify hyphens-auto">{L.summary}</p>
           <nav className="-mx-1 mt-4 flex gap-2 overflow-x-auto px-1 py-1" style={{ scrollbarWidth: 'none' }} aria-label="Sections">
             {[
               ['#story', t.story],
@@ -213,11 +213,11 @@ const EkadashiDetailPage: React.FC = () => {
       {t.translationNote && <p className="rounded-2xl bg-sandal-50 px-4 py-3 text-xs leading-relaxed text-maroon-900/60 ring-1 ring-sandal-200">{t.translationNote}</p>}
 
       <Section icon={<Flower2 size={18} />} title={t.significance}>
-        <p className="text-[15px] leading-relaxed text-maroon-900/80">{L.significance}</p>
+        <p className="text-[15px] leading-relaxed text-maroon-900/80 text-justify hyphens-auto">{L.significance}</p>
         {L.specialObservance && (
           <div className="mt-4 rounded-2xl bg-amber-50/70 p-4 ring-1 ring-amber-200/70">
             <p className="eyebrow mb-1 text-amber-800/70">{t.specialObservance}</p>
-            <p className="text-sm leading-relaxed text-maroon-900/80">{L.specialObservance}</p>
+            <p className="text-sm leading-relaxed text-maroon-900/80 text-justify hyphens-auto">{L.specialObservance}</p>
           </div>
         )}
       </Section>
@@ -266,7 +266,7 @@ const EkadashiDetailPage: React.FC = () => {
               {t.quote && t.quoteVerified && (
                 <blockquote className="mb-2 border-l-4 border-brand-300 pl-3 text-[15px] italic leading-relaxed text-maroon-900">“{t.quote}”</blockquote>
               )}
-              <p className="text-sm leading-relaxed text-maroon-900/80">{t.summary}</p>
+              <p className="text-sm leading-relaxed text-maroon-900/80 text-justify hyphens-auto">{t.summary}</p>
               <figcaption className="mt-2 text-xs font-medium">
                 {t.url ? (
                   <a href={t.url} target="_blank" rel="noreferrer" className="text-brand-700 hover:underline">

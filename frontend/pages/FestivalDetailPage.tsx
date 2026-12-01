@@ -125,7 +125,7 @@ const FestivalDetailPage: React.FC = () => {
           {when && <span className="rounded-full bg-brand-500 px-3 py-1 text-xs font-semibold text-white">{when}</span>}
         </div>
         <h1 className="mt-4 text-3xl font-semibold leading-tight text-maroon-900 sm:text-4xl">{translated.name || festival.name}</h1>
-        <p className="mt-3 text-base leading-relaxed text-maroon-900/70">{translated.shortDescription || festival.shortDescription}</p>
+        <p className="mt-3 text-base leading-relaxed text-maroon-900/70 text-justify hyphens-auto">{translated.shortDescription || festival.shortDescription}</p>
 
         <div className="mt-5 flex flex-wrap items-center gap-2">
           <button onClick={() => setShowTranslate((s) => !s)} className="btn-secondary btn-sm">
@@ -164,13 +164,13 @@ const FestivalDetailPage: React.FC = () => {
 
       {festival.fullDescription && (
         <Section title="About">
-          <p className="whitespace-pre-line text-[15px] leading-7 text-maroon-900/80">{translated.fullDescription || festival.fullDescription}</p>
+          <p className="whitespace-pre-line text-[15px] leading-7 text-maroon-900/80 text-justify hyphens-auto">{translated.fullDescription || festival.fullDescription}</p>
         </Section>
       )}
 
       {festival.significance && (
         <Section title="Why we celebrate">
-          <p className="whitespace-pre-line text-[15px] leading-7 text-maroon-900/80">{translated.significance || festival.significance}</p>
+          <p className="whitespace-pre-line text-[15px] leading-7 text-maroon-900/80 text-justify hyphens-auto">{translated.significance || festival.significance}</p>
         </Section>
       )}
 

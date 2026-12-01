@@ -411,7 +411,7 @@ const SlokasLibrary: React.FC = () => {
         {!v.missing && v.meaning && (
           <section className="px-1 pt-1">
             <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#6B5D58]">Purport</h2>
-            <p className="mt-1.5 whitespace-pre-line break-words text-[15px] leading-[1.75] text-maroon-900/80">{v.meaning}</p>
+            <p className="mt-1.5 whitespace-pre-line break-words text-[15px] leading-[1.75] text-maroon-900/80 text-justify hyphens-auto">{v.meaning}</p>
           </section>
         )}
 
