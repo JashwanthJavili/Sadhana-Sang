@@ -422,8 +422,6 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         style={{ minHeight: 0 }}
         aria-current={active ? 'page' : undefined}
       >
-        {/* active indicator */}
-        <span className={`absolute top-0 h-[3px] w-8 rounded-b-full bg-brand-600 transition-all duration-300 ${active ? 'opacity-100' : 'scale-x-0 opacity-0'}`} />
         <span className="relative">
           <Icon size={21} strokeWidth={active ? 2.3 : 1.9} />
           {dot && <span className="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-brand-600 ring-2 ring-white" />}

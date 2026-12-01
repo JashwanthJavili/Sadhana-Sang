@@ -50,6 +50,14 @@ const ChatWindow: React.FC = () => {
   // Common emojis for quick access
   const quickEmojis = ['🙏', '🕉️', '📿', '🌺', '🔱', '❤️', '😊', '🌟', '✨', '🌸'];
 
+  // white status bar while chatting, to match the header
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const prev = meta?.getAttribute('content') || '#FBF5EA';
+    meta?.setAttribute('content', '#FFFFFF');
+    return () => meta?.setAttribute('content', prev);
+  }, []);
+
   useEffect(() => {
     if (!chatId || !user) return;
 
@@ -280,7 +288,7 @@ const ChatWindow: React.FC = () => {
   return (
     <div className="relative mx-auto flex h-[100dvh] max-w-3xl flex-col overflow-hidden bg-sandal-100 sm:h-[calc(100dvh-2rem)] sm:rounded-3xl sm:shadow-card sm:ring-1 sm:ring-sandal-200">
       {/* Header */}
-      <div style={{ paddingTop: "max(0.5rem, env(safe-area-inset-top))" }} className="relative z-10 flex shrink-0 items-center gap-1 border-b border-sandal-200/80 bg-white/95 px-1.5 pb-2 shadow-[0_1px_8px_-4px_rgba(67,27,17,0.12)] backdrop-blur-md sm:px-3">
+      <div style={{ paddingTop: "max(0.5rem, env(safe-area-inset-top))" }} className="relative z-10 flex shrink-0 items-center gap-1 border-b border-sandal-200/80 bg-white px-1.5 pb-2 shadow-[0_1px_8px_-4px_rgba(67,27,17,0.12)] backdrop-blur-md sm:px-3">
         <button onClick={() => navigate('/chats')} className="icon-btn rounded-full text-maroon-800 hover:bg-sandal-100 hover:text-maroon-900" aria-label="Back to messages">
           <ArrowLeft size={21} />
         </button>
