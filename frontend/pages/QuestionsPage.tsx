@@ -1,5 +1,4 @@
 import CollapsibleSearch from '../components/CollapsibleSearch';
-import SharedAvatar, { guessGender } from '../components/Avatar';
 import React, { useEffect, useState } from 'react';
 import { PageLoader } from '../components/LoadingScreen';
 import { useNavigate } from 'react-router-dom';
@@ -24,9 +23,6 @@ const timeAgo = (timestamp: number) => {
   return new Date(timestamp).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 };
 
-const Avatar: React.FC<{ name: string; photo?: string; size?: 'xs' | 'sm' | 'md' }> = ({ name, size = 'sm' }) => (
-  <SharedAvatar name={name} gender={guessGender(name)} className={size === 'md' ? 'h-10 w-10' : size === 'xs' ? 'h-6 w-6' : 'h-7 w-7'} />
-);
 
 type SortKey = 'recent' | 'popular' | 'unanswered';
 
@@ -215,7 +211,6 @@ Reference: [${f.reference.label}](${f.reference.url})`,
 
                   <div className="mt-3.5 flex items-center gap-3 border-t border-sandal-100 pt-3">
                     <div className="flex min-w-0 flex-1 items-center gap-2">
-                      <Avatar name={q.userName} photo={q.userPhoto} />
                       <p className="min-w-0 truncate text-xs text-[#6B5D58]">
                         <span className="font-semibold text-maroon-900/80">{q.userName}</span>
                         <span className="mx-1">·</span>

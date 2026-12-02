@@ -1,4 +1,3 @@
-import SharedAvatar, { guessGender } from '../components/Avatar';
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { PageLoader } from '../components/LoadingScreen';
@@ -67,9 +66,6 @@ const formatTimeAgo = (timestamp: number) => {
   return new Date(timestamp).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 };
 
-const Avatar: React.FC<{ name: string; photo?: string; size?: 'xs' | 'sm' | 'md' }> = ({ name, size = 'sm' }) => (
-  <SharedAvatar name={name} gender={guessGender(name)} className={size === 'md' ? 'h-10 w-10' : size === 'xs' ? 'h-6 w-6' : 'h-8 w-8'} />
-);
 
 const fieldCls =
   'block w-full rounded-xl border border-sandal-300 bg-white px-3.5 py-3 text-base text-maroon-900 placeholder:text-[#7A6A64] focus:border-marigold-400 focus:outline-none focus:ring-4 focus:ring-marigold-400/20 sm:text-sm';
@@ -235,7 +231,6 @@ const QuestionDetailPage: React.FC = () => {
         )}
 
         <div className="mt-4 flex items-center gap-2.5">
-          <Avatar name={question.userName} photo={question.userPhoto} />
           <div className="min-w-0 leading-tight">
             <p className="truncate text-sm font-semibold text-maroon-900/85">{question.userName}</p>
             <p className="text-xs text-[#6B5D58]">
@@ -293,7 +288,6 @@ const QuestionDetailPage: React.FC = () => {
                   )}
 
                   <div className="flex items-center gap-2.5">
-                    <Avatar name={answer.userName} photo={answer.userPhoto} />
                     <div className="min-w-0 leading-tight">
                       <p className="truncate text-sm font-semibold text-maroon-900/85">{answer.userName}</p>
                       <p className="text-xs text-[#6B5D58]">{formatTimeAgo(answer.timestamp)}</p>
@@ -347,7 +341,6 @@ const QuestionDetailPage: React.FC = () => {
                       {answer.replies.map((reply) => (
                         <li key={reply.id} className="min-w-0 rounded-xl bg-sandal-50 p-3 ring-1 ring-sandal-100">
                           <div className="flex items-center gap-2">
-                            <Avatar name={reply.userName} photo={reply.userPhoto} size="xs" />
                             <span className="min-w-0 truncate text-xs font-semibold text-maroon-900/80">{reply.userName}</span>
                             <span className="shrink-0 text-[11px] text-[#6B5D58]">{formatTimeAgo(reply.timestamp)}</span>
                           </div>
@@ -395,13 +388,11 @@ const QuestionDetailPage: React.FC = () => {
             className="flex w-full items-center gap-3 rounded-2xl bg-sandal-50 px-4 py-3 text-left ring-1 ring-sandal-200 transition hover:bg-amber-50 hover:ring-marigold-400/60"
             style={{ minHeight: 0 }}
           >
-            <Avatar name={user?.displayName || 'You'} photo={user?.photoURL || undefined} />
             <span className="text-[15px] text-maroon-900/55">Would you like to answer? Share your view…</span>
           </button>
         ) : (
           <form onSubmit={handleSubmitAnswer}>
             <div className="mb-3 flex items-center gap-2.5">
-              <Avatar name={user?.displayName || 'You'} photo={user?.photoURL || undefined} />
               <p className="text-sm font-semibold text-maroon-900/85">{user?.displayName || 'Your answer'}</p>
             </div>
             <textarea
