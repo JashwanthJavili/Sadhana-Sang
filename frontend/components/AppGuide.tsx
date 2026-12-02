@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { Check } from 'lucide-react';
 
 /** Fire this event (e.g. from Settings) to replay the guide. */
 export const START_GUIDE_EVENT = 'ss:start-guide';
@@ -51,7 +52,6 @@ const STEPS: Step[] = [
       { target: '/community', label: 'Community', text: 'Find and connect with others' },
       { target: '/questions', label: 'Forum', text: 'Ask and answer questions' },
     ],
-    note: 'You can replay this tour any time from Settings.',
   },
 ];
 
@@ -81,6 +81,7 @@ const AppGuide: React.FC<AppGuideProps> = ({ active, onClose, available, onStepC
   const [i, setI] = useState(0);
   const [box, setBox] = useState<Box | null>(null);
   const [marks, setMarks] = useState<({ top: number; left: number } | null)[]>([]);
+  const [finishing, setFinishing] = useState(false);
   const [vw, setVw] = useState(window.innerWidth);
   const [vh, setVh] = useState(window.innerHeight);
   const cardRef = React.useRef<HTMLDivElement>(null);
@@ -93,6 +94,7 @@ const AppGuide: React.FC<AppGuideProps> = ({ active, onClose, available, onStepC
   useEffect(() => {
     if (!active) return;
     setI(0);
+    setFinishing(false);
     setBox(null);
     setReady(false);
     const hasMenuButton = !!findTarget('menu'); // only on phones / tablets
@@ -162,6 +164,31 @@ const AppGuide: React.FC<AppGuideProps> = ({ active, onClose, available, onStepC
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [active, steps.length, onClose]);
+
+  // A soft goodbye instead of an abrupt cut: the spotlight fades, a short thank-you shows, then the guide closes itself
+  useEffect(() => {
+    if (!finishing) return;
+    const t = window.setTimeout(onClose, 2100);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finishing]);
+
+  if (active && finishing) {
+    return createPortal(
+      <div data-guide className="fixed inset-0 z-[160] flex items-center justify-center p-6" role="dialog" aria-modal="true" aria-label="Tour complete" onClick={onClose}>
+        <style>{`@keyframes guideBg { 0% { opacity: 0 } 15% { opacity: 1 } 80% { opacity: 1 } 100% { opacity: 0 } } @keyframes guideCard { 0% { opacity: 0; transform: translateY(10px) scale(.96) } 18% { opacity: 1; transform: none } 80% { opacity: 1; transform: none } 100% { opacity: 0; transform: translateY(-6px) } } @keyframes guideTick { from { transform: scale(.4); opacity: 0 } to { transform: scale(1); opacity: 1 } } @media (prefers-reduced-motion: reduce) { [data-guide], [data-guide] * { animation-duration: 1ms !important } }`}</style>
+        <div className="absolute inset-0 bg-[rgba(20,10,5,0.45)]" style={{ animation: 'guideBg 2100ms ease forwards' }} />
+        <div className="relative w-full max-w-[300px] rounded-3xl bg-white px-6 py-7 text-center shadow-[0_20px_50px_-15px_rgba(0,0,0,0.45)]" style={{ animation: 'guideCard 2100ms cubic-bezier(.22,1,.36,1) forwards' }}>
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-700 ring-8 ring-brand-50/60" style={{ animation: 'guideTick 500ms cubic-bezier(.34,1.56,.64,1) 200ms both' }}>
+            <Check size={24} strokeWidth={2.5} />
+          </span>
+          <p className="mt-4 text-lg font-semibold text-maroon-900">You are all set</p>
+          <p className="mt-1 text-sm leading-relaxed text-maroon-900/65">Hare Krishna! Replay this tour any time from Settings.</p>
+        </div>
+      </div>,
+      document.body
+    );
+  }
 
   if (!active || !step || !box) return null;
 
@@ -240,8 +267,7 @@ const AppGuide: React.FC<AppGuideProps> = ({ active, onClose, available, onStepC
               ))}
             </ul>
           )}
-          {isLast && step.note && <p className="mt-3 text-xs leading-relaxed text-maroon-900/55">{step.note}</p>}
-        </div>
+                  </div>
 
         <div className="mt-3.5 flex items-center gap-2">
           {!isLast && (
@@ -263,7 +289,7 @@ const AppGuide: React.FC<AppGuideProps> = ({ active, onClose, available, onStepC
           <button
             type="button"
             autoFocus
-            onClick={() => (isLast ? onClose() : setI(i + 1))}
+            onClick={() => (isLast ? setFinishing(true) : setI(i + 1))}
             className="h-9 rounded-full bg-brand-600 px-4 text-sm font-semibold text-white transition hover:bg-brand-700 active:scale-95"
             style={{ minHeight: 0 }}
           >

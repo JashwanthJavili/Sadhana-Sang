@@ -29,6 +29,8 @@ import {
   HeartHandshake,
   CalendarDays,
   Share2,
+  BookOpen,
+  MapPin,
 } from 'lucide-react';
 import { SEEKING, REFERRAL_SOURCES } from '../components/OnboardingModal';
 import { listenBlocked, unblockUser, unpublishProfile, getPublicProfile } from '../services/privacy';
@@ -146,7 +148,7 @@ const deleteUserData = async (userId: string) => {
 
 const Section: React.FC<{ title: string; children: React.ReactNode; danger?: boolean }> = ({ title, children, danger }) => (
   <section>
-    <h2 className={`mb-2 px-1 text-[11px] font-semibold uppercase tracking-wide ${danger ? 'text-red-600/80' : 'text-[#6B5D58]'}`}>
+    <h2 className={`mb-2 px-1 text-[13px] font-semibold ${danger ? 'text-red-700' : 'text-maroon-900'}`}>
       {title}
     </h2>
     <div
@@ -157,6 +159,30 @@ const Section: React.FC<{ title: string; children: React.ReactNode; danger?: boo
       {children}
     </div>
   </section>
+);
+
+const IconTile: React.FC<{ icon: React.ElementType; danger?: boolean }> = ({ icon: Icon, danger }) => (
+  <Icon size={20} strokeWidth={1.75} className={`shrink-0 ${danger ? 'text-red-600' : 'text-brand-700'}`} />
+);
+
+/** A quiet tick-list row: tap anywhere to include or leave out */
+const CheckRow: React.FC<{ on: boolean; onChange: (v: boolean) => void; label: string; helper?: string }> = ({ on, onChange, label, helper }) => (
+  <button
+    type="button"
+    role="checkbox"
+    aria-checked={on}
+    onClick={() => onChange(!on)}
+    style={{ minHeight: 0 }}
+    className="flex w-full items-center gap-3 py-2.5 text-left"
+  >
+    <span className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full transition ${on ? 'bg-brand-600 text-white' : 'bg-white ring-[1.5px] ring-inset ring-sandal-300'}`}>
+      {on && <Check size={13} strokeWidth={3} />}
+    </span>
+    <span className="min-w-0 flex-1">
+      <span className="block text-sm font-medium text-maroon-900">{label}</span>
+      {helper && <span className="block text-xs text-[#6B5D58]">{helper}</span>}
+    </span>
+  </button>
 );
 
 interface RowProps {
@@ -173,7 +199,7 @@ interface RowProps {
 const Row: React.FC<RowProps> = ({ icon: Icon, label, helper, right, onClick, disabled, danger, href }) => {
   const content = (
     <>
-      <Icon size={18} className={`shrink-0 ${danger ? 'text-red-500' : 'text-[#6B5D58]'}`} />
+      <IconTile icon={Icon} danger={danger} />
       <span className="min-w-0 flex-1">
         <span className={`block break-words text-sm font-semibold ${danger ? 'text-red-700' : 'text-maroon-900'}`}>{label}</span>
         {helper && <span className="mt-0.5 block break-words text-xs leading-snug text-[#6B5D58]">{helper}</span>}
@@ -260,7 +286,7 @@ const Segmented: React.FC<{ value: string; options: [string, string][]; onChange
 const ChoiceRow: React.FC<{ icon: React.ElementType; label: string; helper: string; children: React.ReactNode }> = ({ icon: Icon, label, helper, children }) => (
   <div className="px-4 py-3.5">
     <div className="flex items-center gap-3">
-      <Icon size={18} className="shrink-0 text-[#6B5D58]" />
+      <IconTile icon={Icon} />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold text-maroon-900">{label}</p>
         <p className="mt-0.5 text-xs leading-snug text-[#6B5D58]">{helper}</p>
@@ -671,36 +697,22 @@ const Settings: React.FC = () => {
         </section>
       )}
       {!isGuest && (
-      <section className="rounded-3xl bg-white p-4 shadow-soft ring-1 ring-sandal-200 sm:p-5">
-        <div className="flex items-center gap-4">
-          <Avatar gender={settings?.gender} name={displayName} className="h-16 w-16 shrink-0 ring-4 ring-white shadow-soft" textClassName="text-lg" />
-          <div className="min-w-0 flex-1">
-            <p className="break-words text-lg font-bold leading-tight text-maroon-900">{displayName}</p>
-            {(guide || temple) && (
-              <dl className="mt-1.5 grid grid-cols-[5.5rem_1fr] items-baseline gap-x-2 gap-y-1 text-[13px] leading-snug">
-                {guide && (
-                  <>
-                    <dt className="text-[#6B5D58]">Guided by :</dt>
-                    <dd className="min-w-0 break-words text-maroon-900/80">{guide}</dd>
-                  </>
-                )}
-                {temple && (
-                  <>
-                    <dt className="text-[#6B5D58]">Temple :</dt>
-                    <dd className="min-w-0 break-words text-maroon-900/80">{temple}</dd>
-                  </>
-                )}
-              </dl>
-            )}
-            {(!guide || !temple) && !isGuest && (
-              <button type="button" onClick={handleEdit} className="mt-1 text-left text-xs font-semibold text-[#B8860B] hover:underline" style={{ minHeight: 0 }}>
-                {!guide && !temple ? 'Add your spiritual guide and temple' : !guide ? 'Add your spiritual guide' : 'Add your temple'}
-              </button>
-            )}
+      <section className="flex flex-col items-center rounded-3xl bg-white px-5 py-6 text-center shadow-soft ring-1 ring-sandal-200">
+        <Avatar gender={settings?.gender} name={displayName} className="h-20 w-20 shrink-0 ring-4 ring-sandal-100" textClassName="text-2xl" />
+        <p className="mt-3 break-words text-xl font-semibold leading-tight text-maroon-900">{displayName}</p>
+        {(guide || temple) && (
+          <div className="mt-1.5 space-y-0.5 text-sm text-maroon-900/70">
+            {guide && <p className="break-words">{guide}</p>}
+            {temple && <p className="break-words">{temple}</p>}
           </div>
-        </div>
-        <button type="button" onClick={handleEdit} className="btn-secondary mt-4 h-11 w-full justify-center rounded-xl transition">
-          <Pencil size={15} />
+        )}
+        {(!guide || !temple) && (
+          <button type="button" onClick={handleEdit} className="mt-2 text-[13px] font-semibold text-brand-700 hover:underline" style={{ minHeight: 0 }}>
+            {!guide && !temple ? 'Add your spiritual guide and temple' : !guide ? 'Add your spiritual guide' : 'Add your temple'}
+          </button>
+        )}
+        <button type="button" onClick={handleEdit} className="btn-secondary mt-4 h-10 rounded-full px-6 text-sm" style={{ minHeight: 0 }}>
+          <Pencil size={14} />
           Edit profile
         </button>
       </section>
@@ -886,24 +898,13 @@ const Settings: React.FC = () => {
               onChange={(v) => setPrivacy({ ...privacy, requestsFrom: v as PrivacyState['requestsFrom'] })}
             />
           </ChoiceRow>
-          <Row
-            icon={UserRound}
-            label="Show spiritual guide"
-            helper="Let other people see your guide"
-            right={<Toggle label="Show spiritual guide" checked={privacy.showGuruName} onChange={(v) => setPrivacy({ ...privacy, showGuruName: v })} />}
-          />
-          <Row
-            icon={Building2}
-            label="Show temple"
-            helper="Let other people see your temple"
-            right={<Toggle label="Show temple" checked={privacy.showIskconCenter} onChange={(v) => setPrivacy({ ...privacy, showIskconCenter: v })} />}
-          />
-          <Row
-            icon={Clock}
-            label="Show last seen"
-            helper="Let others see when you were last active"
-            right={<Toggle label="Show last seen" checked={privacy.showLastSeen} onChange={(v) => setPrivacy({ ...privacy, showLastSeen: v })} />}
-          />
+          <ChoiceRow icon={UserRound} label="Show on my profile" helper="Tick what other people can see">
+            <div className="mt-2 divide-y divide-sandal-200/70 border-t border-sandal-200/70">
+              <CheckRow label="Spiritual guide" on={privacy.showGuruName} onChange={(v) => setPrivacy({ ...privacy, showGuruName: v })} />
+              <CheckRow label="Temple" on={privacy.showIskconCenter} onChange={(v) => setPrivacy({ ...privacy, showIskconCenter: v })} />
+              <CheckRow label="Last seen" on={privacy.showLastSeen} onChange={(v) => setPrivacy({ ...privacy, showLastSeen: v })} />
+            </div>
+          </ChoiceRow>
           <ChoiceRow icon={MessageCircle} label="Who can message you" helper="Choose who can start a chat with you">
             <Segmented
               value={privacy.messagingPrivacy}
@@ -952,11 +953,14 @@ const Settings: React.FC = () => {
             }
           />
           {pushState === 'granted' && (
-            <>
-              <Row icon={MessageCircle} label="New messages" right={<Toggle label="New messages" checked={settings.notifyMessages !== false} onChange={(v) => setNotifyPref('notifyMessages', v)} />} />
-              <Row icon={HeartHandshake} label="Connection requests" right={<Toggle label="Connection requests" checked={settings.notifyRequests !== false} onChange={(v) => setNotifyPref('notifyRequests', v)} />} />
-              <Row icon={CalendarDays} label="Festivals & Ekadashi" helper="One day before" right={<Toggle label="Festivals" checked={settings.notifyFestivals !== false} onChange={(v) => setNotifyPref('notifyFestivals', v)} />} />
-            </>
+            <div className="animate-fadeIn px-4 pb-2 pt-3.5">
+              <p className="text-xs font-semibold text-[#6B5D58]">Notify me about</p>
+              <div className="mt-1 divide-y divide-sandal-200/70">
+                <CheckRow label="New messages" on={settings.notifyMessages !== false} onChange={(v) => setNotifyPref('notifyMessages', v)} />
+                <CheckRow label="Connection requests" on={settings.notifyRequests !== false} onChange={(v) => setNotifyPref('notifyRequests', v)} />
+                <CheckRow label="Festivals and Ekadashi" helper="A day before" on={settings.notifyFestivals !== false} onChange={(v) => setNotifyPref('notifyFestivals', v)} />
+              </div>
+            </div>
           )}
         </Section>
       )}
