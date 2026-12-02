@@ -61,7 +61,7 @@ const GuestPreview: React.FC<{ feature: GuestFeature }> = ({ feature }) => {
             type="button"
             onClick={() => navigate('/signup')}
             className="mt-5 h-12 w-full rounded-2xl text-[15px] font-semibold text-white shadow-md transition active:scale-[0.99]"
-            style={{ background: 'linear-gradient(90deg, #8C5D3A 0%, #6E482D 100%)', minHeight: 0 }}
+            style={{ background: 'linear-gradient(90deg, #B8691C 0%, #96520F 100%)', minHeight: 0 }}
           >
             Create free account
           </button>

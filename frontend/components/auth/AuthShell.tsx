@@ -1,5 +1,6 @@
 import React from 'react';
-import { AlertCircle, CheckCircle2, Eye, EyeOff } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { AlertCircle, ArrowLeft, CheckCircle2, Eye, EyeOff } from 'lucide-react';
 
 // @ts-ignore
 import heroImage from '../../utils/Images/krishna-embrace.jpg';
@@ -36,10 +37,10 @@ export const friendlyError = (err: any): string => {
 };
 
 export const inputCls =
-  'block h-12 w-full rounded-xl border border-sandal-300 bg-white px-4 text-[15px] text-maroon-900 placeholder:text-[#7A6A64] transition duration-200 focus:border-[#8C5D3A] focus:outline-none focus:ring-4 focus:ring-[#D6A878]/30';
+  'block h-12 w-full rounded-xl border border-sandal-300 bg-white px-4 text-[15px] text-maroon-900 placeholder:text-[#7A6A64] transition duration-200 focus:border-[#F2912F] focus:outline-none focus:ring-1 focus:ring-[#F2912F]/60';
 export const labelCls = 'mb-1.5 block text-[13px] font-semibold text-maroon-900/80';
 export const primaryBtn =
-  'flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-600 text-[15px] font-semibold text-white shadow-soft transition duration-200 hover:bg-brand-700 active:scale-[0.99] disabled:opacity-60';
+  'flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gold-400 text-[15px] font-semibold text-maroon-900 shadow-soft transition duration-200 hover:bg-gold-500 active:scale-[0.99] disabled:opacity-60';
 export const secondaryBtn =
   'flex h-12 items-center justify-center gap-2 rounded-xl border border-sandal-300 bg-white text-sm font-semibold text-maroon-900 transition duration-200 hover:bg-sandal-50 active:scale-[0.99] disabled:opacity-60';
 
@@ -87,8 +88,25 @@ export const PasswordField: React.FC<{
   );
 };
 
+/** Goes back to the previous screen, or Home when the page was opened directly */
+const BackButton: React.FC = () => {
+  const navigate = useNavigate();
+  return (
+    <div className="px-3 pt-3 sm:px-5">
+      <button
+        type="button"
+        onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}
+        className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-maroon-900/75 transition hover:bg-sandal-100 hover:text-maroon-900"
+        style={{ minHeight: 0 }}
+      >
+        <ArrowLeft size={17} /> Back
+      </button>
+    </div>
+  );
+};
+
 /** Shared frame for the sign-in and create-account pages: hero image on large screens, one card on the right */
-const AuthShell: React.FC<{ children: React.ReactNode; wide?: boolean }> = ({ children, wide }) => (
+const AuthShell: React.FC<{ children: React.ReactNode; wide?: boolean; bare?: boolean }> = ({ children, wide, bare }) => (
   <div className="min-h-screen bg-sandal-100 lg:grid lg:grid-cols-[1fr_1.1fr]">
     <section className="relative hidden lg:block lg:h-screen lg:p-4">
       <div className="relative h-full overflow-hidden rounded-[2rem]">
@@ -105,11 +123,14 @@ const AuthShell: React.FC<{ children: React.ReactNode; wide?: boolean }> = ({ ch
 
     <section className="flex justify-center px-4 py-8 lg:px-14">
       <div className={`h-fit w-full ${wide ? 'max-w-[460px]' : 'max-w-[420px]'} animate-rise-in overflow-hidden rounded-3xl bg-white shadow-soft ring-1 ring-sandal-200 lg:my-auto`}>
+        {!bare && (
         <div className="bg-gradient-to-br from-brand-50 via-white to-brand-100 px-6 pb-5 pt-7 text-center sm:px-8">
           <img src="/logo.png" alt="" aria-hidden="true" className="mx-auto mb-2 h-20 w-20 rounded-full object-cover shadow-soft ring-1 ring-sandal-200" />
           <p className="font-elegant text-3xl font-semibold text-maroon-900">Sadhana Sang</p>
         </div>
-        <div className="px-6 pb-7 pt-5 sm:px-8">{children}</div>
+        )}
+        {bare && <BackButton />}
+        <div className={`px-6 pb-7 sm:px-8 ${bare ? 'pt-1' : 'pt-5'}`}>{children}</div>
       </div>
     </section>
   </div>

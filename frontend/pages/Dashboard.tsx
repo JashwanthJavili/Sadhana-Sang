@@ -234,10 +234,10 @@ const Dashboard: React.FC = () => {
     parseDateKey(key).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
 
   const quickLinks = [
-    { to: '/planner', label: 'Planner', icon: <PenLine size={18} /> },
-    { to: '/journal', label: 'Journal', icon: <Heart size={18} /> },
-    { to: '/community', label: 'Community', icon: <Users size={18} /> },
-    { to: '/questions', label: 'Forum', icon: <MessagesSquare size={18} /> },
+    { to: '/planner', label: 'Planner', icon: <PenLine size={18} />, tint: 'bg-white ring-saffron-100 hover:ring-saffron-200', ic: 'text-saffron-600' },
+    { to: '/journal', label: 'Journal', icon: <Heart size={18} />, tint: 'bg-white ring-saffron-100 hover:ring-saffron-200', ic: 'text-saffron-600' },
+    { to: '/community', label: 'Community', icon: <Users size={18} />, tint: 'bg-white ring-saffron-100 hover:ring-saffron-200', ic: 'text-saffron-600' },
+    { to: '/questions', label: 'Forum', icon: <MessagesSquare size={18} />, tint: 'bg-white ring-saffron-100 hover:ring-saffron-200', ic: 'text-saffron-600' },
   ];
 
   /* -------------------------------- render -------------------------------- */
@@ -245,16 +245,16 @@ const Dashboard: React.FC = () => {
   return (
     <div className="mx-auto w-full max-w-5xl space-y-3 sm:space-y-4">
       {/* 1. Greeting */}
-      <section className="relative animate-rise-in overflow-hidden rounded-3xl bg-gradient-to-br from-brand-50 via-white to-sandal-100 text-maroon-900 shadow-soft ring-1 ring-sandal-200">
+      <section className="relative animate-rise-in overflow-hidden rounded-3xl bg-gradient-to-br from-saffron-50 via-white to-lotus-50 text-maroon-900 shadow-soft ring-1 ring-saffron-100">
         <img
           src={heroImage}
           alt=""
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 right-0 h-full w-[42%] object-cover object-[45%_20%] opacity-90 [mask-image:linear-gradient(to_right,transparent,black_65%)] sm:w-[36%] sm:opacity-100"
         />
-        <div className="relative flex min-h-[128px] items-center px-5 py-5 sm:min-h-[144px] sm:px-7">
+        <div className={`relative flex items-center px-5 sm:px-7 ${isGuest ? 'min-h-[84px] py-3 sm:min-h-[96px]' : 'min-h-[128px] py-5 sm:min-h-[144px]'}`}>
           <div className="min-w-0 max-w-[66%] sm:max-w-md">
-            <p className="text-[13px] font-semibold tracking-wide text-brand-600">Welcome back</p>
+            <p className="text-[13px] font-semibold tracking-wide text-saffron-700">Welcome back</p>
             <h1 className="mt-0.5 truncate text-xl font-semibold leading-tight sm:text-2xl">{name}</h1>
             <p className="mt-1.5 truncate text-[13.5px] text-maroon-900/70">{thought}</p>
           </div>
@@ -264,17 +264,17 @@ const Dashboard: React.FC = () => {
       <GuestJoinBanner className="animate-rise-in" />
 
       {/* 2. Today's japa — compact */}
-      <section className="animate-rise-in rounded-3xl bg-white p-3.5 shadow-soft ring-1 ring-sandal-200 sm:p-4">
+      <section className="animate-rise-in rounded-3xl bg-white p-3.5 shadow-soft ring-1 ring-saffron-100 sm:p-4">
         <div className="flex items-center gap-4">
           <div className="relative h-16 w-16 shrink-0">
             <svg viewBox="0 0 36 36" className="h-16 w-16 -rotate-90">
-              <circle cx="18" cy="18" r="15.5" fill="none" stroke="#F4E8D3" strokeWidth="3.5" />
+              <circle cx="18" cy="18" r="15.5" fill="none" stroke="#FFEBD4" strokeWidth="3.5" />
               <circle
                 cx="18"
                 cy="18"
                 r="15.5"
                 fill="none"
-                stroke="#8C5D3A"
+                stroke="#F2912F"
                 strokeWidth="3.5"
                 strokeLinecap="round"
                 strokeDasharray={`${goal > 0 ? Math.min(roundsToday / goal, 1) * 97.4 : roundsToday > 0 ? 97.4 : 0} 97.4`}
@@ -291,7 +291,7 @@ const Dashboard: React.FC = () => {
               <h2 className="text-[15px] font-semibold text-maroon-900">Today's japa</h2>
               {streak > 0 && (
                 <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-maroon-900/60">
-                  <Flame size={13} className="text-brand-600" /> {streak}d
+                  <Flame size={13} className="text-saffron-500" /> {streak}d
                 </span>
               )}
             </div>
@@ -306,7 +306,7 @@ const Dashboard: React.FC = () => {
               {week.map((d) => (
                 <div key={d.key} className="flex h-5 flex-1 items-end" title={`${d.label}: ${d.rounds} rounds`}>
                   <div
-                    className={`w-full rounded-sm transition-all duration-700 ${d.isToday ? 'bg-brand-400' : 'bg-sandal-200'}`}
+                    className={`w-full rounded-sm transition-all duration-700 ${d.isToday ? 'bg-saffron-400' : 'bg-saffron-100'}`}
                     style={{ height: `${Math.max((d.rounds / weekMax) * 100, d.rounds > 0 ? 15 : 10)}%` }}
                   />
                 </div>
@@ -315,7 +315,7 @@ const Dashboard: React.FC = () => {
           </div>
           <button
             onClick={() => navigate('/chanting')}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-glow transition active:scale-95"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gold-400 text-maroon-900 shadow-sm hover:bg-gold-500 transition active:scale-95"
             aria-label={roundsToday > 0 ? 'Continue chanting' : 'Start chanting'}
             style={{ minHeight: 0 }}
           >
@@ -330,18 +330,18 @@ const Dashboard: React.FC = () => {
       ) : nextItem ? (
         <Link
           to={nextItem.to}
-          className="group block animate-rise-in rounded-3xl bg-white p-4 shadow-soft ring-1 ring-sandal-200 transition hover:-translate-y-0.5 hover:ring-brand-300 sm:p-5"
+          className="group block animate-rise-in rounded-3xl bg-gradient-to-br from-lotus-50 to-white p-4 shadow-soft ring-1 ring-lotus-100 transition hover:-translate-y-0.5 hover:ring-lotus-200 sm:p-5"
           style={{ minHeight: 0 }}
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brand-600">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-lotus-700">
             Coming up · {nextItem.kind === 'ekadashi' ? 'Ekadashi' : 'Festival'}
           </p>
           <div className="mt-2 flex items-start justify-between gap-3">
             <h2 className="min-w-0 break-words text-xl font-semibold leading-snug text-maroon-900">{nextItem.name}</h2>
-            <ChevronRight size={20} className="mt-1 shrink-0 text-maroon-900/35 transition group-hover:translate-x-0.5 group-hover:text-brand-600" />
+            <ChevronRight size={20} className="mt-1 shrink-0 text-maroon-900/35 transition group-hover:translate-x-0.5 group-hover:text-lotus-600" />
           </div>
           <p className="mt-1 text-sm text-maroon-900/65">
-            <span className="font-semibold text-brand-700">{formatCountdown(nextItem.date, nextItem.kind)}</span>
+            <span className="font-semibold text-lotus-700">{formatCountdown(nextItem.date, nextItem.kind)}</span>
             <span className="mx-1.5 text-maroon-900/30">·</span>
             {formatDate(nextItem.date)}
           </p>
@@ -365,10 +365,10 @@ const Dashboard: React.FC = () => {
           <Link
             key={q.to}
             to={q.to}
-            className="flex h-11 items-center justify-center gap-2 rounded-xl bg-white text-sm font-medium text-maroon-900 shadow-soft ring-1 ring-sandal-200 transition hover:ring-brand-300 active:scale-[0.98]"
+            className={`flex h-12 items-center justify-center gap-2 rounded-2xl text-sm font-medium text-maroon-900 ring-1 transition active:scale-[0.98] ${q.tint}`}
             style={{ minHeight: 0 }}
           >
-            <span className="text-brand-600">{q.icon}</span>
+            <span className={q.ic}>{q.icon}</span>
             {q.label}
           </Link>
         ))}

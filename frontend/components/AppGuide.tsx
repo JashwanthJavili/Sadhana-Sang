@@ -231,7 +231,7 @@ const AppGuide: React.FC<AppGuideProps> = ({ active, onClose, available, onStepC
           <span
             key={`${i}-${n}`}
             className="pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full shadow ring-2 ring-white"
-            style={{ top: m.top, left: m.left, background: '#8C5D3A', animation: `guideIn 300ms ease-out ${n * 90}ms both` }}
+            style={{ top: m.top, left: m.left, background: '#B8691C', animation: `guideIn 300ms ease-out ${n * 90}ms both` }}
           />
         ) : null
       )}
@@ -258,7 +258,7 @@ const AppGuide: React.FC<AppGuideProps> = ({ active, onClose, available, onStepC
             <ul className="mt-2.5 space-y-2.5">
               {step.items.map((it, n) => (
                 <li key={it.target} className="flex items-start gap-2.5" style={{ animation: `guideIn 300ms ease-out ${n * 90}ms both` }}>
-                  <span className="mt-[7px] h-2 w-2 shrink-0 rounded-full" style={{ background: '#8C5D3A' }} aria-hidden="true" />
+                  <span className="mt-[7px] h-2 w-2 shrink-0 rounded-full" style={{ background: '#B8691C' }} aria-hidden="true" />
                   <span className="min-w-0 text-sm leading-snug">
                     <span className="block font-semibold text-maroon-900">{it.label}</span>
                     <span className="block text-maroon-900/60">{it.text}</span>

@@ -115,7 +115,7 @@ const Switch: React.FC<{ on: boolean; onChange: (v: boolean) => void; label: str
     aria-checked={on}
     aria-label={label}
     onClick={() => onChange(!on)}
-    className={`relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200 ${on ? 'bg-gradient-to-r from-marigold-400 to-brand-400' : 'bg-sandal-300'}`}
+    className={`relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200 ${on ? 'bg-gradient-to-r from-saffron-300 to-saffron-400' : 'bg-sandal-300'}`}
     style={{ minHeight: 0 }}
   >
     <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all duration-200 ${on ? 'left-6' : 'left-1'}`} />
@@ -165,9 +165,9 @@ const TapCircle: React.FC<{ value: number; total: number; className?: string; ch
   const c = 2 * Math.PI * r;
   return (
     <div className={`relative aspect-square ${className}`}>
-      <div className="pointer-events-none absolute inset-[6%] rounded-full bg-marigold-300/30 blur-2xl" />
+      <div className="pointer-events-none absolute inset-[6%] rounded-full bg-saffron-200/40 blur-2xl" />
       <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden="true">
-        <circle cx="50" cy="50" r={r} fill="none" strokeWidth="2.5" className="stroke-sandal-200" />
+        <circle cx="50" cy="50" r={r} fill="none" strokeWidth="2.5" className="stroke-saffron-100" />
         <circle
           cx="50"
           cy="50"
@@ -177,10 +177,10 @@ const TapCircle: React.FC<{ value: number; total: number; className?: string; ch
           strokeLinecap="round"
           strokeDasharray={c}
           strokeDashoffset={c * (1 - value / total)}
-          className="stroke-brand-500 transition-[stroke-dashoffset] duration-300 ease-out"
+          className="stroke-saffron-400 transition-[stroke-dashoffset] duration-300 ease-out"
         />
       </svg>
-      <div className="absolute inset-[8%] flex flex-col items-center justify-center rounded-full bg-gradient-to-b from-white to-sandal-50 text-center shadow-[0_14px_36px_-14px_rgba(194,141,92,0.28)] ring-1 ring-sandal-200">
+      <div className="absolute inset-[8%] flex flex-col items-center justify-center rounded-full bg-gradient-to-b from-white to-saffron-50 text-center shadow-[0_14px_36px_-14px_rgba(242,145,47,0.35)] ring-1 ring-saffron-100">
         {children}
       </div>
     </div>
@@ -466,7 +466,7 @@ export default function ChantingCounter() {
             <p className="mt-1 truncate text-2xl font-semibold tabular-nums text-maroon-900">
               {pad(todayTotal, 3)}
               <span className="px-0.5 text-maroon-900/30">:</span>
-              <span className="text-brand-600">{pad(live.beads, 3)}</span>
+              <span className="text-saffron-700">{pad(live.beads, 3)}</span>
             </p>
           </button>
           <button
@@ -482,7 +482,7 @@ export default function ChantingCounter() {
             style={{ minHeight: 0 }}
           >
             <p className="flex items-center gap-1.5 text-xs font-medium text-[#6B5D58]">
-              Time {runStart && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-500" />}
+              Time {runStart && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-saffron-500" />}
             </p>
             <p className="mt-1 truncate text-2xl font-semibold tabular-nums text-maroon-900">{clock(timeMs)}</p>
           </button>
@@ -494,7 +494,7 @@ export default function ChantingCounter() {
               <span className="font-medium text-maroon-900/70">{left ? `${todayTotal} of ${goal} rounds` : 'Reached for today'}</span>
             </div>
             <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-sandal-100">
-              <div className="h-full rounded-full bg-gradient-to-r from-marigold-300 to-brand-400 transition-[width] duration-500" style={{ width: `${pct}%` }} />
+              <div className="h-full rounded-full bg-gradient-to-r from-saffron-300 to-saffron-400 transition-[width] duration-500" style={{ width: `${pct}%` }} />
             </div>
           </div>
         )}
@@ -528,12 +528,12 @@ export default function ChantingCounter() {
       </div>
 
       {/* Counter */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-sandal-100 via-white to-white px-4 pb-4 pt-7 shadow-card ring-1 ring-sandal-200 sm:px-5">
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-saffron-50 via-white to-white px-4 pb-4 pt-7 shadow-card ring-1 ring-saffron-100 sm:px-5">
         <button
           type="button"
           {...circleTap}
           onKeyDown={(e) => (e.key === ' ' || e.key === 'Enter') && e.preventDefault()}
-          className="relative mx-auto block w-full max-w-[280px] select-none rounded-full outline-none transition-transform duration-100 [-webkit-tap-highlight-color:transparent] [touch-action:manipulation] focus-visible:ring-2 focus-visible:ring-marigold-400 active:scale-[0.98]"
+          className="relative mx-auto block w-full max-w-[280px] select-none rounded-full outline-none transition-transform duration-100 [-webkit-tap-highlight-color:transparent] [touch-action:manipulation] focus-visible:ring-2 focus-visible:ring-saffron-400 active:scale-[0.98]"
           aria-label={`Count. ${live.beads} beads, round ${live.rounds + 1}`}
         >
           <TapCircle value={live.beads} total={settings.perRound}>
@@ -547,7 +547,7 @@ export default function ChantingCounter() {
           <button
             type="button"
             onClick={() => setFocus(true)}
-            className="btn-sky h-11"
+            className="btn h-11 border border-saffron-200 bg-saffron-100 text-saffron-800 hover:bg-saffron-200"
             style={{ minHeight: 0 }}
           >
             <Maximize2 size={17} /> Full screen
@@ -555,7 +555,7 @@ export default function ChantingCounter() {
           <button
             type="button"
             onClick={() => setShowSettings(true)}
-            className="btn-violet h-11"
+            className="btn h-11 border border-saffron-200 bg-saffron-100 text-saffron-800 hover:bg-saffron-200"
             style={{ minHeight: 0 }}
           >
             <Settings2 size={17} /> Settings
@@ -651,7 +651,7 @@ export default function ChantingCounter() {
                         key={n}
                         type="button"
                         onClick={() => updateSettings({ goal: n })}
-                        className={`h-10 rounded-xl px-4 text-sm font-semibold transition ${goal === n ? 'bg-brand-100 text-brand-800 ring-1 ring-brand-300' : 'bg-sandal-50 text-maroon-800/75 ring-1 ring-sandal-200'}`}
+                        className={`h-10 rounded-xl px-4 text-sm font-semibold transition ${goal === n ? 'bg-saffron-100 text-saffron-800 ring-1 ring-saffron-300' : 'bg-sandal-50 text-maroon-800/75 ring-1 ring-sandal-200'}`}
                         style={{ minHeight: 0 }}
                       >
                         {n === 0 ? 'No goal' : n}
@@ -667,7 +667,7 @@ export default function ChantingCounter() {
                   ].map(({ key, label, Icon }) => (
                     <div key={key} className="flex items-center justify-between gap-3">
                       <span className="flex items-center gap-2.5 text-sm font-medium text-maroon-900/80">
-                        <Icon size={16} className="text-brand-500" /> {label}
+                        <Icon size={16} className="text-saffron-500" /> {label}
                       </span>
                       <Switch on={settings[key]} onChange={(v) => updateSettings({ [key]: v })} label={label} />
                     </div>
@@ -688,7 +688,7 @@ export default function ChantingCounter() {
                   </span>
                 </button>
 
-                <button type="button" onClick={() => setShowSettings(false)} className="btn-primary w-full">
+                <button type="button" onClick={() => setShowSettings(false)} className="btn w-full bg-gold-400 text-maroon-900 shadow-sm hover:bg-gold-500">
                   Done
                 </button>
               </div>
@@ -758,7 +758,7 @@ export default function ChantingCounter() {
                 <span>Rounds</span>
                 <span>Beads</span>
               </div>
-              <button type="button" onClick={() => setShowPicker(false)} className="btn-primary mt-4 w-full">
+              <button type="button" onClick={() => setShowPicker(false)} className="btn mt-4 w-full bg-gold-400 text-maroon-900 shadow-sm hover:bg-gold-500">
                 Done
               </button>
             </div>

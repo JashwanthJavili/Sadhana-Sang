@@ -61,8 +61,10 @@ interface Sloka {
 
 const t = i18n.getFixedT('en'); // the page is in English; only the mantras change language
 
+const TILE_TINTS = ['bg-saffron-50 text-saffron-600'];
+
 const fieldCls =
-  'block h-11 w-full rounded-xl border border-sandal-300 bg-white px-3.5 text-sm text-maroon-900 placeholder:text-[#7A6A64] focus:border-marigold-400 focus:outline-none focus:ring-4 focus:ring-marigold-400/20';
+  'block h-11 w-full rounded-xl border border-sandal-300 bg-white px-3.5 text-sm text-maroon-900 placeholder:text-[#7A6A64] focus:border-saffron-500 focus:outline-none focus:ring-1 focus:ring-saffron-500/60';
 
 const act = 'inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-3.5 text-[13px] font-semibold ring-1 transition';
 const pill = 'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold transition';
@@ -181,7 +183,7 @@ const SlokasLibrary: React.FC = () => {
         : r.publishedId
           ? slokas.some((x) => x.id === r.publishedId)
           : slokas.some((x) => x.title === r.title && x.addedBy === r.requesterId);
-    return live ? { label: 'Added', cls: 'bg-brand-100 text-brand-800' } : { label: 'Removed', cls: 'bg-stone-100 text-stone-600' };
+    return live ? { label: 'Added', cls: 'bg-saffron-100 text-saffron-800' } : { label: 'Removed', cls: 'bg-stone-100 text-stone-600' };
   };
 
   const textIn = (s: Sloka, lang: Lang) =>
@@ -447,7 +449,7 @@ const SlokasLibrary: React.FC = () => {
             </button>
             {!v.missing && (
               <button onClick={() => copy(s)} className={`${chip} w-9 !px-0 bg-white text-maroon-800/70 ring-sandal-200 hover:bg-sandal-100`} aria-label="Copy" title="Copy" style={{ minHeight: 0 }}>
-                {copied === s.id ? <Check size={15} className="text-brand-600" /> : <Copy size={15} />}
+                {copied === s.id ? <Check size={15} className="text-saffron-700" /> : <Copy size={15} />}
               </button>
             )}
           </div>
@@ -480,7 +482,7 @@ const SlokasLibrary: React.FC = () => {
                 aria-label="Write a comment"
                 className={`${fieldCls} h-11 min-w-0 flex-1`}
               />
-              <button onClick={() => addComment(s.id)} className="btn-primary h-11 shrink-0 px-3.5" aria-label="Post comment">
+              <button onClick={() => addComment(s.id)} className="btn h-11 shrink-0 px-3.5 bg-gold-400 text-maroon-900 shadow-sm hover:bg-gold-500" aria-label="Post comment">
                 <Send size={16} />
               </button>
             </div>
@@ -497,7 +499,7 @@ const SlokasLibrary: React.FC = () => {
           renderDetail(current)
         ) : (
           <div className="rounded-3xl bg-white px-6 py-12 text-center shadow-soft ring-1 ring-sandal-200">
-            <BookHeart size={30} className="mx-auto text-brand-300" />
+            <BookHeart size={30} className="mx-auto text-saffron-300" />
             <p className="mt-3 text-sm font-medium text-maroon-900">This mantra is no longer here</p>
             <button onClick={() => navigate('/slokas', { replace: true })} className="btn-secondary btn-sm mt-4">
               <ArrowLeft size={15} /> All mantras
@@ -517,7 +519,7 @@ const SlokasLibrary: React.FC = () => {
     <div className="mx-auto max-w-3xl animate-rise-in space-y-4 pb-4">
       {/* Search and actions share one row (the page title is already in the top bar) */}
       <div className="flex items-center gap-2">
-        <label className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-white px-4 shadow-soft ring-1 ring-sandal-200 transition focus-within:ring-2 focus-within:ring-marigold-400">
+        <label className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-white px-4 shadow-soft ring-1 ring-sandal-200 transition focus-within:ring-1 focus-within:ring-saffron-500">
           <Search size={16} className="shrink-0 text-[#6B5D58]" />
           <input
             value={search}
@@ -539,7 +541,7 @@ const SlokasLibrary: React.FC = () => {
         )}
         {devToggle}
         {userIsAdmin && (
-          <button onClick={() => setShowAdd(true)} aria-label="Add" className="btn-primary h-11 shrink-0 rounded-full px-4" style={{ minHeight: 0 }}>
+          <button onClick={() => setShowAdd(true)} aria-label="Add" className="btn h-11 shrink-0 rounded-full px-4 bg-gold-400 text-maroon-900 shadow-sm hover:bg-gold-500" style={{ minHeight: 0 }}>
             <Plus size={16} /> Add
           </button>
         )}
@@ -558,11 +560,14 @@ const SlokasLibrary: React.FC = () => {
             <li key={s.id} className="motion-safe:animate-fadeIn" style={{ animationDelay: `${Math.min(i, 8) * 35}ms` }}>
               <button
                 onClick={() => navigate(`/slokas/${s.id}`)}
-                className="group flex w-full items-center gap-3 rounded-2xl bg-white px-4 py-3.5 text-left shadow-soft ring-1 ring-sandal-200 transition-all duration-200 hover:-translate-y-px hover:shadow-card hover:ring-brand-200 active:scale-[0.99] active:bg-sandal-50"
+                className="group flex w-full items-center gap-3 rounded-2xl bg-white px-4 py-3.5 text-left shadow-soft ring-1 ring-sandal-200 transition-all duration-200 hover:-translate-y-px hover:shadow-card hover:ring-saffron-200 active:scale-[0.99] active:bg-saffron-50"
                 style={{ minHeight: 0 }}
               >
+                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${TILE_TINTS[i % TILE_TINTS.length]}`} aria-hidden="true">
+                  <BookHeart size={18} />
+                </span>
                 <span className="min-w-0 flex-1 break-words text-[15px] font-semibold leading-snug text-maroon-900 [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] overflow-hidden">{s.title}</span>
-                <ChevronRight size={18} className="shrink-0 text-maroon-900/30 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-brand-600" />
+                <ChevronRight size={18} className="shrink-0 text-maroon-900/30 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-saffron-600" />
               </button>
             </li>
           ))}

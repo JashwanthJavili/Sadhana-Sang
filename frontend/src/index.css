@@ -64,7 +64,7 @@
     outline: none;
   }
   *:focus-visible {
-    outline: 2px solid #C28D5C;
+    outline: 2px solid #DB9A48;
     outline-offset: 2px;
   }
 
@@ -128,7 +128,7 @@
     @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
   }
   .btn-primary {
-    @apply btn bg-brand-600 text-white shadow-sm hover:bg-brand-700 hover:shadow-md;
+    @apply btn bg-gold-400 text-maroon-900 shadow-sm hover:bg-gold-500;
   }
   .btn-secondary {
     @apply btn border border-stone-200 bg-white text-stone-700 shadow-soft hover:border-stone-300 hover:bg-stone-50;

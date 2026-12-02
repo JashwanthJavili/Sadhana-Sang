@@ -39,11 +39,11 @@ export const SEEKING = [
 ];
 
 // Soft gold palette — gentle on the eyes
-const GOLD = '#8C5D3A';
-const GOLD_DARK = '#6E482D';
+const GOLD = '#B8691C';
+const GOLD_DARK = '#96520F';
 
 const input =
-  'block w-full rounded-2xl border border-sandal-300 bg-white px-4 py-3.5 text-base text-maroon-900 placeholder:text-[#7A6A64] transition focus:border-[#8C5D3A] focus:outline-none focus:ring-4 focus:ring-[#D6A878]/30';
+  'block w-full rounded-2xl border border-sandal-300 bg-white px-4 py-3.5 text-base text-maroon-900 placeholder:text-[#7A6A64] transition focus:border-[#B8691C] focus:outline-none focus:ring-4 focus:ring-[#F2A456]/30';
 
 const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onComplete, prefillName }) => {
   const [step, setStep] = useState(1);
@@ -126,7 +126,7 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onComplete, p
       onClick={onClick}
       aria-pressed={selected}
       className={`flex min-h-[48px] items-center justify-between rounded-2xl border-2 px-4 py-2.5 text-left text-[15px] font-semibold transition-all duration-200 active:scale-[0.99] ${
-        selected ? 'border-[#8C5D3A] bg-[#FDF8F2] text-maroon-900 shadow-card' : 'border-sandal-200 bg-white text-maroon-900/80 hover:border-[#D6A878]'
+        selected ? 'border-[#B8691C] bg-[#FFF7EE] text-maroon-900 shadow-card' : 'border-sandal-200 bg-white text-maroon-900/80 hover:border-[#F2A456]'
       }`}
     >
       {label}
@@ -145,7 +145,7 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onComplete, p
       <div className="absolute inset-0 animate-fadeIn bg-maroon-900/50 backdrop-blur-sm" />
 
       <div ref={cardRef} className="relative w-full max-w-sm animate-scale-in overflow-hidden rounded-[32px] bg-white shadow-lift">
-        <div className="relative overflow-hidden px-6 pb-8 pt-7" style={{ background: 'linear-gradient(135deg, #FDF8F2 0%, #FAEFE1 100%)' }}>
+        <div className="relative overflow-hidden px-6 pb-8 pt-7" style={{ background: 'linear-gradient(135deg, #FFF7EE 0%, #FAEFE1 100%)' }}>
           <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-white/30" />
 
           <div className="relative flex items-center justify-between text-xs font-semibold text-maroon-900/60">
