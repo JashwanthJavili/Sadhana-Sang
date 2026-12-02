@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
-import { CheckCircle, XCircle, AlertTriangle, Info, X } from 'lucide-react';
 
 interface Toast {
   id: string;
@@ -70,13 +69,6 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     showToast({ type: 'info', title, message });
   }, [showToast]);
 
-  const toastConfig = {
-    success: { icon: CheckCircle, tone: 'text-brand-400' },
-    error: { icon: XCircle, tone: 'text-rose-400' },
-    warning: { icon: AlertTriangle, tone: 'text-amber-300' },
-    info: { icon: Info, tone: 'text-brand-300' },
-  };
-
   return (
     <ToastContext.Provider value={{ showToast, showSuccess, showError, showWarning, showInfo }}>
       {children}
@@ -84,18 +76,12 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       {/* Toasts — bottom centre, above the mobile bar, easy to reach and read */}
       <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[9999] flex flex-col items-center gap-2 px-4 lg:bottom-8" aria-live="polite">
         {toasts.map((toast) => {
-          const config = toastConfig[toast.type];
-          const Icon = config.icon;
           return (
-            <div key={toast.id} className="pointer-events-auto flex w-full max-w-sm animate-rise-in items-center gap-3 rounded-2xl bg-maroon-900 px-4 py-3 text-white shadow-lift">
-              <Icon size={19} className={config.tone} />
+            <div key={toast.id} className={`pointer-events-auto flex w-auto max-w-xs animate-rise-in items-center gap-2 rounded-full px-4 py-2 text-maroon-900 shadow-soft ring-1 ${toast.type === 'error' ? 'bg-rose-50 ring-rose-300' : 'bg-brand-50 ring-brand-300'}`}>
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold leading-snug">{toast.title}</p>
-                {toast.message && <p className="mt-0.5 text-xs leading-snug text-white/70">{toast.message}</p>}
+                <p className="text-xs font-semibold leading-snug">{toast.title}</p>
+                {toast.message && <p className="text-[11px] leading-snug text-[#6B5D58]">{toast.message}</p>}
               </div>
-              <button onClick={() => removeToast(toast.id)} className="shrink-0 rounded-full p-1 text-white/60 transition hover:text-white" aria-label="Dismiss" style={{ minHeight: 0 }}>
-                <X size={16} />
-              </button>
             </div>
           );
         })}

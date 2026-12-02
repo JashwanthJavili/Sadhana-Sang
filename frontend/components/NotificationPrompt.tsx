@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Bell, MessageCircle, UserPlus, CalendarDays, Share } from 'lucide-react';
 import { ref, get, onChildAdded, query, orderByChild, startAt } from 'firebase/database';
 import { getUserChats } from '../services/chat';
 import { db } from '../services/firebase';
@@ -54,11 +53,7 @@ const NotificationPrompt: React.FC<{ open: boolean; onClose: () => void }> = ({ 
   };
 
   const iosInstall = state === 'ios-needs-install';
-  const rows = [
-    { Icon: MessageCircle, text: 'When someone messages you' },
-    { Icon: UserPlus, text: 'When someone wants to connect' },
-    { Icon: CalendarDays, text: 'A day before festivals and Ekadashi' },
-  ];
+  const rows = ['When someone messages you', 'When someone wants to connect', 'A day before festivals and Ekadashi'];
 
   return createPortal(
     <div className="fixed inset-0 z-[150] flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label="Turn on notifications">
@@ -67,21 +62,17 @@ const NotificationPrompt: React.FC<{ open: boolean; onClose: () => void }> = ({ 
         style={{ paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}
         className="relative w-full animate-rise-in rounded-t-[28px] bg-white px-6 pt-6 shadow-lift sm:max-w-sm sm:rounded-[28px]"
       >
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl text-white shadow-soft" style={{ background: 'linear-gradient(135deg, #B8691C 0%, #96520F 100%)' }}>
-          <Bell size={26} />
-        </div>
-        <h3 className="mt-4 text-center text-xl font-semibold text-maroon-900">Stay close to your sangha</h3>
+        <h3 className="text-center text-xl font-semibold text-maroon-900">Stay close to your sangha</h3>
         <p className="mt-1 text-center text-sm text-maroon-900/60">Allow notifications so you never miss:</p>
         <ul className="mt-4 space-y-2.5">
-          {rows.map(({ Icon, text }) => (
-            <li key={text} className="flex items-center gap-3 rounded-2xl bg-sandal-50 px-3.5 py-2.5 text-sm font-medium text-white/80 ring-1 ring-sandal-200">
-              <Icon size={17} className="shrink-0 text-[#B8691C]" /> {text}
+          {rows.map((text) => (
+            <li key={text} className="rounded-2xl bg-sandal-50 px-4 py-2.5 text-sm font-medium text-maroon-900/80 ring-1 ring-sandal-200">
+              {text}
             </li>
           ))}
         </ul>
         {iosInstall ? (
-          <p className="mt-4 flex items-start gap-2 rounded-2xl bg-brand-50 px-3.5 py-3 text-xs leading-relaxed text-[#6B5D58] ring-1 ring-brand-200">
-            <Share size={15} className="mt-0.5 shrink-0 text-brand-600" />
+          <p className="mt-4 rounded-2xl bg-brand-50 px-3.5 py-3 text-xs leading-relaxed text-[#6B5D58] ring-1 ring-brand-200">
             On iPhone, first add Sadhana Sang to your Home Screen (Share → Add to Home Screen), then open it from there to turn on notifications.
           </p>
         ) : (

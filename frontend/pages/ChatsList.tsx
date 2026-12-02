@@ -35,7 +35,6 @@ const ChatsList: React.FC = () => {
   const [allChats, setAllChats] = useState<Chat[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(true);
-  const [unreadOnly, setUnreadOnly] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -99,20 +98,11 @@ const ChatsList: React.FC = () => {
     return id ? chat.participantDetails[id] : null;
   };
 
-  const unreadOf = (chat: Chat) => (user ? chat.unreadCount?.[user.uid] || 0 : 0);
-
-  // derived from the live list — no polling
-  const unreadChats = chats.filter((c) => unreadOf(c) > 0).length;
-
-  // the filter only exists while something is unread — fall back to everything once it is all read
-  useEffect(() => {
-    if (unreadOnly && unreadChats === 0) setUnreadOnly(false);
-  }, [unreadOnly, unreadChats]);
+  const unreadOf = (_chat: Chat) => 0; // unread styling is not used
 
   const shown = chats.filter((chat) => {
     const o = other(chat);
     if (!o) return false;
-    if (unreadOnly && unreadOf(chat) === 0) return false;
     const q = searchTerm.trim().toLowerCase();
     const matchesSearch = !q || o.userName.toLowerCase().includes(q) || (o.guruName || '').toLowerCase().includes(q) || (o.iskconCenter || '').toLowerCase().includes(q);
     return matchesSearch;
@@ -124,25 +114,9 @@ const ChatsList: React.FC = () => {
     <div className="mx-auto w-full max-w-3xl animate-rise-in motion-reduce:animate-none">
       {/* Toolbar + search stay pinned under the app header while the list scrolls (none when there is nothing to search) */}
       {chats.length > 0 && (
-      <div className="sticky top-[calc(4rem+env(safe-area-inset-top))] z-20 -mx-4 bg-stone-50/90 px-4 pb-3 pt-1 backdrop-blur-md sm:top-[calc(72px+env(safe-area-inset-top))] sm:-mx-6 sm:px-6">
-        {unreadChats > 0 && (
-          <div className="flex gap-1 rounded-xl bg-sandal-200/60 p-1 sm:max-w-[16rem]" role="tablist" aria-label="Filter conversations">
-            <button role="tab" aria-selected={!unreadOnly} onClick={() => setUnreadOnly(false)} className={seg(!unreadOnly)} style={{ minHeight: 0 }}>
-              All
-            </button>
-            <button role="tab" aria-selected={unreadOnly} onClick={() => setUnreadOnly(true)} className={seg(unreadOnly)} style={{ minHeight: 0 }}>
-              Unread
-              {unreadChats > 0 && (
-                <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brand-500 px-1.5 text-[10.5px] font-bold leading-none text-white">
-                  {unreadChats}
-                </span>
-              )}
-            </button>
-          </div>
-        )}
-
+      <div className="pb-3 pt-1">
         {chats.length > 0 && (
-        <div className={`flex items-center gap-2 ${unreadChats > 0 ? 'mt-2.5' : ''}`}>
+        <div className="flex items-center gap-2">
           <label className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-white px-4 shadow-soft ring-1 ring-sandal-200 transition focus-within:ring-2 focus-within:ring-marigold-400">
               <Search size={17} className="shrink-0 text-[#6B5D58]" />
               <input
@@ -192,9 +166,9 @@ const ChatsList: React.FC = () => {
         </div>
       ) : shown.length === 0 ? (
         <EmptyNote
-          icon={unreadOnly ? CheckCheck : Search}
-          title={unreadOnly ? 'You are all caught up' : 'No matching conversations'}
-          hint={unreadOnly ? 'There are no unread messages.' : 'Try a different search.'}
+          icon={Search}
+          title="No matching conversations"
+          hint="Try a different search."
           className="py-12"
         />
       ) : (
@@ -245,11 +219,6 @@ const ChatsList: React.FC = () => {
                           <span className="truncate italic">{temple || 'Say Hare Krishna'}</span>
                         )}
                       </span>
-                      {unread > 0 && (
-                        <span className="flex h-[22px] min-w-[22px] shrink-0 items-center justify-center rounded-full bg-brand-500 px-1.5 text-[11px] font-bold leading-none text-white">
-                          {unread > 99 ? '99+' : unread}
-                        </span>
-                      )}
                     </span>
                   </span>
                 </button>

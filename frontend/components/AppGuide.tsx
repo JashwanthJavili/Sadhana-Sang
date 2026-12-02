@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check } from 'lucide-react';
 
 /** Fire this event (e.g. from Settings) to replay the guide. */
 export const START_GUIDE_EVENT = 'ss:start-guide';
@@ -179,12 +178,7 @@ const AppGuide: React.FC<AppGuideProps> = ({ active, onClose, available, onStepC
         <style>{`@keyframes guideBg { 0% { opacity: 0 } 15% { opacity: 1 } 80% { opacity: 1 } 100% { opacity: 0 } } @keyframes guideCard { 0% { opacity: 0; transform: translateY(10px) scale(.96) } 18% { opacity: 1; transform: none } 80% { opacity: 1; transform: none } 100% { opacity: 0; transform: translateY(-6px) } } @keyframes guideTick { from { transform: scale(.4); opacity: 0 } to { transform: scale(1); opacity: 1 } } @media (prefers-reduced-motion: reduce) { [data-guide], [data-guide] * { animation-duration: 1ms !important } }`}</style>
         <div className="absolute inset-0 bg-[rgba(20,10,5,0.45)]" style={{ animation: 'guideBg 2100ms ease forwards' }} />
         <div className="relative w-full max-w-[300px] rounded-3xl bg-white px-6 py-7 text-center shadow-[0_20px_50px_-15px_rgba(0,0,0,0.45)]" style={{ animation: 'guideCard 2100ms cubic-bezier(.22,1,.36,1) forwards' }}>
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-700 ring-8 ring-brand-50/60" style={{ animation: 'guideTick 500ms cubic-bezier(.34,1.56,.64,1) 200ms both' }}>
-            <Check size={24} strokeWidth={2.5} />
-          </span>
-          <p className="mt-4 text-lg font-semibold text-maroon-900">You are all set</p>
-          <p className="mt-1 text-sm leading-relaxed text-maroon-900/65">Hare Krishna! Replay this tour any time from Settings.</p>
-        </div>
+          <p className="text-lg font-semibold text-maroon-900">You are all set</p>        </div>
       </div>,
       document.body
     );

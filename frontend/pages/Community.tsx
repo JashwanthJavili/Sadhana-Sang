@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import InviteBanner from '../components/InviteBanner';
 import EmptyNote from '../components/EmptyNote';
 import { PageLoader } from '../components/LoadingScreen';
 import { UserProfile, ConnectionStatus } from '../types/chat';
@@ -15,6 +14,7 @@ import {
   getUserConnections,
   getPendingRequests,
   removeConnection,
+  cancelSentRequestTo,
   listenToUserConnections
 } from '../services/connections';
 import { useToast } from '../contexts/ToastContext';
@@ -209,6 +209,19 @@ const Community: React.FC = () => {
     }
   };
 
+  const handleCancelRequest = async (otherUserId: string) => {
+    if (!user?.uid) return;
+    try {
+      await cancelSentRequestTo(user.uid, otherUserId);
+      const next = await getConnectionStatus(user.uid, otherUserId);
+      setConnectionStatuses((prev) => ({ ...prev, [otherUserId]: next }));
+      if (next === 'none') showToast({ type: 'info', title: 'Request withdrawn.' });
+    } catch (error) {
+      console.error('Error withdrawing request:', error);
+      showToast({ type: 'error', title: 'Could not withdraw the request. Please try again.' });
+    }
+  };
+
   const handleRemoveConnection = async (otherUserId: string, otherUserName: string) => {
     if (!user?.uid) return;
 
@@ -288,9 +301,17 @@ const Community: React.FC = () => {
     if (status === 'pending') {
       return (
         <div className="flex gap-2">
-          <span className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-sandal-100 text-sm font-semibold text-maroon-700 ring-1 ring-sandal-200">
-            <Check size={15} /> Request sent
+          <span className="inline-flex h-8 flex-1 items-center justify-center gap-1 rounded-full bg-brand-50 text-xs font-semibold text-brand-700 ring-1 ring-brand-300">
+            <Check size={13} /> Request sent
           </span>
+          <button
+            type="button"
+            onClick={() => handleCancelRequest(profile.uid)}
+            className="inline-flex h-8 shrink-0 items-center justify-center rounded-full bg-brand-50 px-3 text-xs font-semibold text-brand-700 ring-1 ring-brand-200 transition hover:bg-brand-100"
+            style={{ minHeight: 0 }}
+          >
+            Remove
+          </button>
           {sideMessageBtn}
         </div>
       );
@@ -467,7 +488,6 @@ const Community: React.FC = () => {
         </div>
       )}
 
-      <InviteBanner variant="inline" className="mt-8" />
     </div>
   );
 };

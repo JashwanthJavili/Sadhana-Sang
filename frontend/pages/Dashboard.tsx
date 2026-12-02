@@ -204,21 +204,7 @@ const Dashboard: React.FC = () => {
   /* ------------------------------- greeting ------------------------------- */
 
   const hour = new Date().getHours();
-  // one short line a day, the same for everyone on a given date
-  const THOUGHTS = [
-    'Do your duty, leave the fruits.',
-    'Lift yourself by your own mind.',
-    'The restless mind can be trained.',
-    'Offer a flower with love.',
-    'Devotion brings lasting peace.',
-    'Even small progress protects.',
-    'Be steady in joy and sorrow.',
-    'Always remember Krishna.',
-    'Faith leads to peace.',
-    'Krishna is the friend of all.',
-  ];
-  const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000);
-  const thought = THOUGHTS[dayOfYear % THOUGHTS.length];
+  const thought = 'Let this day be an offering.';
   const name = userSettings?.userName || user?.displayName || 'Member';
   const dateLabel = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
 
@@ -254,9 +240,9 @@ const Dashboard: React.FC = () => {
         />
         <div className={`relative flex items-center px-5 sm:px-7 ${isGuest ? 'min-h-[84px] py-3 sm:min-h-[96px]' : 'min-h-[128px] py-5 sm:min-h-[144px]'}`}>
           <div className="min-w-0 max-w-[66%] sm:max-w-md">
-            <p className="text-[13px] font-semibold tracking-wide text-saffron-700">Welcome back</p>
-            <h1 className="mt-0.5 truncate text-xl font-semibold leading-tight sm:text-2xl">{name}</h1>
-            <p className="mt-1.5 truncate text-[13.5px] text-maroon-900/70">{thought}</p>
+            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-brand-600">Welcome back</p>
+            <h1 className="mt-0.5 truncate text-2xl font-bold leading-[1.35] text-brand-700 sm:text-[28px]" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>{name}</h1>
+            <p className="mt-1.5 truncate text-[13.5px] italic text-[#6B5D58]">{thought}</p>
           </div>
         </div>
       </section>

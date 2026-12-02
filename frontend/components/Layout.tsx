@@ -17,7 +17,6 @@ import {
   BookHeart,
   CalendarDays,
 } from 'lucide-react';
-import { subscribeToUnreadCount } from '../services/chat';
 import { UserSettings } from '../types';
 import { useAuth } from '../contexts/AuthContext';
 import { useUserData } from '../contexts/UserDataContext';
@@ -63,7 +62,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   });
   const [accountOpen, setAccountOpen] = useState<null | 'sidebar' | 'drawer' | 'topbar'>(null);
   const [showFeedback, setShowFeedback] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(0);
+  const unreadCount = 0; // unread badges are not shown
   const [canInstall, setCanInstall] = useState(false);
   const sidebarAccountRef = useRef<HTMLDivElement>(null);
   const drawerAccountRef = useRef<HTMLDivElement>(null);
@@ -92,11 +91,6 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     if (userSettings) setSettings(userSettings);
   }, [userSettings]);
 
-  // Unread messages — live listener (no polling)
-  useEffect(() => {
-    if (!user || user.uid === 'guest') return;
-    return subscribeToUnreadCount(user.uid, setUnreadCount);
-  }, [user]);
 
   // PWA install availability
   useEffect(() => {

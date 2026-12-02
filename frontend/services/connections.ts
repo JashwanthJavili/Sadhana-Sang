@@ -277,6 +277,17 @@ export const removeConnection = async (userId1: string, userId2: string): Promis
   }
 };
 
+// Withdraw the pending request this user sent to someone (looked up by sender, which is indexed)
+export const cancelSentRequestTo = async (fromUserId: string, toUserId: string): Promise<void> => {
+  const snap = await get(query(ref(database, 'connectionRequests'), orderByChild('fromUserId'), equalTo(fromUserId)));
+  const jobs: Promise<void>[] = [];
+  snap.forEach((child) => {
+    const r = child.val();
+    if (r.toUserId === toUserId && r.status === 'pending') jobs.push(remove(child.ref));
+  });
+  await Promise.all(jobs);
+};
+
 // Cancel sent request
 export const cancelConnectionRequest = async (requestId: string): Promise<void> => {
   try {

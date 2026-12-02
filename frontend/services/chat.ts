@@ -235,21 +235,16 @@ export const createOrGetChat = async (currentUserId: string, otherUserId: string
     console.log(`🔍 Creating/getting chat between ${currentUserId} and ${otherUserId}`);
     
     // Check if chat already exists
-    const chatsRef = ref(database, 'chats');
-    const snapshot = await get(chatsRef);
-    
-    if (snapshot.exists()) {
-      const chats = snapshot.val();
-      for (const [chatId, chat] of Object.entries(chats as Record<string, Chat>)) {
-        // Strict validation
-        if (!chat || !chat.participants || !Array.isArray(chat.participants)) {
-          console.warn(`⚠️ Skipping invalid chat ${chatId}:`, chat);
-          continue;
-        }
-        
-        if (chat.participants.includes(currentUserId) && chat.participants.includes(otherUserId)) {
-          console.log(`✅ Found existing chat: ${chatId}`);
-          return chatId;
+    // Only the user's own chat index is readable (the whole chats node is admin-only)
+    const mine = await get(ref(database, `userChats/${currentUserId}`));
+    if (mine.exists()) {
+      for (const chatId of Object.keys(mine.val() as Record<string, unknown>)) {
+        try {
+          const c = await get(ref(database, `chats/${chatId}/participants`));
+          const parts = c.val();
+          if (Array.isArray(parts) && parts.includes(otherUserId)) return chatId;
+        } catch {
+          /* skip unreadable chat */
         }
       }
     }
