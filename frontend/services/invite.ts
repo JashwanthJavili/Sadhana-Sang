@@ -1,7 +1,7 @@
 /** Invitations: one link and one message, used everywhere the app asks people to invite a friend. */
 
 export const inviteLink = (uid?: string | null) => {
-  const base = `${window.location.origin}/#/signup`;
+  const base = `https://sadhana-sang.web.app/#/signup`;
   return uid && uid !== 'guest' ? `${base}?ref=${encodeURIComponent(uid)}` : base;
 };
 
