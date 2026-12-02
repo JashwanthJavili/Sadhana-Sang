@@ -53,6 +53,9 @@ interface UserInfo {
   uid: string;
   userName: string;
   email: string;
+  isTesting?: boolean;
+  referredBy?: string | null;
+  invitesJoined?: number;
   guruName: string;
   iskconCenter: string;
   gender?: 'male' | 'female' | null;
@@ -174,10 +177,8 @@ const StatTile: React.FC<{ label: string; value: React.ReactNode; icon: React.El
 );
 
 const EmptyState: React.FC<{ icon: React.ElementType; title: string; hint?: string }> = ({ icon: Icon, title, hint }) => (
-  <div className={`${card} px-6 py-12 text-center`}>
-    <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-brand-600 ring-1 ring-amber-200">
-      <Icon size={22} />
-    </span>
+  <div className="px-6 py-12 text-center">
+    <Icon size={26} strokeWidth={1.6} className="mx-auto text-maroon-900/30" />
     <p className="mt-3 text-[15px] font-semibold text-maroon-900">{title}</p>
     {hint && <p className="mx-auto mt-1 max-w-xs text-sm text-[#6B5D58]">{hint}</p>}
   </div>
@@ -451,11 +452,10 @@ const AdminPanel: React.FC = () => {
 
   const deleteUser = async (u: UserInfo) => {
     const ok = await ask({
-      title: `Delete ${u.userName}?`,
-      message: 'This permanently removes their profile, journal, messages, questions and answers. It cannot be undone.',
-      confirmLabel: 'Delete permanently',
+      title: 'Delete this testing account?',
+      message: `${u.userName} is a testing account, so it is safe to remove. Its profile, messages and posts will be deleted.`,
+      confirmLabel: 'Delete',
       danger: true,
-      requireText: u.userName,
     });
     if (!ok) return;
     setUserBusy(true);
@@ -559,7 +559,7 @@ const AdminPanel: React.FC = () => {
       const r = await migrateAllUserProfiles();
       const b = await backfillPublicProfiles();
       setMigration('success');
-      toast.showSuccess('Profiles updated', `${r?.migratedCount ?? 0} chat profiles created · ${b.published} devotees added to Explore`);
+      toast.showSuccess('Profiles updated', `${r?.migratedCount ?? 0} chat profiles created · ${b.published} people added to Explore`);
       loadMain();
     } catch (e: any) {
       setMigration('error');
@@ -869,7 +869,7 @@ const AdminPanel: React.FC = () => {
                     onChange={(e) => setAnnMessage(e.target.value)}
                     maxLength={400}
                     rows={5}
-                    placeholder="Write a short message for every devotee"
+                    placeholder="Write a short message for every member"
                     className="w-full resize-none rounded-xl border border-sandal-200 bg-white px-3.5 py-3 text-[15px] text-maroon-900 outline-none transition placeholder:text-[#7A6A64] focus:border-marigold-400 focus:ring-4 focus:ring-marigold-400/20"
                   />
                   <span className="mt-1 block text-right text-[11px] text-[#6B5D58]">{annMessage.length}/400</span>
@@ -1008,6 +1008,8 @@ const AdminPanel: React.FC = () => {
             <Row label="Joined" value={fmtDate(openUser.joinedDate)} />
             <Row label="Last active" value={fmtAgo(openUser.lastActive)} />
             <Row label="Logins" value={openUser.loginCount} />
+            {openUser.referredBy && <Row label="Invited by" value={users.find((x) => x.uid === openUser.referredBy)?.userName || 'A member'} />}
+            {!!openUser.invitesJoined && <Row label="Friends invited" value={openUser.invitesJoined} />}
             {!!openUser.feedbackRating && <Row label="Feedback" value={`${openUser.feedbackRating} / 5`} />}
           </div>
 
@@ -1015,6 +1017,9 @@ const AdminPanel: React.FC = () => {
             <p className="mt-4 rounded-xl bg-sandal-50 px-3.5 py-3 text-center text-sm text-[#6B5D58]">This is the super admin account. It is protected.</p>
           ) : (
             <div className="mt-5 flex flex-col gap-2">
+              {openUser.isTesting && (
+                <span className="mx-auto rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-brand-700 ring-1 ring-amber-200">Testing account</span>
+              )}
               <button
                 onClick={() => toggleAdmin(openUser)}
                 disabled={userBusy}
@@ -1024,14 +1029,16 @@ const AdminPanel: React.FC = () => {
                 {openUser.isAdmin ? <UserMinus size={16} /> : <UserPlus size={16} />}
                 {openUser.isAdmin ? 'Remove admin rights' : 'Make admin'}
               </button>
-              <button
-                onClick={() => deleteUser(openUser)}
-                disabled={userBusy}
-                className="flex h-11 items-center justify-center gap-2 rounded-xl bg-red-50 text-sm font-semibold text-red-700 ring-1 ring-red-200 transition hover:bg-red-100 disabled:opacity-60"
-                style={{ minHeight: 0 }}
-              >
-                <Trash2 size={16} /> Delete user
-              </button>
+              {openUser.isTesting ? (
+                <button
+                  onClick={() => deleteUser(openUser)}
+                  disabled={userBusy}
+                  className="flex h-11 items-center justify-center gap-2 rounded-xl bg-red-50 text-sm font-semibold text-red-700 ring-1 ring-red-200 transition hover:bg-red-100 disabled:opacity-60"
+                  style={{ minHeight: 0 }}
+                >
+                  <Trash2 size={16} /> Delete user
+                </button>
+              ) : null}
             </div>
           )}
         </Sheet>

@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   BookOpen,
   ChevronLeft,
-  ChevronRight,
   ExternalLink,
   Flower2,
   Library,
@@ -85,7 +84,6 @@ const EkadashiDetailPage: React.FC = () => {
 
   const idx = occurrence ? rows.findIndex((r) => r.key === occurrence.key) : -1;
   const prev = idx > 0 ? rows[idx - 1] : undefined;
-  const next = idx >= 0 && idx < rows.length - 1 ? rows[idx + 1] : undefined;
   const others = rows.filter((r) => r.slug === slug && r.key !== occurrence?.key);
 
   useEffect(() => {
@@ -96,7 +94,7 @@ const EkadashiDetailPage: React.FC = () => {
     if (loading || Object.keys(content).length === 0) return <PageLoader />;
     return (
       <div className="mx-auto max-w-3xl">
-        <div className="empty-state card">
+        <div className="empty-state">
           <BookOpen size={40} className="text-stone-300" />
           <p className="text-sm text-stone-500">This Ekadashi was not found.</p>
           <Link to="/festivals?tab=ekadashi" className="btn-primary btn-sm">
@@ -277,7 +275,7 @@ const EkadashiDetailPage: React.FC = () => {
       </>)}
 
       {/* Prev / next */}
-      <nav className="grid gap-3 sm:grid-cols-2" aria-label="Previous and next Ekadashi">
+      <nav className="grid gap-3 sm:grid-cols-2" aria-label="Previous Ekadashi">
         {prev ? (
           <button onClick={() => go(prev)} className="group rounded-2xl bg-white/90 p-4 text-left shadow-card ring-1 ring-sandal-200 transition hover:ring-brand-200">
             <span className="flex items-center gap-1 text-xs text-[#6B5D58]">
@@ -287,14 +285,6 @@ const EkadashiDetailPage: React.FC = () => {
           </button>
         ) : (
           <span />
-        )}
-        {next && (
-          <button onClick={() => go(next)} className="group rounded-2xl bg-white/90 p-4 text-right shadow-card ring-1 ring-sandal-200 transition hover:ring-brand-200">
-            <span className="flex items-center justify-end gap-1 text-xs text-[#6B5D58]">
-              Next · {formatDateKey(next.fastDate, { day: 'numeric', month: 'short', year: 'numeric' })} <ChevronRight size={14} />
-            </span>
-            <span className="mt-1 block font-semibold text-maroon-900 group-hover:text-brand-700">{ekadashiName(next.slug, content)}</span>
-          </button>
         )}
       </nav>
 

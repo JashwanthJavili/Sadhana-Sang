@@ -15,7 +15,7 @@ interface FeedbackModalProps {
 const CONTENT = {
   en: {
     title: 'Share your experience',
-    subtitle: 'Your feedback helps us serve devotees better',
+    subtitle: 'Your feedback helps us serve everyone better',
     ratingLabel: 'How would you rate Sadhana Sang?',
     categoryLabel: 'What is it about?',
     categories: {
@@ -30,7 +30,7 @@ const CONTENT = {
     submit: 'Send feedback',
     cancel: 'Not now',
     thankYou: 'Thank you!',
-    thankYouMessage: 'Your feedback helps us serve the devotee community better. Hare Krishna 🙏',
+    thankYouMessage: 'Your feedback helps us serve the community better. Hare Krishna 🙏',
     ratings: ['Poor', 'Fair', 'Good', 'Very good', 'Excellent'],
     needRating: 'Please choose a rating',
   },

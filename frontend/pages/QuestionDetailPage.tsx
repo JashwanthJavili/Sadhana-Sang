@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import EmptyNote from '../components/EmptyNote';
 import { createPortal } from 'react-dom';
 import { PageLoader } from '../components/LoadingScreen';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -267,11 +268,7 @@ const QuestionDetailPage: React.FC = () => {
         </h2>
 
         {answers.length === 0 ? (
-          <div className="rounded-3xl bg-white p-8 text-center shadow-soft ring-1 ring-sandal-200">
-            <MessageCircle size={30} className="mx-auto text-maroon-900/25" />
-            <p className="mt-3 text-sm font-semibold text-maroon-900">No answers yet</p>
-            <p className="mt-1 text-sm text-[#6B5D58]">If you know something that may help, share it below.</p>
-          </div>
+          <EmptyNote icon={MessageCircle} title="No answers yet" hint="Know something that could help? Share it below." className="py-8" />
         ) : (
           <ul className="space-y-3">
             {answers.map((answer) => {

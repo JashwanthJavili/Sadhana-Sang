@@ -145,7 +145,7 @@ const FestivalsPage: React.FC = () => {
         offerings: form.offerings ? form.offerings.split(',').map((s) => s.trim()) : [],
         observances: form.observances ? form.observances.split(',').map((s) => s.trim()) : [],
         addedBy: user.uid,
-        addedByName: user.displayName || 'Devotee',
+        addedByName: user.displayName || 'Member',
         timestamp: Date.now(),
         likes: 0,
         likedBy: [],

@@ -16,12 +16,10 @@ interface UserProfileModalProps {
 }
 
 
-const timeAgo = (ts: number) => {
-  const s = Math.floor((Date.now() - ts) / 1000);
-  if (s < 60) return 'just now';
-  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
-  if (s < 86400) return `${Math.floor(s / 3600)} hr ago`;
-  return `${Math.floor(s / 86400)} days ago`;
+const timeAgo = (ts?: number) => {
+  if (!ts) return 'Connected';
+  const hours = (Date.now() - ts) / 3600000;
+  return hours < 24 ? 'Active today' : hours < 24 * 7 ? 'Active this week' : 'Active recently';
 };
 
 const UserProfileModal: React.FC<UserProfileModalProps> = ({ profile, isOpen, onClose, onStartChat, showChatButton = true, showStatus = true }) => {
@@ -37,7 +35,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({ profile, isOpen, on
   ].filter(Boolean) as { Icon: React.ComponentType<any>; label: string; value: string }[];
 
   return createPortal(
-    <div className="fixed inset-0 z-[120] flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label="Devotee profile">
+    <div className="fixed inset-0 z-[120] flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label="Member profile">
       <div className="absolute inset-0 animate-fadeIn bg-maroon-900/30 backdrop-blur-[2px] motion-reduce:animate-none" onClick={onClose} />
       <div
         style={{ paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}
@@ -58,10 +56,10 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({ profile, isOpen, on
               <span className={`absolute bottom-1 right-1 h-5 w-5 rounded-full ring-4 ring-white ${profile.isOnline ? 'bg-brand-500' : 'bg-stone-300'}`} />
             )}
           </div>
-          <h3 className="mt-3 break-words text-xl font-semibold text-maroon-900">{profile.userName || 'Devotee'}</h3>
+          <h3 className="mt-3 break-words text-xl font-semibold text-maroon-900">{profile.userName || 'Member'}</h3>
           {showStatus && profile.showLastSeen !== false && (
             <p className={`mt-0.5 text-sm font-medium ${profile.isOnline ? 'text-brand-600' : 'text-[#6B5D58]'}`}>
-              {profile.isOnline ? 'Online now' : `Last seen ${timeAgo(profile.lastSeen)}`}
+              {profile.isOnline ? 'Online now' : timeAgo(profile.lastSeen)}
             </p>
           )}
         </div>
@@ -91,7 +89,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({ profile, isOpen, on
               ))}
             </ul>
           ) : (
-            <p className="text-center text-sm italic text-[#6B5D58]">This devotee keeps these details private</p>
+            <p className="text-center text-sm italic text-[#6B5D58]">This member keeps these details private</p>
           )}
 
           {showChatButton && onStartChat && (

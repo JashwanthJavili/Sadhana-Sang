@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import EmptyNote from '../components/EmptyNote';
 import { ref, get, set, push, remove, update } from 'firebase/database';
 import {
-  BookHeart, Plus, Heart, MessageCircle, Trash2, Copy, Check, ChevronDown, ChevronUp, ChevronRight, ArrowLeft, Send, Pencil, Wrench, UserRound,
+  BookHeart, Plus, Heart, MessageCircle, Trash2, Copy, Check, ChevronDown, ChevronUp, ChevronRight, ArrowLeft, Send, Pencil, Wrench, UserRound, Search, X,
 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
@@ -13,7 +14,6 @@ import MantraForm, { MantraFormValues } from '../components/MantraForm';
 import MantraTranslateForm from '../components/MantraTranslateForm';
 import LangPicker, { LangOption } from '../components/LangPicker';
 import LanguageRequestForm from '../components/LanguageRequestForm';
-import CollapsibleSearch from '../components/CollapsibleSearch';
 import MantraText from '../components/MantraText';
 import { getUserSlokaRequests, SlokaRequest } from '../services/requests';
 import { useConfirm } from '../components/ConfirmDialog';
@@ -216,7 +216,7 @@ const SlokasLibrary: React.FC = () => {
     const text = commentText[id]?.trim();
     if (!text) return;
     const r = push(ref(db, `slokas/${id}/comments`));
-    const comment: Comment = { id: r.key!, text, userName: user!.displayName || 'Devotee', userId: user!.uid, timestamp: Date.now() };
+    const comment: Comment = { id: r.key!, text, userName: user!.displayName || 'Member', userId: user!.uid, timestamp: Date.now() };
     try {
       await set(r, comment);
       setCommentText((c) => ({ ...c, [id]: '' }));
@@ -283,7 +283,7 @@ const SlokasLibrary: React.FC = () => {
       ...(v.fontSize !== undefined ? { fontSize: v.fontSize } : {}),
       ...(Object.keys(translations).length ? { translations } : {}),
       addedBy: user!.uid,
-      addedByName: user!.displayName || 'Devotee',
+      addedByName: user!.displayName || 'Member',
       timestamp: Date.now(),
       likes: 0,
       likedBy: [],
@@ -385,7 +385,7 @@ const SlokasLibrary: React.FC = () => {
         {v.missing ? (
           <div className="flex flex-col items-center gap-3 rounded-3xl bg-white p-5 text-center ring-1 ring-sandal-200">
             <p className="break-words text-sm leading-relaxed text-maroon-900/65">
-              The {langName} version is not here yet. If you know it, please add it. It will help other devotees too.
+              The {langName} version is not here yet. If you know it, please add it. It will help other people too.
             </p>
             <button
               onClick={() => (signedIn ? setTranslateFor({ sloka: s, lang: v.lang, langName }) : showInfo('Please sign in to add a version.'))}
@@ -515,34 +515,43 @@ const SlokasLibrary: React.FC = () => {
   /* ----------------------------- list page ----------------------------- */
   return (
     <div className="mx-auto max-w-3xl animate-rise-in space-y-4 pb-4">
-      {/* Actions — the page title is already in the top bar */}
-      <div className="flex items-center justify-between gap-2">
-        <p className="min-w-0 truncate text-sm text-[#6B5D58]">
-          {slokas.length} {slokas.length === 1 ? 'mantra' : 'mantras'}
-        </p>
-        <div className="flex shrink-0 items-center gap-2">
-          {signedIn && !userIsAdmin && (
-            <button onClick={() => setShowRequest(true)} className="btn-secondary btn-sm">
-              <Plus size={15} /> Add a mantra
+      {/* Search and actions share one row (the page title is already in the top bar) */}
+      <div className="flex items-center gap-2">
+        <label className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-white px-4 shadow-soft ring-1 ring-sandal-200 transition focus-within:ring-2 focus-within:ring-marigold-400">
+          <Search size={16} className="shrink-0 text-[#6B5D58]" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search mantras"
+            aria-label="Search mantras"
+            className="h-full w-full min-w-0 bg-transparent text-[15px] text-maroon-900 outline-none placeholder:text-[#7A6A64]"
+          />
+          {search && (
+            <button type="button" onClick={() => setSearch('')} aria-label="Clear search" className="-mr-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#6B5D58] hover:bg-sandal-100" style={{ minHeight: 0 }}>
+              <X size={15} />
             </button>
           )}
-          {devToggle}
-          {userIsAdmin && (
-            <button onClick={() => setShowAdd(true)} className="btn-primary btn-sm">
-              <Plus size={15} /> Add
-            </button>
-          )}
-          <CollapsibleSearch value={search} onChange={setSearch} placeholder="Search mantras" />
-        </div>
+        </label>
+        {signedIn && !userIsAdmin && (
+          <button onClick={() => setShowRequest(true)} aria-label="Add a mantra" className="btn-secondary h-11 shrink-0 rounded-full px-3.5" style={{ minHeight: 0 }}>
+            <Plus size={16} /> <span className="hidden sm:inline">Add a mantra</span>
+          </button>
+        )}
+        {devToggle}
+        {userIsAdmin && (
+          <button onClick={() => setShowAdd(true)} aria-label="Add" className="btn-primary h-11 shrink-0 rounded-full px-4" style={{ minHeight: 0 }}>
+            <Plus size={16} /> Add
+          </button>
+        )}
       </div>
 
       {/* List */}
       {shown.length === 0 ? (
-        <div className="rounded-3xl bg-white px-6 py-12 text-center shadow-soft ring-1 ring-sandal-200">
-          <BookHeart size={30} className="mx-auto text-brand-300" />
-          <p className="mt-3 text-sm font-medium text-maroon-900">{filtering ? 'No mantra found' : 'No mantras yet'}</p>
-          <p className="mt-1 text-xs text-[#6B5D58]">{filtering ? 'Try a different word.' : 'Mantras added by the community will appear here.'}</p>
-        </div>
+        <EmptyNote
+          icon={BookHeart}
+          title={filtering ? 'No matching mantras' : 'No mantras yet'}
+          hint={filtering ? 'Try a different word.' : 'Mantras will appear here once they are added.'}
+        />
       ) : (
         <ul className="space-y-2.5">
           {shown.map((s, i) => (

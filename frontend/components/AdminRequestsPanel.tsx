@@ -111,10 +111,10 @@ export default function AdminRequestsPanel() {
 
   const review = async (kind: 'festival' | 'sloka', id: string, result: 'approved' | 'rejected') => {
     if (!user) return;
-    if (result === 'rejected' && !note.trim()) return showError('Please add a short note for the devotee');
+    if (result === 'rejected' && !note.trim()) return showError('Please add a short note for the member');
     const ok = await ask({
       title: result === 'approved' ? 'Approve this request?' : 'Decline this request?',
-      message: result === 'approved' ? 'It will be published and the devotee will be notified.' : 'The devotee will be notified with your note.',
+      message: result === 'approved' ? 'It will be published and the member will be notified.' : 'The member will be notified with your note.',
       confirmLabel: result === 'approved' ? 'Approve' : 'Decline',
       danger: result === 'rejected',
     });
@@ -179,7 +179,7 @@ export default function AdminRequestsPanel() {
     <div className="min-w-0 space-y-4">
       <div>
         <h2 className="text-base font-semibold text-maroon-900">Requests</h2>
-        <p className="mt-0.5 text-xs text-[#6B5D58]">Review what devotees have suggested.</p>
+        <p className="mt-0.5 text-xs text-[#6B5D58]">Review what people have suggested.</p>
       </div>
 
       {/* Tabs */}

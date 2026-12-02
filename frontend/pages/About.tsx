@@ -32,12 +32,12 @@ const FEATURES = [
   { icon: Heart, title: 'Journal', text: 'A quiet space for your reflections.' },
   { icon: BookHeart, title: 'Mantras', text: 'Read in English, Hindi, Telugu and more.' },
   { icon: CalendarDays, title: 'Calendar', text: 'Festivals and Ekadashi dates.' },
-  { icon: Users, title: 'Sangha', text: 'Connect with devotees, chat and ask questions.' },
+  { icon: Users, title: 'Sangha', text: 'Connect with people, chat and ask questions.' },
 ];
 
 const FAQ = [
-  { q: 'Is my spiritual data private?', a: 'Yes. Your planner, journal and japa are only visible to you. Other devotees see only the profile details you choose to share in Settings.' },
-  { q: 'Who can see that I am online?', a: 'Only devotees you are connected with, and only if you leave "Show last seen" on in Settings.' },
+  { q: 'Is my spiritual data private?', a: 'Yes. Your planner, journal and japa are only visible to you. Other people see only the profile details you choose to share in Settings.' },
+  { q: 'Who can see that I am online?', a: 'Only people you are connected with, and only if you leave "Show last seen" on in Settings.' },
   { q: 'Can I use it on my phone like an app?', a: 'Yes. On Android choose "Install app" from the browser menu. On iPhone tap Share, then "Add to Home Screen".' },
   { q: 'How do I add a mantra or a new language?', a: 'Open Mantras and tap "Add a mantra". For a language, open any mantra\'s language list and tap "Request a language". An admin reviews each request.' },
   { q: 'Can I take my data with me?', a: 'Yes. In Settings, use the data options to download everything you have saved.' },
@@ -167,7 +167,7 @@ const About: React.FC = () => {
         <img src="/logo.png" alt="Sadhana Sang" className="mx-auto h-28 w-28 rounded-full object-cover shadow-soft ring-1 ring-amber-200" />
         <h2 className="mt-4 font-elegant text-2xl font-semibold text-maroon-900">Sadhana Sang</h2>
         <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-maroon-900/65">
-          A small companion for devotees: keep your daily sadhana, chant with focus, and stay close to the sangha.
+          A small companion for people: keep your daily sadhana, chant with focus, and stay close to the sangha.
         </p>
         <p className="mt-4 inline-block rounded-full bg-white px-3 py-1 text-xs font-medium text-[#6B5D58] ring-1 ring-sandal-200">
           Version {versionData.version}
@@ -209,8 +209,8 @@ const About: React.FC = () => {
       <Section title="Your privacy">
         <div className="space-y-2.5 rounded-3xl bg-white p-5 shadow-soft ring-1 ring-sandal-200">
           {[
-            { icon: Lock, text: 'Chats are private to you and the devotee you message.' },
-            { icon: ShieldCheck, text: 'You decide what other devotees see — guide, temple and last seen.' },
+            { icon: Lock, text: 'Chats are private to you and the member you message.' },
+            { icon: ShieldCheck, text: 'You decide what other people see — guide, temple and last seen.' },
             { icon: Smartphone, text: 'Your planner, journal and japa are visible only to you.' },
           ].map(({ icon: Icon, text }) => (
             <p key={text} className="flex items-start gap-3 text-sm text-maroon-900/75">

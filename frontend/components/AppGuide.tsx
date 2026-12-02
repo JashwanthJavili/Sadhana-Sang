@@ -20,31 +20,38 @@ interface Step {
   text?: string;
   /** shown as a short list when a step covers several items */
   items?: GroupItem[];
+  /** small closing line, shown on the last step only */
+  note?: string;
 }
 
 const STEPS: Step[] = [
-  { targets: ['menu'], title: 'Your menu', text: 'Everything in Sadhana Sang lives here. Tap Next and we will open it for you.' },
+  { targets: ['menu'], title: 'Your menu', text: 'Everything in Sadhana Sang lives in this menu. Tap Next and we will open it for you.' },
   {
     targets: ['/chanting', '/planner', '/journal'],
     title: 'Your daily sadhana',
     items: [
-      { target: '/chanting', label: 'Japa', text: 'Count your rounds' },
-      { target: '/planner', label: 'Weekly Planner', text: 'Plan each day of the week' },
-      { target: '/journal', label: 'Journal', text: 'Private reflections' },
+      { target: '/chanting', label: 'Japa', text: 'Count your rounds of chanting' },
+      { target: '/planner', label: 'Weekly Planner', text: 'Plan your practice for each day' },
+      { target: '/journal', label: 'Journal', text: 'Write private reflections' },
     ],
   },
   {
     targets: ['/slokas', '/festivals'],
     title: 'Learn and remember',
     items: [
-      { target: '/slokas', label: 'Mantras', text: 'Prayers in many languages' },
-      { target: '/festivals', label: 'Calendar', text: 'Festivals and Ekadashis' },
+      { target: '/slokas', label: 'Mantras', text: 'Read prayers with their meaning' },
+      { target: '/festivals', label: 'Calendar', text: 'Festival and Ekadashi dates' },
     ],
   },
   {
     targets: ['/chats', '/community', '/questions'],
     title: 'Your sangha',
-    text: 'Message devotees, find and connect with them, and ask or answer questions in the forum.',
+    items: [
+      { target: '/chats', label: 'Messages', text: 'Chat privately with people' },
+      { target: '/community', label: 'Community', text: 'Find and connect with others' },
+      { target: '/questions', label: 'Forum', text: 'Ask and answer questions' },
+    ],
+    note: 'You can replay this tour any time from Settings.',
   },
 ];
 
@@ -70,6 +77,7 @@ interface AppGuideProps {
 
 const AppGuide: React.FC<AppGuideProps> = ({ active, onClose, available, onStepChange }) => {
   const [steps, setSteps] = useState<Step[]>([]);
+  const [ready, setReady] = useState(false);
   const [i, setI] = useState(0);
   const [box, setBox] = useState<Box | null>(null);
   const [marks, setMarks] = useState<({ top: number; left: number } | null)[]>([]);
@@ -86,14 +94,23 @@ const AppGuide: React.FC<AppGuideProps> = ({ active, onClose, available, onStepC
     if (!active) return;
     setI(0);
     setBox(null);
+    setReady(false);
     const hasMenuButton = !!findTarget('menu'); // only on phones / tablets
+    const ok = (t: string) => (t === 'menu' ? hasMenuButton : available.includes(t));
     setSteps(
-      STEPS.map((s) => ({ ...s, targets: s.targets.filter((t) => (t === 'menu' ? hasMenuButton : available.includes(t))) })).filter((s) => s.targets.length > 0)
+      STEPS.map((s) => ({ ...s, targets: s.targets.filter(ok), items: s.items?.filter((it) => ok(it.target)) })).filter((s) => s.targets.length > 0)
     );
+    setReady(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active]);
 
   const step = steps[i];
+
+  // Nothing to show for this person (every item locked or hidden): end quietly instead of hanging
+  useEffect(() => {
+    if (active && ready && steps.length === 0) onClose();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, ready, steps.length]);
 
   const measure = useCallback(() => {
     setVw(window.innerWidth);
@@ -101,7 +118,7 @@ const AppGuide: React.FC<AppGuideProps> = ({ active, onClose, available, onStepC
     if (!step) return;
     // one spotlight around every item of the step, so a section is lit as a whole
     const rects = step.targets.map(findTarget).filter(Boolean).map((el) => el!.getBoundingClientRect());
-    if (!rects.length) return;
+    if (!rects.length) return false;
     const pad = 6;
     const top = Math.min(...rects.map((r) => r.top)) - pad;
     const left = Math.min(...rects.map((r) => r.left)) - pad;
@@ -109,16 +126,20 @@ const AppGuide: React.FC<AppGuideProps> = ({ active, onClose, available, onStepC
     const right = Math.max(...rects.map((r) => r.right)) + pad;
     setBox({ top, left, width: right - left, height: bottom - top });
     setMarks(step.items ? step.items.map((it) => findTarget(it.target)?.getBoundingClientRect()).map((r) => (r ? { top: r.top + r.height / 2, left: r.right - 14 } : null)) : []);
+    return true;
   }, [step]);
 
   useLayoutEffect(() => {
     if (!active || !step) return;
     onStepChange?.(step.targets[0]);
     // The menu may still be sliding in — measure a few times until it settles
-    const timers = [0, 120, 350, 700].map((d) =>
+    let found = false;
+    const timers = [0, 120, 350, 700, 1200].map((d) =>
       window.setTimeout(() => {
         findTarget(step.targets[0])?.scrollIntoView({ block: 'nearest' });
-        measure();
+        if (measure()) found = true;
+        // The target never appeared (e.g. the layout changed): move on rather than leave the guide stuck
+        else if (d === 1200 && !found) setI((n) => (n < steps.length - 1 ? n + 1 : n));
       }, d)
     );
     window.addEventListener('resize', measure);
@@ -128,6 +149,7 @@ const AppGuide: React.FC<AppGuideProps> = ({ active, onClose, available, onStepC
       window.removeEventListener('resize', measure);
       window.removeEventListener('scroll', measure, true);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, step, measure]);
 
   useEffect(() => {
@@ -155,14 +177,17 @@ const AppGuide: React.FC<AppGuideProps> = ({ active, onClose, available, onStepC
     cardTop = Math.min(Math.max(box.top + box.height / 2 - CARD_H / 2, 16), vh - CARD_H - 16);
   } else {
     cardLeft = Math.min(Math.max(box.left, 16), vw - CARD_W - 16);
-    cardTop = box.top + box.height + 12 + CARD_H < vh - 16 ? box.top + box.height + 12 : Math.max(box.top - CARD_H - 16, 16);
+    const below = box.top + box.height + 12;
+    if (below + CARD_H <= vh - 16) cardTop = below;
+    else if (box.top - CARD_H - 12 >= 16) cardTop = box.top - CARD_H - 12;
+    else cardTop = box.top + box.height / 2 < vh / 2 ? vh - CARD_H - 16 : 16; // no room beside it: pin to the far edge
   }
 
   const move = 'all 420ms cubic-bezier(.22,1,.36,1)';
 
   return createPortal(
-    <div className="fixed inset-0 z-[160]" role="dialog" aria-modal="true" aria-label="App guide">
-      <style>{`@keyframes guideIn { from { opacity: 0; transform: translateY(4px) } to { opacity: 1; transform: none } }`}</style>
+    <div data-guide className="fixed inset-0 z-[160]" role="dialog" aria-modal="true" aria-label="App guide">
+      <style>{`@keyframes guideIn { from { opacity: 0; transform: translateY(4px) } to { opacity: 1; transform: none } } @media (prefers-reduced-motion: reduce) { [data-guide], [data-guide] * { transition: none !important; animation: none !important } }`}</style>
 
       {/* Click shield — the app underneath stays still during the guide */}
       <div className="absolute inset-0" />
@@ -196,6 +221,7 @@ const AppGuide: React.FC<AppGuideProps> = ({ active, onClose, available, onStepC
               <span key={n} className={`h-1 flex-1 rounded-full transition-colors duration-500 ${n <= i ? 'bg-gradient-to-r from-brand-500 to-brand-500' : 'bg-sandal-200'}`} />
             ))}
           </span>
+          <span className="shrink-0 text-xs font-medium text-maroon-900/55">{i + 1} of {steps.length}</span>
         </div>
 
         <div key={i} style={{ animation: 'guideIn 300ms ease-out both' }}>
@@ -214,9 +240,16 @@ const AppGuide: React.FC<AppGuideProps> = ({ active, onClose, available, onStepC
               ))}
             </ul>
           )}
+          {isLast && step.note && <p className="mt-3 text-xs leading-relaxed text-maroon-900/55">{step.note}</p>}
         </div>
 
-        <div className="mt-3.5 flex items-center justify-end gap-2">
+        <div className="mt-3.5 flex items-center gap-2">
+          {!isLast && (
+            <button type="button" onClick={onClose} className="h-9 rounded-full px-2 text-sm font-medium text-maroon-900/55 transition hover:text-maroon-900" style={{ minHeight: 0 }}>
+              Skip
+            </button>
+          )}
+          <span className="flex-1" />
           {i > 0 && (
             <button
               type="button"
@@ -229,6 +262,7 @@ const AppGuide: React.FC<AppGuideProps> = ({ active, onClose, available, onStepC
           )}
           <button
             type="button"
+            autoFocus
             onClick={() => (isLast ? onClose() : setI(i + 1))}
             className="h-9 rounded-full bg-brand-600 px-4 text-sm font-semibold text-white transition hover:bg-brand-700 active:scale-95"
             style={{ minHeight: 0 }}

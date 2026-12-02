@@ -143,7 +143,7 @@ export default function NotificationBell() {
                   <Bell size={22} />
                 </span>
                 <p className="text-sm font-medium text-maroon-900">{tab === 'unread' ? 'No unread notifications' : 'No notifications yet'}</p>
-                <p className="text-xs text-[#6B5D58]">Updates from the community will appear here.</p>
+                <p className="text-xs text-[#6B5D58]">New updates will appear here.</p>
               </div>
             ) : (
               <ul className="divide-y divide-sandal-200/60">

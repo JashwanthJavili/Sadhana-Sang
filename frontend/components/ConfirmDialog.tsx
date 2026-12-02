@@ -46,11 +46,10 @@ export function useConfirm() {
 
   const dialog = opts
     ? createPortal(
-        <div className="fixed inset-0 z-[300] flex items-end justify-center sm:items-center sm:p-6" role="alertdialog" aria-modal="true" aria-label={opts.title}>
+        <div className="fixed inset-0 z-[300] flex items-center justify-center p-4 sm:p-6" role="alertdialog" aria-modal="true" aria-label={opts.title}>
           <div className="absolute inset-0 animate-fadeIn bg-maroon-900/35 backdrop-blur-[2px]" onClick={() => finish(false)} />
           <div
-            style={{ paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}
-            className="relative w-full animate-rise-in rounded-t-[28px] bg-white px-6 pt-6 shadow-lift sm:max-w-sm sm:rounded-[28px]"
+            className="relative w-full max-w-sm animate-scale-in rounded-[28px] bg-white p-6 shadow-lift"
           >
             {!opts.plain && <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${opts.danger ? 'bg-rose-50 text-rose-600' : 'bg-amber-50 text-brand-600'}`}>
               {opts.danger ? <AlertTriangle size={22} /> : <ShieldQuestion size={22} />}

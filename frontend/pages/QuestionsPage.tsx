@@ -1,5 +1,5 @@
-import CollapsibleSearch from '../components/CollapsibleSearch';
 import React, { useEffect, useState } from 'react';
+import EmptyNote from '../components/EmptyNote';
 import { PageLoader } from '../components/LoadingScreen';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
@@ -9,7 +9,7 @@ import { isAdmin } from '../services/admin';
 import { database } from '../services/firebase';
 import { ref, update } from 'firebase/database';
 import { FORUM_SEED } from '../utils/forumSeed';
-import { Plus, ThumbsUp, MessageCircle, HelpCircle } from 'lucide-react';
+import { Plus, ThumbsUp, MessageCircle, HelpCircle, Search, ChevronDown, Check } from 'lucide-react';
 
 const timeAgo = (timestamp: number) => {
   const seconds = Math.floor((Date.now() - timestamp) / 1000);
@@ -29,7 +29,7 @@ type SortKey = 'recent' | 'popular' | 'unanswered';
 const SORTS: Array<{ value: SortKey; label: string }> = [
   { value: 'recent', label: 'Newest' },
   { value: 'popular', label: 'Popular' },
-  { value: 'unanswered', label: 'Not answered' },
+  { value: 'unanswered', label: 'Unanswered' },
 ];
 
 const QuestionsPage: React.FC = () => {
@@ -38,6 +38,24 @@ const QuestionsPage: React.FC = () => {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [filteredQuestions, setFilteredQuestions] = useState<Question[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [sortOpen, setSortOpen] = useState(false);
+  const sortRef = React.useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!sortOpen) return;
+    const close = (e: MouseEvent | TouchEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent) return e.key === 'Escape' ? setSortOpen(false) : undefined;
+      if (sortRef.current && !sortRef.current.contains(e.target as Node)) setSortOpen(false);
+    };
+    document.addEventListener('mousedown', close);
+    document.addEventListener('touchstart', close);
+    document.addEventListener('keydown', close);
+    return () => {
+      document.removeEventListener('mousedown', close);
+      document.removeEventListener('touchstart', close);
+      document.removeEventListener('keydown', close);
+    };
+  }, [sortOpen]);
   const [sortBy, setSortBy] = useState<SortKey>('recent');
   const [loading, setLoading] = useState(true);
   const [admin, setAdmin] = useState(false);
@@ -144,51 +162,93 @@ Reference: [${f.reference.label}](${f.reference.url})`,
 
   return (
     <div className="mx-auto max-w-3xl space-y-4 animate-rise-in sm:space-y-5">
-      {/* Ask + search (page title is already in the top bar) */}
-      <div className="flex items-center gap-2">
-        <button onClick={() => navigate('/questions/ask')} className="btn-primary h-11 flex-1 sm:flex-none">
-          <Plus size={16} /> Ask a question
-        </button>
-        <div className="flex flex-1 justify-end">
-          <CollapsibleSearch value={searchTerm} onChange={setSearchTerm} placeholder="Search questions" />
-        </div>
-      </div>
-
       {admin && !questions.some((q) => q.id.startsWith('seed-')) && (
         <button onClick={importSamples} disabled={importing} className="btn-secondary btn-sm">
           {importing ? 'Adding…' : 'Add starter questions'}
         </button>
       )}
 
-      {/* Count + sort */}
-      <div className="flex items-center justify-between gap-3">
-        <p className="min-w-0 truncate text-xs font-medium text-[#6B5D58]">
-          {filteredQuestions.length} {filteredQuestions.length === 1 ? 'question' : 'questions'}
-        </p>
-        <div className="inline-flex shrink-0 rounded-xl bg-sandal-100 p-1 ring-1 ring-sandal-200" role="tablist" aria-label="Sort questions">
-          {SORTS.map((s) => (
-            <button
-              key={s.value}
-              role="tab"
-              aria-selected={sortBy === s.value}
-              onClick={() => setSortBy(s.value)}
-              className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-semibold transition sm:px-3 ${
-                sortBy === s.value ? 'bg-white text-maroon-900 shadow-soft' : 'text-[#6B5D58] hover:text-maroon-900'
-              }`}
-            >
-              {s.label}
-            </button>
-          ))}
+      {/* One compact row: ask, sort, search (the page title is already in the top bar) */}
+      {searchOpen ? (
+        <div className="flex items-center gap-2">
+          <label className="flex h-11 min-w-0 flex-1 animate-fadeIn items-center gap-2.5 rounded-full bg-white px-4 shadow-soft ring-1 ring-sandal-200 focus-within:ring-2 focus-within:ring-marigold-400">
+            <Search size={16} className="shrink-0 text-[#6B5D58]" />
+            <input
+              autoFocus
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search questions"
+              aria-label="Search questions"
+              className="h-full w-full min-w-0 bg-transparent text-[15px] text-maroon-900 outline-none placeholder:text-[#7A6A64]"
+            />
+          </label>
+          <button
+            onClick={() => {
+              setSearchTerm('');
+              setSearchOpen(false);
+            }}
+            className="h-11 shrink-0 rounded-full px-3 text-sm font-semibold text-brand-700 hover:bg-sandal-100"
+            style={{ minHeight: 0 }}
+          >
+            Cancel
+          </button>
         </div>
-      </div>
+      ) : (
+        <div className="flex items-center gap-2">
+          <button onClick={() => navigate('/questions/ask')} className="btn-primary h-11 shrink-0 rounded-full px-4" style={{ minHeight: 0 }}>
+            <Plus size={16} /> Ask
+          </button>
+          <div ref={sortRef} className="relative ml-auto shrink-0">
+            <button
+              onClick={() => setSortOpen((o) => !o)}
+              aria-haspopup="listbox"
+              aria-expanded={sortOpen}
+              className="flex h-11 items-center gap-1.5 rounded-full bg-white pl-4 pr-3 text-sm font-semibold text-maroon-900 shadow-soft ring-1 ring-sandal-200 transition hover:bg-sandal-50 focus-visible:ring-2 focus-visible:ring-marigold-400"
+              style={{ minHeight: 0 }}
+            >
+              <span className="min-w-0 truncate">
+                {SORTS.find((o) => o.value === sortBy)?.label}
+              </span>
+              <ChevronDown size={17} className={`shrink-0 text-[#6B5D58] transition-transform duration-200 ${sortOpen ? 'rotate-180' : ''}`} />
+            </button>
+            {sortOpen && (
+              <ul role="listbox" aria-label="Sort questions" className="absolute right-0 top-[calc(100%+6px)] z-30 w-48 animate-fadeIn overflow-hidden rounded-2xl bg-white p-1.5 shadow-card ring-1 ring-sandal-200">
+                {SORTS.map((o) => (
+                  <li key={o.value} role="option" aria-selected={sortBy === o.value}>
+                    <button
+                      onClick={() => {
+                        setSortBy(o.value);
+                        setSortOpen(false);
+                      }}
+                      className={`flex h-11 w-full items-center justify-between rounded-xl px-3 text-sm transition ${sortBy === o.value ? 'bg-brand-50 font-semibold text-brand-800' : 'font-medium text-maroon-900 hover:bg-sandal-50'}`}
+                      style={{ minHeight: 0 }}
+                    >
+                      {o.label}
+                      {sortBy === o.value && <Check size={16} className="text-brand-600" />}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <button
+            onClick={() => setSearchOpen(true)}
+            aria-label="Search questions"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-maroon-800 shadow-soft ring-1 ring-sandal-200 transition hover:bg-sandal-50 active:scale-95"
+            style={{ minHeight: 0 }}
+          >
+            <Search size={18} />
+          </button>
+        </div>
+      )}
 
       {/* List */}
       {filteredQuestions.length === 0 ? (
-        <div className="rounded-3xl bg-white p-8 text-center shadow-soft ring-1 ring-sandal-200 sm:p-10">
-          <HelpCircle size={32} className="mx-auto text-maroon-900/25" />
-          <p className="mt-3 text-sm font-semibold text-maroon-900">{filtering ? 'No questions found' : 'No questions yet'}</p>
-          <p className="mt-1 text-sm text-[#6B5D58]">{filtering ? 'Try a different word or topic.' : 'Be the first to ask something.'}</p>
-        </div>
+        <EmptyNote
+          icon={HelpCircle}
+          title={filtering ? 'No matching questions' : 'No questions yet'}
+          hint={filtering ? 'Try a different word or topic.' : 'Be the first to ask the community something.'}
+        />
       ) : (
         <ul className="space-y-3">
           {filteredQuestions.map((q, i) => {

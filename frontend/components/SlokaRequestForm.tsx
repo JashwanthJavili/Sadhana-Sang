@@ -26,7 +26,7 @@ export default function SlokaRequestForm({ onClose }: SlokaRequestFormProps) {
       purport: '',
       reference: '',
       requesterId: user.uid,
-      requesterName: user.displayName || 'Devotee',
+      requesterName: user.displayName || 'Member',
       requesterEmail: user.email || '',
     });
     showSuccess('Thank you', 'Your mantra will be added after review.');

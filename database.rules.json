@@ -263,9 +263,9 @@
     },
     "circleProfiles": {
       "$gender": {
-        ".read": "auth != null && root.child('users').child(auth.uid).child('settings/gender').val() == $gender",
+        ".read": "auth != null && (root.child('users').child(auth.uid).child('settings/gender').val() == $gender || (root.child('admins').child(auth.uid).exists() || auth.token.email == 'jashwanthjavili7@gmail.com'))",
         "$uid": {
-          ".write": "auth != null && auth.uid == $uid && (!newData.exists() || newData.child('gender').val() == $gender)"
+          ".write": "auth != null && ((auth.uid == $uid && (!newData.exists() || newData.child('gender').val() == $gender)) || (root.child('admins').child(auth.uid).exists() || auth.token.email == 'jashwanthjavili7@gmail.com'))"
         }
       }
     },

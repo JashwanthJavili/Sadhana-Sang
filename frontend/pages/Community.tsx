@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from 'react';
+import InviteBanner from '../components/InviteBanner';
+import EmptyNote from '../components/EmptyNote';
 import { PageLoader } from '../components/LoadingScreen';
 import { UserProfile, ConnectionStatus } from '../types/chat';
 import { getAllUsers, searchUsers, createOrGetChat } from '../services/chat';
 import { useAuth } from '../contexts/AuthContext';
 import { useUserData } from '../contexts/UserDataContext';
-import { Users, Search, MessageCircle, X, UserPlus, UserCheck, UserMinus, Check, HelpCircle, MapPin, BookOpen, ChevronDown } from 'lucide-react';
+import { Users, Search, MessageCircle, X, UserPlus, UserCheck, UserMinus, Check, MapPin, BookOpen, ChevronRight } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import UserProfileModal from '../components/UserProfileModal';
 import Avatar from '../components/Avatar';
-import CollapsibleSearch from '../components/CollapsibleSearch';
 import { 
   getConnectionStatus, 
   sendConnectionRequest, 
@@ -20,13 +20,16 @@ import {
 import { useToast } from '../contexts/ToastContext';
 import { listenBlocked, canSendRequestTo } from '../services/privacy';
 
-/** Connection status for every devotee, fetched in parallel */
+/** Connection status for everyone, fetched in parallel */
 const loadAllStatuses = async (uid: string, list: UserProfile[]) => {
   const entries = await Promise.all(
     list.map(async (u) => [u.uid, await getConnectionStatus(uid, u.uid).catch(() => 'none' as ConnectionStatus)] as const)
   );
   return Object.fromEntries(entries) as { [key: string]: ConnectionStatus };
 };
+
+/** Remembered between visits so buttons never flash from Connect to Message */
+const statusCache: { [uid: string]: ConnectionStatus } = {};
 
 const Community: React.FC = () => {
   const { user } = useAuth();
@@ -36,29 +39,21 @@ const Community: React.FC = () => {
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [filteredUsers, setFilteredUsers] = useState<UserProfile[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
-  const [showFilters, setShowFilters] = useState(false);
-  const [filters, setFilters] = useState({
-    onlineOnly: false,
-    guruName: 'All',
-    iskconCenter: 'All',
-  });
+  const [searchOpen, setSearchOpen] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [openUid, setOpenUid] = useState<string | null>(null);
   const location = useLocation();
   const [view, setView] = useState<'connected' | 'explore'>(
     (location.state as { view?: 'connected' | 'explore' } | null)?.view === 'explore' ? 'explore' : 'connected'
   );
-  const [connectionStatuses, setConnectionStatuses] = useState<{ [key: string]: ConnectionStatus }>({});
+  const [connectionStatuses, setConnectionStatuses] = useState<{ [key: string]: ConnectionStatus }>({ ...statusCache });
   const [connectedUserIds, setConnectedUserIds] = useState<string[]>([]);
   // the page waits for these so buttons never flip from "Connect" to "Message"
   const [connectionsReady, setConnectionsReady] = useState(false);
   const [statusesReady, setStatusesReady] = useState(false);
   const [pendingRequestCount, setPendingRequestCount] = useState(0);
-  const [selectedProfile, setSelectedProfile] = useState<UserProfile | null>(null);
-  const [showProfileModal, setShowProfileModal] = useState(false);
   const [removingConnection, setRemovingConnection] = useState<string | null>(null);
 
-  // Devotees I have blocked are hidden from me
+  // People I have blocked are hidden from me
   const [blockedIds, setBlockedIds] = useState<string[]>([]);
   const blockedRef = React.useRef<string[]>([]);
   blockedRef.current = blockedIds;
@@ -100,48 +95,16 @@ const Community: React.FC = () => {
       // Start with ALL users in the current view
       let filtered = (view === 'connected' ? connected : explore).filter(u => !blockedIds.includes(u.uid));
 
-      // Only apply filters if user has actively set them
-      const hasActiveFilters = searchTerm || 
-                                filters.onlineOnly || 
-                                (filters.guruName && filters.guruName !== 'All') || 
-                                (filters.iskconCenter && filters.iskconCenter !== 'All');
-
-      if (hasActiveFilters) {
-        // Apply search term filter
-        if (searchTerm) {
-          filtered = filtered.filter(u =>
-            u.userName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            (u.showGuruName !== false && u.guruName?.toLowerCase().includes(searchTerm.toLowerCase())) ||
-            (u.showIskconCenter !== false && u.iskconCenter?.toLowerCase().includes(searchTerm.toLowerCase()))
-          );
-        }
-
-        // Apply online filter
-        if (filters.onlineOnly) {
-          filtered = filtered.filter(u => u.isOnline && u.showLastSeen !== false && connectionStatuses[u.uid] === 'connected');
-        }
-
-        // Apply guru filter
-        if (filters.guruName && filters.guruName !== 'All') {
-          if (filters.guruName === 'Not Specified') {
-            filtered = filtered.filter(u => !u.guruName || u.guruName === 'Not Specified' || u.guruName === '' || u.guruName.toLowerCase() === 'n/a');
-          } else {
-            filtered = filtered.filter(u => u.guruName === filters.guruName);
-          }
-        }
-
-        // Apply ISKCON center filter
-        if (filters.iskconCenter && filters.iskconCenter !== 'All') {
-          if (filters.iskconCenter === 'Not Specified') {
-            filtered = filtered.filter(u => !u.iskconCenter || u.iskconCenter === 'Not Specified' || u.iskconCenter === '' || u.iskconCenter.toLowerCase() === 'n/a');
-          } else {
-            filtered = filtered.filter(u => u.iskconCenter === filters.iskconCenter);
-          }
-        }
-
+      const q = searchTerm.trim().toLowerCase();
+      if (q) {
+        filtered = filtered.filter(u =>
+          u.userName?.toLowerCase().includes(q) ||
+          (u.showGuruName !== false && u.guruName?.toLowerCase().includes(q)) ||
+          (u.showIskconCenter !== false && u.iskconCenter?.toLowerCase().includes(q))
+        );
       }
 
-      // Explore lists devotees alphabetically
+      // Explore lists people alphabetically
       if (view === 'explore') {
         filtered = [...filtered].sort((a, b) => (a.userName || '').localeCompare(b.userName || '', undefined, { sensitivity: 'base' }));
       }
@@ -150,7 +113,7 @@ const Community: React.FC = () => {
     };
 
     applyFilters();
-  }, [searchTerm, filters, users, connectedUserIds, view, connectionStatuses, blockedIds]);
+  }, [searchTerm, users, connectedUserIds, view, blockedIds]);
 
   // `users` is re-created on every presence update; only a change in WHO is listed should refetch statuses
   const usersRef = React.useRef<UserProfile[]>(users);
@@ -186,7 +149,7 @@ const Community: React.FC = () => {
       unsubscribeConnections();
       unsubscribePending();
     };
-  }, [user?.uid, users]);
+  }, [user?.uid]);
 
   // Load connection status for each user
   useEffect(() => {
@@ -197,7 +160,11 @@ const Community: React.FC = () => {
     }
     let cancelled = false;
     loadAllStatuses(user.uid, users)
-      .then((s) => !cancelled && setConnectionStatuses(s))
+      .then((s) => {
+        if (cancelled) return;
+        Object.assign(statusCache, s);
+        setConnectionStatuses((prev) => ({ ...prev, ...s }));
+      })
       .finally(() => !cancelled && setStatusesReady(true));
     return () => {
       cancelled = true;
@@ -212,7 +179,7 @@ const Community: React.FC = () => {
       navigate(`/chat/${chatId}`);
     } catch (error) {
       console.error('Error creating chat:', error);
-      showToast({ type: 'error', title: 'Unable to start chat. Please make sure you are connected with this devotee.' });
+      showToast({ type: 'error', title: 'Unable to start chat. Please make sure you are connected with this member.' });
     }
   };
 
@@ -269,45 +236,50 @@ const Community: React.FC = () => {
   };
 
 
-  const getOnlineCount = () => filteredUsers.filter(u => u.isOnline).length;
-  const getTimeAgo = (timestamp: number) => {
-    const seconds = Math.floor((Date.now() - timestamp) / 1000);
-    if (seconds < 60) return 'just now';
-    if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
-    if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
-    return `${Math.floor(seconds / 86400)}d ago`;
+  // General wording only: no exact minutes, hours or days
+  const activeLabel = (timestamp?: number) => {
+    if (!timestamp) return 'Connected';
+    const hours = (Date.now() - timestamp) / 3600000;
+    if (hours < 24) return 'Active today';
+    if (hours < 24 * 7) return 'Active this week';
+    return 'Active recently';
   };
 
+  // live connection list wins; otherwise the last known status; null while still unknown
+  const statusOf = (uid: string): ConnectionStatus | null => (connectedUserIds.includes(uid) ? 'connected' : connectionStatuses[uid] ?? null);
+
   const renderConnectionButton = (profile: UserProfile) => {
-    const status = connectionStatuses[profile.uid];
+    const status = statusOf(profile.uid);
     const canMessageDirectly = profile.messagingPrivacy === 'everyone';
     const sideMessageBtn = canMessageDirectly ? (
       <button
         onClick={() => handleStartChat(profile.uid)}
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sandal-100 text-brand-700 ring-1 ring-sandal-200 transition hover:bg-sandal-200 active:scale-95 motion-reduce:transform-none"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sandal-100 text-brand-700 ring-1 ring-sandal-200 transition hover:bg-sandal-200 active:scale-95 motion-reduce:transform-none"
         title="Send a message"
         aria-label="Send a message"
         style={{ minHeight: 0 }}
       >
-        <MessageCircle size={18} />
+        <MessageCircle size={17} />
       </button>
     ) : null;
+
+    if (status === null) return <div className="h-10 animate-pulse rounded-full bg-sandal-100" aria-hidden />;
 
     if (status === 'connected') {
       return (
         <div className="flex gap-2">
-          <button onClick={() => handleStartChat(profile.uid)} className="btn-primary h-11 flex-1 rounded-full" style={{ minHeight: 0 }}>
-            <MessageCircle size={17} /> Message
+          <button onClick={() => handleStartChat(profile.uid)} className="btn-primary h-10 flex-1 rounded-full text-sm" style={{ minHeight: 0 }}>
+            <MessageCircle size={16} /> Message
           </button>
           <button
             onClick={() => handleRemoveConnection(profile.uid, profile.userName)}
             disabled={removingConnection === profile.uid}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#6B5D58] ring-1 ring-sandal-200 transition hover:bg-sandal-100 hover:text-maroon-700 disabled:opacity-40"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#6B5D58] ring-1 ring-sandal-200 transition hover:bg-sandal-100 hover:text-maroon-700 disabled:opacity-40"
             title="Remove connection"
             aria-label="Remove connection"
             style={{ minHeight: 0 }}
           >
-            <UserMinus size={17} />
+            <UserMinus size={16} />
           </button>
         </div>
       );
@@ -316,8 +288,8 @@ const Community: React.FC = () => {
     if (status === 'pending') {
       return (
         <div className="flex gap-2">
-          <span className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-sandal-100 text-sm font-semibold text-maroon-700 ring-1 ring-sandal-200">
-            <Check size={16} /> Request sent
+          <span className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-sandal-100 text-sm font-semibold text-maroon-700 ring-1 ring-sandal-200">
+            <Check size={15} /> Request sent
           </span>
           {sideMessageBtn}
         </div>
@@ -327,7 +299,7 @@ const Community: React.FC = () => {
     if (!canSendRequestTo(profile, userSettings?.gender)) {
       return (
         <div className="flex gap-2">
-          <span className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-sandal-50 px-3 text-center text-xs font-semibold text-[#6B5D58] ring-1 ring-sandal-200">
+          <span className="inline-flex h-10 flex-1 items-center justify-center rounded-full bg-sandal-50 px-3 text-center text-xs font-semibold text-[#6B5D58] ring-1 ring-sandal-200">
             Not accepting requests
           </span>
           {sideMessageBtn}
@@ -337,8 +309,8 @@ const Community: React.FC = () => {
 
     return (
       <div className="flex gap-2">
-        <button onClick={() => handleConnect(profile.uid, profile.userName, profile.photoURL)} className="btn-primary h-11 flex-1 rounded-full" style={{ minHeight: 0 }}>
-          <UserPlus size={17} /> Connect
+        <button onClick={() => handleConnect(profile.uid, profile.userName, profile.photoURL)} className="btn-primary h-10 flex-1 rounded-full text-sm" style={{ minHeight: 0 }}>
+          <UserPlus size={16} /> Connect
         </button>
         {sideMessageBtn}
       </div>
@@ -348,22 +320,20 @@ const Community: React.FC = () => {
   const connectedUsers = users.filter((u) => connectedUserIds.includes(u.uid));
   const exploreUsers = users.filter((u) => !connectedUserIds.includes(u.uid));
   const displayUsers = filteredUsers; // already filtered for the current tab
-  const activeFilters = filters.onlineOnly ? 1 : 0;
   const known = (v?: string) => (v && v.toLowerCase() !== 'n/a' && v !== 'Not Specified' ? v : '');
-  const canSeeStatus = (u: UserProfile) => connectionStatuses[u.uid] === 'connected' && u.showLastSeen !== false;
-  const onlineCount = users.filter((u) => u.isOnline && canSeeStatus(u)).length;
+  const canSeeStatus = (u: UserProfile) => statusOf(u.uid) === 'connected' && u.showLastSeen !== false;
 
-  if (loading || !connectionsReady || !statusesReady) return <PageLoader label="Finding devotees…" />;
+  if (loading || !connectionsReady || !statusesReady) return <PageLoader label="Finding people…" />;
 
   return (
     <div className="mx-auto w-full max-w-5xl animate-rise-in motion-reduce:animate-none">
-      {/* Segmented tabs + requests */}
+      {/* Connections · Explore · Search */}
       <div className="flex items-center gap-2">
-        <div className="grid min-w-0 flex-1 grid-cols-2 gap-1 rounded-2xl bg-sandal-200/60 p-1 sm:max-w-md" role="tablist" aria-label="Devotees">
+        <div className="grid min-w-0 flex-1 grid-cols-2 gap-1 rounded-2xl bg-sandal-200/60 p-1 sm:max-w-md" role="tablist" aria-label="People">
           {(
             [
               { id: 'connected', label: 'Connections', count: connectedUsers.length },
-              { id: 'explore', label: 'Explore', count: exploreUsers.length },
+              { id: 'explore', label: 'Explore', count: 0 },
             ] as const
           ).map((t) => (
             <button
@@ -377,228 +347,127 @@ const Community: React.FC = () => {
               style={{ minHeight: 0 }}
             >
               <span className="truncate">{t.label}</span>
-              {t.id === 'connected' && t.count > 0 && (
-                <span
-                  className={`flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full px-1 text-[10.5px] font-bold leading-none ${
-                    view === t.id ? 'bg-brand-100 text-brand-700' : 'bg-white/70 text-[#6B5D58]'
-                  }`}
-                >
-                  {t.count}
+              {t.count > 0 && (
+                <span className={`flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] font-bold leading-none tabular-nums transition-colors ${view === t.id ? 'bg-brand-600 text-white' : 'bg-sandal-300/70 text-maroon-800'}`}>
+                  {t.count > 99 ? '99+' : t.count}
                 </span>
               )}
             </button>
           ))}
         </div>
         <button
-          onClick={() => navigate('/connection-requests')}
-          className="relative inline-flex h-12 shrink-0 items-center gap-1.5 rounded-2xl bg-white px-3.5 text-sm font-semibold text-brand-700 shadow-soft ring-1 ring-sandal-200 transition hover:bg-sandal-50 active:scale-95 motion-reduce:transform-none"
-          aria-label={pendingRequestCount > 0 ? `${pendingRequestCount} connection requests` : 'Connection requests'}
+          onClick={() => {
+            if (searchOpen) setSearchTerm('');
+            setSearchOpen(!searchOpen);
+          }}
+          aria-label={searchOpen ? 'Close search' : 'Search people'}
+          aria-pressed={searchOpen}
+          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-soft ring-1 transition active:scale-95 ${searchOpen ? 'bg-brand-50 text-brand-800 ring-brand-300' : 'bg-white text-maroon-800 ring-sandal-200 hover:bg-sandal-50'}`}
           style={{ minHeight: 0 }}
         >
-          <UserCheck size={17} />
-          <span className="hidden min-[380px]:inline">Requests</span>
-          {pendingRequestCount > 0 && (
-            <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-brand-600 px-1.5 text-[11px] font-bold leading-none text-white">
-              {pendingRequestCount}
-            </span>
-          )}
+          {searchOpen ? <X size={18} /> : <Search size={18} />}
         </button>
       </div>
 
-      {/* Online filter + search (search is an icon until tapped) */}
-      <div className="mt-3 flex items-center justify-between gap-2">
-        <p className="hidden min-w-0 truncate pl-1 text-xs font-medium text-[#6B5D58] min-[400px]:block">
-          {view === 'connected' ? 'Your connections' : 'Devotees in the community'}
-        </p>
-        <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
-          <button
-            onClick={() => setFilters({ ...filters, onlineOnly: !filters.onlineOnly })}
-            aria-pressed={filters.onlineOnly}
-            className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold shadow-soft ring-1 transition-colors ${
-              filters.onlineOnly ? 'bg-brand-50 text-brand-800 ring-brand-300' : 'bg-white text-maroon-800 ring-sandal-200 hover:bg-sandal-50'
-            }`}
-            style={{ minHeight: 0 }}
-          >
-            <span className={`h-2 w-2 rounded-full ${filters.onlineOnly ? 'bg-brand-500' : 'bg-brand-500/70'}`} />
-            Online
-            {onlineCount > 0 && <span className="text-xs font-medium opacity-60">{onlineCount}</span>}
-          </button>
-          <CollapsibleSearch value={searchTerm} onChange={setSearchTerm} placeholder="Search devotees" />
-        </div>
-      </div>
+      {searchOpen && (
+        <label className="mt-3 flex h-11 animate-fadeIn items-center gap-2.5 rounded-full bg-white px-4 shadow-soft ring-1 ring-sandal-200 focus-within:ring-2 focus-within:ring-marigold-400">
+          <Search size={16} className="shrink-0 text-[#6B5D58]" />
+          <input
+            autoFocus
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Search by name, teacher or temple"
+            aria-label="Search people"
+            className="h-full w-full min-w-0 bg-transparent text-[15px] text-maroon-900 outline-none placeholder:text-[#7A6A64]"
+          />
+        </label>
+      )}
 
-      {/* Devotees */}
-      {displayUsers.length === 0 ? (
-        <div className="mt-4 flex flex-col items-center rounded-3xl bg-white px-6 py-12 text-center shadow-soft ring-1 ring-sandal-200">
-          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-sandal-100 to-sandal-200 text-brand-600">
-            {view === 'connected' && !searchTerm && activeFilters === 0 ? <Users size={28} strokeWidth={1.7} /> : <Search size={26} strokeWidth={1.7} />}
+      {/* Requests: always visible, highlights when someone is waiting */}
+      {!searchOpen && view === 'connected' && (
+        <button
+          onClick={() => navigate('/connection-requests')}
+          className="mt-3 flex w-full items-center gap-3 rounded-2xl bg-white px-4 py-3 text-left shadow-soft ring-1 ring-sandal-200 transition hover:bg-sandal-50 active:scale-[0.99]"
+          style={{ minHeight: 0 }}
+        >
+          <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700">
+            <UserCheck size={18} />
+            {pendingRequestCount > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-brand-600 px-1 text-[11px] font-bold leading-none text-white ring-2 ring-white">{pendingRequestCount}</span>}
           </span>
-          {view === 'connected' && !searchTerm && activeFilters === 0 ? (
-            <>
-              <h2 className="mt-4 text-base font-semibold text-maroon-900">No connections yet</h2>
-              <p className="mt-1.5 max-w-[17rem] text-sm leading-relaxed text-maroon-900/60">Find devotees near you or from your temple and send them a request.</p>
-              <button onClick={() => setView('explore')} className="btn-primary mt-5 h-11 rounded-full px-6" style={{ minHeight: 0 }}>
-                <UserPlus size={17} /> Explore
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-semibold leading-tight text-maroon-900">Connection requests</span>
+            <span className="block truncate text-xs text-[#6B5D58]">
+              {pendingRequestCount === 0 ? 'No requests yet. New connections await!' : `${pendingRequestCount === 1 ? '1 person wants' : `${pendingRequestCount} people want`} to connect with you`}
+            </span>
+          </span>
+          <ChevronRight size={18} className="shrink-0 text-[#6B5D58]" />
+        </button>
+      )}
+
+      {/* People */}
+      {displayUsers.length === 0 ? (
+        view === 'connected' && !searchTerm ? (
+          <EmptyNote
+            icon={Users}
+            title="Your sangha starts here"
+            hint="Chanting is sweeter in good company. Find people from your temple or nearby and connect."
+            action={
+              <button onClick={() => setView('explore')} className="btn-primary h-11 rounded-full px-6" style={{ minHeight: 0 }}>
+                <UserPlus size={17} /> Find people
               </button>
-            </>
-          ) : (
-            <>
-              <h2 className="mt-4 text-base font-semibold text-maroon-900">No devotees found</h2>
-              <p className="mt-1.5 max-w-[17rem] text-sm leading-relaxed text-maroon-900/60">Try a different search or clear the filters.</p>
-              {activeFilters > 0 && (
-                <button onClick={() => setFilters({ ...filters, onlineOnly: false })} className="btn-secondary mt-5 h-10 rounded-full">
-                  Clear filters
-                </button>
-              )}
-            </>
-          )}
-        </div>
+            }
+          />
+        ) : (
+          <EmptyNote
+            icon={Search}
+            title="No people found"
+            hint="Try a different search."
+          />
+        )
       ) : (
-        <div className="mt-3 grid grid-cols-1 items-start gap-2.5 md:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
           {displayUsers.map((profile) => {
             const temple = profile.showIskconCenter === false ? '' : known(profile.iskconCenter);
             const teacher = profile.showGuruName === false ? '' : known(profile.guruName);
-            const open = openUid === profile.uid;
+            const seen = canSeeStatus(profile);
             return (
-              <div
-                key={profile.uid}
-                className={`overflow-hidden rounded-[20px] bg-white ring-1 transition-shadow duration-200 ${open ? 'shadow-card ring-marigold-400/40' : 'shadow-soft ring-sandal-200'}`}
-              >
-                <div className="flex items-center gap-2 pr-2">
-                  <button
-                    type="button"
-                    onClick={() => setOpenUid(open ? null : profile.uid)}
-                    aria-expanded={open}
-                    className="flex min-w-0 flex-1 items-center gap-3 py-3 pl-3.5 text-left"
-                    style={{ minHeight: 0 }}
-                  >
-                    <div className="relative shrink-0">
-                      <Avatar gender={profile.gender} name={profile.userName} className="h-11 w-11" textClassName="text-sm" />
-                      {canSeeStatus(profile) && profile.isOnline && (
-                        <span className="absolute -bottom-px -right-px h-3 w-3 rounded-full bg-brand-500 ring-2 ring-white" />
-                      )}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="truncate text-[15px] font-semibold leading-tight text-maroon-900">{profile.userName || 'Devotee'}</h3>
-                      {canSeeStatus(profile) ? (
-                        <p className={`mt-0.5 truncate text-xs leading-tight ${profile.isOnline ? 'font-medium text-brand-700' : 'text-[#6B5D58]'}`}>
-                          {profile.isOnline ? 'Online now' : profile.lastSeen ? `Active ${getTimeAgo(profile.lastSeen)}` : 'Connected'}
-                        </p>
-                      ) : (
-                        <p className="mt-0.5 flex min-w-0 items-center gap-1 text-xs leading-tight text-[#6B5D58]">
-                          {temple && <MapPin size={11} className="shrink-0" />}
-                          <span className="truncate">{temple || 'Devotee'}</span>
-                        </p>
-                      )}
-                    </div>
-                  </button>
-
-                  {/* Quick action — always visible, no need to expand the card */}
-                  {connectionStatuses[profile.uid] === 'connected' ? (
-                    <button
-                      type="button"
-                      onClick={() => handleStartChat(profile.uid)}
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sandal-100 text-brand-700 ring-1 ring-sandal-200 transition hover:bg-sandal-200 active:scale-95 motion-reduce:transform-none"
-                      aria-label="Message"
-                      title="Message"
-                      style={{ minHeight: 0 }}
-                    >
-                      <MessageCircle size={18} />
-                    </button>
-                  ) : connectionStatuses[profile.uid] === 'pending' ? (
-                    <span className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-sandal-100 px-3 text-xs font-semibold text-maroon-700 ring-1 ring-sandal-200">
-                      <Check size={13} /> Sent
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => handleConnect(profile.uid, profile.userName, profile.photoURL)}
-                      className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-brand-600 px-3.5 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-700 active:scale-95 motion-reduce:transform-none"
-                      style={{ minHeight: 0 }}
-                    >
-                      <UserPlus size={14} /> Connect
-                    </button>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => setOpenUid(open ? null : profile.uid)}
-                    className="flex h-9 w-8 shrink-0 items-center justify-center rounded-full text-[#6B5D58] transition-colors hover:bg-sandal-100 hover:text-maroon-800"
-                    aria-label={open ? 'Collapse' : 'Expand'}
-                    style={{ minHeight: 0 }}
-                  >
-                    <ChevronDown size={18} className={`transition-transform duration-300 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} />
-                  </button>
-                </div>
-
-                <div className={`grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
-                  <div className="min-h-0 overflow-hidden">
-                    <div className="mx-3.5 space-y-3 border-t border-sandal-200/70 pb-3.5 pt-3">
-                      <div className="space-y-2 text-[13px] text-maroon-900/70">
-                        {teacher && (
-                          <p className="flex items-start gap-2">
-                            <BookOpen size={15} className="mt-0.5 shrink-0 text-brand-600/80" />
-                            <span className="min-w-0 break-words">
-                              Guided by <span className="font-semibold text-maroon-900">{teacher}</span>
-                            </span>
-                          </p>
-                        )}
-                        {temple && (
-                          <p className="flex items-start gap-2">
-                            <MapPin size={15} className="mt-0.5 shrink-0 text-brand-600/80" />
-                            <span className="min-w-0 break-words">
-                              Connected to <span className="font-semibold text-maroon-900">{temple}</span>
-                            </span>
-                          </p>
-                        )}
-                        {!teacher && !temple && <p className="text-[#6B5D58]">No details shared yet</p>}
-                      </div>
-                      {profile.bio && (
-                        <p className="rounded-xl bg-sandal-50 px-3 py-2 text-[13px] italic leading-relaxed text-maroon-900/65 ring-1 ring-sandal-200/60">“{profile.bio}”</p>
-                      )}
-                      <div className="space-y-2">
-                        {renderConnectionButton(profile)}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedProfile(profile);
-                            setShowProfileModal(true);
-                          }}
-                          className="flex h-10 w-full items-center justify-center rounded-full text-sm font-semibold text-maroon-800 transition-colors hover:bg-sandal-100"
-                          style={{ minHeight: 0 }}
-                        >
-                          View full profile
-                        </button>
-                      </div>
-                    </div>
+              <article key={profile.uid} className="flex flex-col rounded-3xl bg-white p-4 shadow-soft ring-1 ring-sandal-200 transition-shadow duration-200 hover:shadow-card">
+                <div className="flex items-center gap-3.5">
+                  <div className="relative shrink-0 rounded-full bg-gradient-to-br from-brand-200 to-marigold-300 p-[2.5px]">
+                    <Avatar gender={profile.gender} name={profile.userName} className="h-[52px] w-[52px] ring-2 ring-white" textClassName="text-base" />
+                    {seen && profile.isOnline && <span className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full bg-brand-500 ring-2 ring-white" />}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="truncate text-[16px] font-semibold leading-tight text-maroon-900">{profile.userName || 'Member'}</h3>
+                    {seen && (
+                      <p className={`mt-0.5 truncate text-xs ${profile.isOnline ? 'font-semibold text-brand-700' : 'text-[#6B5D58]'}`}>
+                        {profile.isOnline ? 'Online now' : activeLabel(profile.lastSeen)}
+                      </p>
+                    )}
+                    {temple && (
+                      <p className="mt-1 flex min-w-0 items-center gap-1.5 text-[13px] text-maroon-900/75">
+                        <MapPin size={13} className="shrink-0 text-brand-600/80" />
+                        <span className="truncate">{temple}</span>
+                      </p>
+                    )}
+                    {teacher && (
+                      <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[13px] text-maroon-900/75">
+                        <BookOpen size={13} className="shrink-0 text-brand-600/80" />
+                        <span className="truncate">{teacher}</span>
+                      </p>
+                    )}
+                    {!seen && !temple && !teacher && <p className="mt-0.5 text-xs text-[#6B5D58]">Member of the community</p>}
                   </div>
                 </div>
-              </div>
+                {profile.bio && <p className="mt-3 line-clamp-2 text-[13px] italic leading-relaxed text-maroon-900/65">“{profile.bio}”</p>}
+                <div className="mt-auto pt-3.5">{renderConnectionButton(profile)}</div>
+              </article>
             );
           })}
         </div>
       )}
 
-      {selectedProfile && (
-        <UserProfileModal
-          profile={selectedProfile}
-          isOpen={showProfileModal}
-          onClose={() => {
-            setShowProfileModal(false);
-            setSelectedProfile(null);
-          }}
-          showChatButton={connectionStatuses[selectedProfile.uid] === 'connected'}
-          showStatus={connectionStatuses[selectedProfile.uid] === 'connected'}
-          onStartChat={
-            connectionStatuses[selectedProfile.uid] === 'connected'
-              ? () => {
-                  handleStartChat(selectedProfile.uid);
-                  setShowProfileModal(false);
-                }
-              : undefined
-          }
-        />
-      )}
+      <InviteBanner variant="inline" className="mt-8" />
     </div>
   );
 };

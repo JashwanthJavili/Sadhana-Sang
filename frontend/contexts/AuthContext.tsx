@@ -10,17 +10,21 @@ import {
   updateProfile,
 } from 'firebase/auth';
 import { auth, googleProvider, db } from '../services/firebase';
-import { ref, update } from 'firebase/database';
+import { ref, update, get } from 'firebase/database';
 import { setUserOnlineStatus } from '../services/chat';
 import { setGuestMode } from '../services/guest';
+import { isSharedTestEmail, isRegistrationDryRun, testAuthEmail, isTestingAccount } from '../services/testAccounts';
+import { saveOnboardingProfile } from '../services/onboarding';
+import type { OnboardingData } from '../components/OnboardingModal';
 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
   isNewUser: boolean;
   signInWithGoogle: () => Promise<void>;
-  signInWithEmail: (email: string, password: string) => Promise<void>;
-  signUpWithEmail: (name: string, email: string, password: string) => Promise<void>;
+  signInWithEmail: (email: string, password: string, profileName?: string) => Promise<void>;
+  /** Resolves 'dry-run' for the registration test email: nothing is created or stored */
+  signUpWithEmail: (name: string, email: string, password: string, profile?: OnboardingData) => Promise<'created' | 'dry-run'>;
   resetPassword: (email: string) => Promise<void>;
   loginAsGuest: () => void;
   logout: () => Promise<void>;
@@ -58,9 +62,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isNewUser, setIsNewUser] = useState(false);
   const userRef = useRef<User | null>(null);
   userRef.current = user;
+  // While sign-up is saving the new profile, the auth listener must not start the app early
+  const signingUp = useRef(false);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      if (signingUp.current) return;
       // Nobody signed in: open the app straight away as a guest (never signed in to Firebase,
       // so the database rules keep all user data out of reach)
       if (!currentUser) {
@@ -179,28 +186,69 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     keys.forEach((k) => localStorage.removeItem(k));
   };
 
-  const signInWithEmail = async (email: string, password: string) => {
+  /** Testing profiles share one email, so the profile name picks the real sign-in alias */
+  const resolveEmail = (email: string, profileName?: string) => {
+    if (!isSharedTestEmail(email)) return email.trim();
+    const alias = testAuthEmail(profileName || '');
+    if (!alias) throw { code: 'ss/test-name-needed', message: 'Use letters or numbers (a–z, 0–9) in the profile name for a testing account.' };
+    return alias;
+  };
+
+  const signInWithEmail = async (email: string, password: string, profileName?: string) => {
     clearGuestData();
-    const result = await signInWithEmailAndPassword(auth, email.trim(), password);
+    const result = await signInWithEmailAndPassword(auth, resolveEmail(email, profileName), password);
     setIsNewUser(false);
     if (result.user.email) {
       await update(ref(db, `users/${result.user.uid}`), { email: result.user.email });
     }
   };
 
-  const signUpWithEmail = async (name: string, email: string, password: string) => {
+  const signUpWithEmail = async (name: string, email: string, password: string, profile?: OnboardingData) => {
+    // Registration test: walk the whole flow, but create and store nothing
+    if (isRegistrationDryRun(email)) return 'dry-run' as const;
+
     clearGuestData();
-    const result = await createUserWithEmailAndPassword(auth, email.trim(), password);
-    const displayName = name.trim();
-    if (displayName) {
-      await updateProfile(result.user, { displayName });
+    const authEmail = resolveEmail(email, name);
+    signingUp.current = true;
+    try {
+      let created;
+      try {
+        created = await createUserWithEmailAndPassword(auth, authEmail, password);
+      } catch (err: any) {
+        // A testing profile that an admin deleted still has its login: reuse it if it has no profile any more
+        if (err?.code !== 'auth/email-already-in-use' || !isTestingAccount(authEmail)) throw err;
+        created = await signInWithEmailAndPassword(auth, authEmail, password);
+        const existing = await get(ref(db, `users/${created.user.uid}/settings`));
+        if (existing.exists()) {
+          await signOut(auth);
+          throw { code: 'auth/email-already-in-use', message: 'A testing profile with this name already exists.' };
+        }
+      }
+      const displayName = name.trim();
+      if (displayName) await updateProfile(created.user, { displayName });
+      await update(ref(db, `users/${created.user.uid}`), {
+        email: created.user.email || authEmail,
+        displayName,
+        photoURL: '',
+        ...(isTestingAccount(authEmail) ? { isTesting: true } : {}),
+      });
+      if (profile) await saveOnboardingProfile(created.user, { ...profile, userName: displayName || profile.userName }, { askTour: true });
+      setGuestMode(false);
+      setUser(created.user);
+      setIsNewUser(false);
+      setLoading(false);
+      setUserOnlineStatus(created.user.uid, true).catch(() => undefined);
+      return 'created' as const;
+    } finally {
+      signingUp.current = false;
+      // If a later step failed after the account was made, still let the person in (onboarding will finish the profile)
+      const cu = auth.currentUser;
+      if (cu && userRef.current?.uid !== cu.uid) {
+        setGuestMode(false);
+        setUser(cu);
+        setLoading(false);
+      }
     }
-    await update(ref(db, `users/${result.user.uid}`), {
-      email: result.user.email || email.trim(),
-      displayName,
-      photoURL: '',
-    });
-    setIsNewUser(true);
   };
 
   const resetPassword = async (email: string) => {

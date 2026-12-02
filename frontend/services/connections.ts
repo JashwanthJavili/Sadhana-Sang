@@ -20,8 +20,8 @@ export const sendConnectionRequest = async (
       isBlockedBy(toUserId, fromUserId),
       get(ref(database, `users/${fromUserId}/settings/gender`)).then((s) => s.val()).catch(() => null),
     ]);
-    if (blocked) throw new Error('This devotee is not accepting requests.');
-    if (card && !canSendRequestTo(card, fromGender || undefined)) throw new Error('This devotee is not accepting requests right now.');
+    if (blocked) throw new Error('This member is not accepting requests.');
+    if (card && !canSendRequestTo(card, fromGender || undefined)) throw new Error('This member is not accepting requests right now.');
 
     // Check if request already exists
     const existingRequest = await getConnectionStatus(fromUserId, toUserId);

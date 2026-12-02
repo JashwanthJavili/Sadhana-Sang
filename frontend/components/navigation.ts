@@ -72,7 +72,7 @@ export const NAV_GROUPS: NavGroup[] = [
     title: 'Sangha',
     items: [
       { to: '/chats', label: 'Messages', description: 'Your conversations', icon: MessageCircle, tone: 'bg-emerald-50 text-emerald-600', guestAllowed: false },
-      { to: '/community', label: 'Devotees', description: 'Find and connect with devotees', icon: Users, tone: 'bg-indigo-50 text-indigo-600', guestAllowed: false },
+      { to: '/community', label: 'Community', description: 'Find and connect with fellow members', icon: Users, tone: 'bg-indigo-50 text-indigo-600', guestAllowed: false },
       { to: '/questions', label: 'Forum', description: 'Ask and answer spiritual questions', icon: MessagesSquare, tone: 'bg-teal-50 text-teal-600', guestAllowed: false },
       { to: '/connection-requests', label: 'Connection Requests', description: 'Pending requests', icon: UserPlus, tone: 'bg-blue-50 text-blue-600', guestAllowed: false, hidden: true },
     ],

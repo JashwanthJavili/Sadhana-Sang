@@ -4,9 +4,10 @@ import Layout from './components/Layout';
 import Login from './components/Login';
 import OnboardingModal, { OnboardingData } from './components/OnboardingModal';
 import NotificationPrompt, { PushBridge } from './components/NotificationPrompt';
-import { publishProfile } from './services/privacy';
 import GenderSelectionModal from './components/GenderSelectionModal';
-import NamaskarGreeting from './components/NamaskarGreeting';
+import TourPrompt from './components/TourPrompt';
+import Signup from './components/Signup';
+import { saveOnboardingProfile } from './services/onboarding';
 import { startGuide, GUIDE_DONE_EVENT } from './components/AppGuide';
 import GuestPreview, { GuestFeature } from './components/GuestPreview';
 import FeedbackPrompt from './components/FeedbackPrompt';
@@ -17,7 +18,7 @@ import { LanguageProvider } from './contexts/LanguageContext';
 import { UserDataProvider, useUserData } from './contexts/UserDataContext';
 import { ToastProvider } from './contexts/ToastContext';
 import { getSettings, saveSettings, cleanupFakeSeedData } from './services/storage';
-import { createUserProfile, setUserOnlineStatus, getUserProfile, updateUserProfile } from './services/chat';
+import { updateUserProfile } from './services/chat';
 import { ref, get, set } from 'firebase/database';
 import { db } from './services/firebase';
 import { checkForUpdates, markVersionSeen, VERSION_HISTORY } from './utils/version';
@@ -103,7 +104,7 @@ function AppContent() {
   const { loading: dataLoading } = useUserData();
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [showGenderSelection, setShowGenderSelection] = useState(false);
-  const [showFeatureTour, setShowFeatureTour] = useState(false);
+  const [showTourAsk, setShowTourAsk] = useState(false);
   const [showNotifPrompt, setShowNotifPrompt] = useState(false);
   const welcomeAfterGuide = React.useRef(false);
 
@@ -112,10 +113,16 @@ function AppContent() {
     const onDone = () => {
       if (!welcomeAfterGuide.current) return;
       welcomeAfterGuide.current = false;
-      setShowFeatureTour(true);
+      setShowNotifPrompt(true);
     };
+    // The registration dry run asks the tour question without a saved profile
+    const onAskTour = () => setShowTourAsk(true);
     window.addEventListener(GUIDE_DONE_EVENT, onDone);
-    return () => window.removeEventListener(GUIDE_DONE_EVENT, onDone);
+    window.addEventListener('ss:ask-tour', onAskTour);
+    return () => {
+      window.removeEventListener(GUIDE_DONE_EVENT, onDone);
+      window.removeEventListener('ss:ask-tour', onAskTour);
+    };
   }, []);
   const [onboardingUserName, setOnboardingUserName] = useState('');
   const [onboardingPrefill, setOnboardingPrefill] = useState('');
@@ -165,6 +172,10 @@ function AppContent() {
         } else if (settings.isFirstTime) {
           setOnboardingPrefill(settings.userName || user.displayName || '');
           setShowOnboarding(true);
+        } else if (settings.tourAsked === false) {
+          // Created through the sign-up page: ask once whether they want the guided tour
+          setOnboardingUserName(settings.userName || user.displayName || '');
+          setShowTourAsk(true);
         }
 
         // ONCE-PER-DAY CHECK: Check if user should see feedback prompt
@@ -227,61 +238,31 @@ function AppContent() {
   };
 
   const handleOnboardingComplete = async (data: OnboardingData) => {
-    if (user) {
-      const settings = await getSettings(user.uid);
-      const optional = Object.fromEntries(
-        Object.entries({
-          city: data.city,
-          practiceDuration: data.practiceDuration,
-          dailyRoundsGoal: data.dailyRoundsGoal,
-          initiationStatus: data.initiationStatus,
-          referralSource: data.referralSource,
-          referredBy: data.referredBy,
-          seeking: data.seeking,
-          sankalpa: data.sankalpa,
-        }).filter(([, v]) => v !== undefined)
-      );
-      const next = {
-        ...settings,
-        ...optional,
-        userName: data.userName,
-        gender: data.gender,
-        guruName: data.guruName,
-        iskconCenter: data.iskconCenter,
-        // Matajis start with more protective defaults (changeable in Settings)
-        ...(data.gender === 'female' ? { messagingPrivacy: 'connections-only' as const, showLastSeen: false } : {}),
-        language: 'en' as const,
-        isFirstTime: false,
-        tourCompleted: false,
-      };
-      await saveSettings(user.uid, next);
-      publishProfile(user.uid, next, { photoURL: user.photoURL, createdAt: Date.now() }).catch(() => undefined);
+    if (!user) return;
+    await saveOnboardingProfile(user, data, { askTour: false });
+    setShowOnboarding(false);
+    setOnboardingUserName(data.userName);
+    setShowTourAsk(true);
+    window.dispatchEvent(new CustomEvent('userDataUpdated'));
+  };
 
-      // Create user profile for chat system
+  const handleTourAnswer = async (wantsTour: boolean) => {
+    setShowTourAsk(false);
+    const real = user && user.uid !== 'guest';
+    if (real) {
+      // remember the answer so it is never asked again
       try {
-        const existingProfile = await getUserProfile(user.uid);
-        if (!existingProfile) {
-          await createUserProfile(user.uid, {
-            userName: data.userName,
-            guruName: data.guruName,
-            iskconCenter: data.iskconCenter,
-            photoURL: user.photoURL || undefined,
-            gender: data.gender,
-          });
-        }
-      } catch (error) {
-        console.error('Error creating user profile:', error);
+        const settings = await getSettings(user!.uid);
+        await saveSettings(user!.uid, { ...settings, tourAsked: true });
+      } catch (err) {
+        console.warn('Could not save the tour answer:', err);
       }
-
-      setShowOnboarding(false);
-      setOnboardingUserName(data.userName);
-      // Straight into the guide; the welcome card follows when it ends
-      welcomeAfterGuide.current = true;
+    }
+    if (wantsTour) {
+      welcomeAfterGuide.current = !!real;
       setTimeout(startGuide, 400);
-
-      // SMART UPDATE: Trigger context refresh
-      console.log('✅ Onboarding complete - showing feature tour');
-      window.dispatchEvent(new CustomEvent('userDataUpdated'));
+    } else if (real) {
+      setShowNotifPrompt(true);
     }
   };
 
@@ -318,6 +299,7 @@ function AppContent() {
         <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/login" element={<PublicOnlyRoute><Login /></PublicOnlyRoute>} />
+            <Route path="/signup" element={<PublicOnlyRoute><Signup /></PublicOnlyRoute>} />
 
             <Route path="/" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
             <Route path="/planner" element={<PrivateRoute><DailyPlanner /></PrivateRoute>} />
@@ -347,16 +329,9 @@ function AppContent() {
 
       <OnboardingModal isOpen={showOnboarding} onComplete={handleOnboardingComplete} prefillName={onboardingPrefill || user?.displayName || ''} />
       <GenderSelectionModal isOpen={showGenderSelection} onComplete={handleGenderSelection} />
-      <NamaskarGreeting
-        open={showFeatureTour}
-        name={onboardingUserName}
-        onClose={() => {
-          setShowFeatureTour(false);
-          setShowNotifPrompt(true);
-        }}
-      />
+      <TourPrompt open={showTourAsk} name={onboardingUserName} onAnswer={handleTourAnswer} />
       <NotificationPrompt open={showNotifPrompt} onClose={() => setShowNotifPrompt(false)} />
-      {user && <PushBridge suppressAsk={showOnboarding || showFeatureTour || showNotifPrompt || welcomeAfterGuide.current} />}
+      {user && <PushBridge suppressAsk={showOnboarding || showTourAsk || showNotifPrompt || welcomeAfterGuide.current} />}
 
       {/* Feedback Prompt - Shows after 2+ days */}
       {showFeedback && <FeedbackPrompt onClose={() => setShowFeedback(false)} />}

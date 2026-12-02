@@ -299,7 +299,7 @@ const ChatWindow: React.FC = () => {
               )}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[15.5px] font-semibold leading-5 text-maroon-900">{otherUser.userName || 'Devotee'}</span>
+              <span className="block truncate text-[15.5px] font-semibold leading-5 text-maroon-900">{otherUser.userName || 'Member'}</span>
               <span className={`block truncate text-[12px] leading-4 ${isOtherUserTyping ? 'font-medium text-brand-600' : otherUser.isOnline ? 'font-medium text-brand-600' : 'text-[#6B5D58]'}`}>
                 {isOtherUserTyping ? 'typing…' : otherUser.showLastSeen === false ? '\u00a0' : otherUser.isOnline ? 'Online' : 'Offline'}
               </span>
@@ -334,7 +334,7 @@ const ChatWindow: React.FC = () => {
         ) : messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
             <p className="text-base font-semibold text-maroon-900">Say Hare Krishna</p>
-            <p className="mt-1 max-w-[16rem] text-sm leading-relaxed text-[#6B5D58]">Start your chat with {otherUser?.userName || 'this devotee'}</p>
+            <p className="mt-1 max-w-[16rem] text-sm leading-relaxed text-[#6B5D58]">Start your chat with {otherUser?.userName || 'this member'}</p>
           </div>
         ) : (
           <>
@@ -414,7 +414,7 @@ const ChatWindow: React.FC = () => {
                   <svg viewBox="0 0 8 13" aria-hidden="true" className="absolute -left-[7px] bottom-0 h-[13px] w-2 -scale-x-100 text-white">
                     <path d="M0 0v13h8C4.5 12 1.2 8.5 0 0z" fill="currentColor" />
                   </svg>
-                  <span className="sr-only">{otherUser?.userName || 'Devotee'} is typing</span>
+                  <span className="sr-only">{otherUser?.userName || 'Member'} is typing</span>
                   <div className="flex gap-1.5" aria-hidden="true">
                     {[0, 150, 300].map((d) => (
                       <span key={d} className="h-2 w-2 animate-bounce rounded-full bg-brand-400/80 motion-reduce:animate-none" style={{ animationDelay: `${d}ms` }} />
@@ -535,7 +535,7 @@ const ChatWindow: React.FC = () => {
               if (!user) return;
               await blockUser(user.uid, otherUser.uid);
               if (report) await reportUser(user.uid, otherUser.uid, otherUser.userName || '', 'Reported from chat');
-              showToast({ type: 'success', title: `${otherUser.userName || 'Devotee'} is blocked`, message: report ? 'Thank you — the admin will review.' : undefined });
+              showToast({ type: 'success', title: `${otherUser.userName || 'Member'} is blocked`, message: report ? 'Thank you — the admin will review.' : undefined });
               navigate('/chats');
             } catch (error) {
               console.error('Error blocking user:', error);

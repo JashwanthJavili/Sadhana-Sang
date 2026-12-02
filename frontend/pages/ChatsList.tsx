@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import InviteBanner from '../components/InviteBanner';
+import EmptyNote from '../components/EmptyNote';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { Chat } from '../types/chat';
@@ -120,7 +122,8 @@ const ChatsList: React.FC = () => {
 
   return (
     <div className="mx-auto w-full max-w-3xl animate-rise-in motion-reduce:animate-none">
-      {/* Toolbar + search stay pinned under the app header while the list scrolls */}
+      {/* Toolbar + search stay pinned under the app header while the list scrolls (none when there is nothing to search) */}
+      {chats.length > 0 && (
       <div className="sticky top-[calc(4rem+env(safe-area-inset-top))] z-20 -mx-4 bg-stone-50/90 px-4 pb-3 pt-1 backdrop-blur-md sm:top-[calc(72px+env(safe-area-inset-top))] sm:-mx-6 sm:px-6">
         {unreadChats > 0 && (
           <div className="flex gap-1 rounded-xl bg-sandal-200/60 p-1 sm:max-w-[16rem]" role="tablist" aria-label="Filter conversations">
@@ -171,28 +174,29 @@ const ChatsList: React.FC = () => {
         </div>
         )}
       </div>
+      )}
 
       {chats.length === 0 ? (
-        <div className="mt-2 flex flex-col items-center rounded-3xl bg-white px-6 py-14 text-center shadow-soft ring-1 ring-sandal-200">
-          <span className="relative flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-sandal-100 to-sandal-200 text-brand-600">
-            <MessageCircle size={34} strokeWidth={1.6} />
-          </span>
-          <h2 className="mt-5 text-lg font-semibold text-maroon-900">No messages yet</h2>
-          <p className="mt-1.5 max-w-[17rem] text-sm leading-relaxed text-maroon-900/60">
-            Connect with devotees in the community, then start a conversation here.
-          </p>
-          <button onClick={goToCommunity} className="btn-primary mt-6 h-11 px-6">
-            <UserPlus size={17} /> Explore
-          </button>
+        <div className="flex min-h-[calc(100dvh-15rem)] items-center justify-center">
+        <EmptyNote
+          icon={MessageCircle}
+          title="No conversations yet"
+          hint="Connect with someone to start chatting."
+          action={
+            <button onClick={goToCommunity} className="btn-primary h-11 px-6">
+              <UserPlus size={17} /> Find people
+            </button>
+          }
+          className="py-6"
+        />
         </div>
       ) : shown.length === 0 ? (
-        <div className="mt-2 flex flex-col items-center rounded-3xl bg-white px-6 py-12 text-center shadow-soft ring-1 ring-sandal-200">
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-sandal-100 text-[#6B5D58]">
-            {unreadOnly ? <CheckCheck size={24} /> : <Search size={22} />}
-          </span>
-          <p className="mt-4 text-[15px] font-semibold text-maroon-900">{unreadOnly ? 'You are all caught up' : 'No conversation found'}</p>
-          <p className="mt-1 text-sm text-[#6B5D58]">{unreadOnly ? 'There are no unread messages.' : 'Try a different search.'}</p>
-        </div>
+        <EmptyNote
+          icon={unreadOnly ? CheckCheck : Search}
+          title={unreadOnly ? 'You are all caught up' : 'No matching conversations'}
+          hint={unreadOnly ? 'There are no unread messages.' : 'Try a different search.'}
+          className="py-12"
+        />
       ) : (
         <ul className="mt-1 overflow-hidden rounded-3xl bg-white py-1 shadow-soft ring-1 ring-sandal-200">
           {shown.map((chat) => {
@@ -254,6 +258,8 @@ const ChatsList: React.FC = () => {
           })}
         </ul>
       )}
+
+      {chats.length > 0 && <InviteBanner variant="inline" className="mt-8" />}
     </div>
   );
 };

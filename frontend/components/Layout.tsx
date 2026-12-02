@@ -179,9 +179,19 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     [isGuest, isAdmin]
   );
 
-  if (!user || location.pathname === '/login') return <>{children}</>;
+  if (!user || location.pathname === '/login' || location.pathname === '/signup') return <>{children}</>;
+  // focused full-screen pages: no app header, sidebar or bottom bar
+  if (location.pathname.startsWith('/ekadashi/') || location.pathname.startsWith('/festival/'))
+    return (
+      <div className="min-h-screen bg-sandal-200/60">
+        <div className="mx-auto w-full max-w-4xl px-4 pb-10 pt-4 sm:px-6 sm:pt-6" style={{ paddingTop: 'max(1rem, env(safe-area-inset-top))' }}>
+          {children}
+        </div>
+      </div>
+    );
+  if (location.pathname === '/connection-requests') return <div className="min-h-screen bg-sandal-200/60">{children}</div>;
 
-  const plainName = settings?.userName || user.displayName || 'Devotee';
+  const plainName = settings?.userName || user.displayName || 'Member';
   const displayName = plainName;
   const subtitle = isGuest ? 'Guest mode' : known(settings?.iskconCenter) || user.email || '';
   const { title: pageTitle, section: pageSection } = getPageMeta(location.pathname);
@@ -412,23 +422,23 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       <button
         key={to}
         onClick={() => navigate(to)}
-        className={`relative flex flex-col items-center justify-center gap-1 text-[11px] transition-colors duration-200 active:scale-95 ${
-          active ? 'font-semibold text-brand-600' : 'font-medium text-[#7A6A64] hover:text-brand-600'
-        }`}
+        className="relative flex flex-col items-center justify-center gap-1 text-[11px] [-webkit-tap-highlight-color:transparent]"
         style={{ minHeight: 0 }}
         aria-current={active ? 'page' : undefined}
       >
+        {/* thin indicator on the top edge of the selected tab */}
+        <span className={`absolute left-1/2 top-0 h-[3px] -translate-x-1/2 rounded-b-full bg-brand-600 transition-all duration-300 motion-reduce:transition-none ${active ? 'w-8 opacity-100' : 'w-0 opacity-0'}`} />
         <span className="relative">
-          <Icon size={22} strokeWidth={active ? 2.4 : 1.7} fill={active ? 'currentColor' : 'none'} fillOpacity={active ? 0.22 : 0} />
-          {dot && <span className="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-brand-600 ring-2 ring-white" />}
+          <Icon size={23} strokeWidth={active ? 2.2 : 1.6} className={`transition-colors duration-200 ${active ? 'text-brand-700' : 'text-[#8A7B74]'}`} />
+          {dot && <span className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full bg-brand-600 ring-2 ring-white" />}
         </span>
-        {label}
+        <span className={`leading-none transition-colors duration-200 ${active ? 'font-semibold text-brand-800' : 'font-medium text-[#8A7B74]'}`}>{label}</span>
       </button>
     );
   };
 
   return (
-    <div className="min-h-screen bg-sandal-100/70">
+    <div className="min-h-screen bg-sandal-200/60">
       {/* Desktop sidebar */}
       <aside
         className={`fixed inset-y-0 left-0 z-40 hidden border-r border-sandal-200/80 bg-sandal-50 transition-[width] duration-200 lg:block ${
@@ -450,7 +460,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
       <div className={`flex min-h-screen flex-col transition-[padding] duration-200 ${collapsed ? 'lg:pl-[76px]' : 'lg:pl-64'}`}>
         {/* Top bar */}
-        <header style={{ paddingTop: "env(safe-area-inset-top)" }} className={`pinned-bar sticky top-0 z-30 border-b border-sandal-200/70 backdrop-blur-xl ${'bg-sandal-100/80'} ${isChatRoute ? 'hidden' : ''}`}>
+        <header style={{ paddingTop: "env(safe-area-inset-top)" }} className={`pinned-bar sticky top-0 z-30 border-b border-sandal-200/70 backdrop-blur-xl ${'bg-sandal-50/90'} ${isChatRoute ? 'hidden' : ''}`}>
           <div className="flex h-16 items-center gap-2 px-3 sm:h-[72px] sm:px-6 lg:px-8">
             <button onClick={() => setMobileOpen(true)} data-tour="menu" className="header-icon-btn lg:hidden" aria-label="Open menu">
               <Menu size={20} />
@@ -489,8 +499,8 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
               {/* Avatar → account menu on mobile/tablet (desktop uses the sidebar footer) */}
               {isGuest && (
-                <button onClick={() => navigate('/login')} className="btn-soft btn-sm mx-1">
-                  Sign in
+                <button onClick={() => navigate('/signup')} className="btn-soft btn-sm mx-1">
+                  Join free
                 </button>
               )}
               <div className={`relative lg:hidden ${isGuest ? 'hidden' : ''}`} ref={topAccountRef}>
@@ -519,7 +529,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       {/* Mobile bottom bar */}
       {!isChatRoute && (
         <nav
-          className="safe-bottom pinned-bar fixed inset-x-0 bottom-0 z-30 border-t border-sandal-200/80 bg-white lg:hidden"
+          className="safe-bottom pinned-bar fixed inset-x-0 bottom-0 z-30 border-t border-sandal-200 bg-white lg:hidden"
           aria-label="Quick navigation"
         >
           <div className="grid h-16 grid-cols-4">

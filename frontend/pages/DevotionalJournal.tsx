@@ -444,13 +444,13 @@ const DevotionalJournal: React.FC = () => {
           ))}
         </div>
       ) : entries.length === 0 ? (
-        <div className="rounded-3xl bg-white px-6 py-12 text-center shadow-soft ring-1 ring-sandal-200">
+        <div className="px-4 py-12 text-center">
           <h3 className="text-lg font-semibold text-maroon-900">
             {L('No entries yet', 'अभी तक कोई डायरी प्रविष्टि नहीं', 'ఇంకా డైరీ ఎంట్రీలు లేవు')}
           </h3>
           <p className="mx-auto mt-1.5 max-w-sm text-sm text-maroon-900/60">
             {L(
-              'Write a few lines each day about your chanting, reading and feelings.',
+              'Write a few lines each day about your practice and reflections.',
               'अपनी भक्ति यात्रा और आंतरिक भावनाओं को रिकॉर्ड करना शुरू करें',
               'మీ భక్తి ప్రయాణం మరియు అంతర్గత భావాలను రికార్డ్ చేయడం ప్రారంభించండి'
             )}

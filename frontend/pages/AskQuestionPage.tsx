@@ -69,7 +69,7 @@ const AskQuestionPage: React.FC = () => {
         <div className="border-b border-sandal-100 px-5 pb-4 pt-5 sm:px-7">
           <h1 className="text-xl font-semibold text-maroon-900 sm:text-2xl">Ask a question</h1>
           <p className="mt-1 text-sm leading-relaxed text-maroon-900/65">
-            Write your question simply and clearly. Devotees in the community will reply.
+            Write your question simply and clearly. People in the community will reply.
           </p>
         </div>
 

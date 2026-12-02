@@ -89,6 +89,8 @@ export interface UserSettings {
   language: 'en' | 'hi' | 'te';
   isFirstTime: boolean;
   tourCompleted?: boolean;
+  /** false until the "would you like a guided tour?" question has been answered */
+  tourAsked?: boolean;
   // Onboarding extras
   city?: string;
   practiceDuration?: string;

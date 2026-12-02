@@ -1,10 +1,6 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check } from 'lucide-react';
-// @ts-ignore
-import maleAvatar from '../utils/Images/avatar-male.png';
-// @ts-ignore
-import femaleAvatar from '../utils/Images/avatar-female.png';
 
 interface GenderSelectionModalProps {
   isOpen: boolean;
@@ -15,23 +11,17 @@ const GenderSelectionModal: React.FC<GenderSelectionModalProps> = ({ isOpen, onC
   const [gender, setGender] = useState<'male' | 'female' | null>(null);
   if (!isOpen) return null;
 
-  const card = (g: 'male' | 'female', label: string, honorific: string, img: string) => (
+  const card = (g: 'male' | 'female', label: string) => (
     <button
       type="button"
       onClick={() => setGender(g)}
       aria-pressed={gender === g}
-      className={`relative flex flex-col items-center rounded-3xl border-2 px-3 pb-4 pt-5 transition-all duration-200 ${
-        gender === g ? 'border-brand-600 bg-brand-50 shadow-card' : 'border-sandal-200 bg-white hover:border-brand-300'
+      className={`flex h-14 items-center justify-center gap-2 rounded-2xl border-2 text-[15px] font-semibold transition-all duration-200 ${
+        gender === g ? 'border-brand-600 bg-brand-50 text-maroon-900 shadow-card' : 'border-sandal-200 bg-white text-maroon-900/75 hover:border-brand-300'
       }`}
     >
-      <img src={img} alt="" className="h-24 w-24 rounded-full" draggable={false} />
-      <span className="mt-3 text-[15px] font-semibold text-maroon-900">{label}</span>
-      <span className="text-xs text-[#6B5D58]">{honorific}</span>
-      {gender === g && (
-        <span className="absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full bg-brand-600 text-white">
-          <Check size={14} strokeWidth={3} />
-        </span>
-      )}
+      {gender === g && <Check size={16} strokeWidth={3} className="text-brand-600" />}
+      {label}
     </button>
   );
 
@@ -43,15 +33,15 @@ const GenderSelectionModal: React.FC<GenderSelectionModalProps> = ({ isOpen, onC
         {/* Header */}
         <div className="relative overflow-hidden bg-gradient-to-br from-marigold-400 to-brand-500 px-6 pb-7 pt-7">
           <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-white/10" />
-          <h2 className="relative text-2xl font-bold leading-tight text-white">How may we address you?</h2>
-          <p className="relative mt-1 text-sm text-white/70">So we can greet you as Prabhuji or Mataji.</p>
+          <h2 className="relative text-2xl font-bold leading-tight text-white">What is your gender?</h2>
+          <p className="relative mt-1 text-sm text-white/70">This helps us personalise your experience.</p>
         </div>
 
         {/* Body */}
         <div className="px-6 pb-5 pt-5">
           <div className="grid grid-cols-2 gap-3">
-            {card('male', 'Male', 'Prabhuji', maleAvatar)}
-            {card('female', 'Female', 'Mataji', femaleAvatar)}
+            {card('male', 'Male')}
+            {card('female', 'Female')}
           </div>
           <button
             type="button"

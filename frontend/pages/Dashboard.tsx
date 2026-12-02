@@ -12,6 +12,8 @@ import { getAllEntries } from '../services/storage';
 import { DailyEntry } from '../types';
 import { useAuth } from '../contexts/AuthContext';
 import { useUserData } from '../contexts/UserDataContext';
+import InviteBanner from '../components/InviteBanner';
+import GuestJoinBanner from '../components/GuestJoinBanner';
 import { PageLoader } from '../components/LoadingScreen';
 import { localDateKey, shiftDateKey, parseDateKey, daysUntil } from '../utils/date';
 // @ts-ignore
@@ -202,22 +204,22 @@ const Dashboard: React.FC = () => {
   /* ------------------------------- greeting ------------------------------- */
 
   const hour = new Date().getHours();
-  const timeGreeting = hour < 4 ? 'Brahma muhurta' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
-  const nudge =
-    goal && roundsToday >= goal
-      ? 'You reached your japa goal today. All glories to your sadhana!'
-      : hour < 7
-        ? 'The early morning is the best time to chant.'
-        : roundsToday > 0
-          ? goal
-            ? `${remaining} more to reach your goal - keep going.`
-            : 'Lovely chanting today - every round counts.'
-          : hour < 12
-            ? 'Begin your day with the holy names.'
-            : hour < 20
-              ? 'There is still time today to complete your rounds.'
-              : 'End the day peacefully - chant a little before rest.';
-  const name = userSettings?.userName || user?.displayName || 'Devotee';
+  // one short line a day, the same for everyone on a given date
+  const THOUGHTS = [
+    'Do your duty, leave the fruits.',
+    'Lift yourself by your own mind.',
+    'The restless mind can be trained.',
+    'Offer a flower with love.',
+    'Devotion brings lasting peace.',
+    'Even small progress protects.',
+    'Be steady in joy and sorrow.',
+    'Always remember Krishna.',
+    'Faith leads to peace.',
+    'Krishna is the friend of all.',
+  ];
+  const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000);
+  const thought = THOUGHTS[dayOfYear % THOUGHTS.length];
+  const name = userSettings?.userName || user?.displayName || 'Member';
   const dateLabel = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
 
   // wait for everything on the page (incl. the upcoming Ekadashi / festival) before painting
@@ -234,7 +236,7 @@ const Dashboard: React.FC = () => {
   const quickLinks = [
     { to: '/planner', label: 'Planner', icon: <PenLine size={18} /> },
     { to: '/journal', label: 'Journal', icon: <Heart size={18} /> },
-    { to: '/community', label: 'Devotees', icon: <Users size={18} /> },
+    { to: '/community', label: 'Community', icon: <Users size={18} /> },
     { to: '/questions', label: 'Forum', icon: <MessagesSquare size={18} /> },
   ];
 
@@ -243,29 +245,23 @@ const Dashboard: React.FC = () => {
   return (
     <div className="mx-auto w-full max-w-5xl space-y-3 sm:space-y-4">
       {/* 1. Greeting */}
-      <section className="relative animate-rise-in overflow-hidden rounded-3xl bg-gradient-to-br from-amber-50 via-white to-sandal-50 text-maroon-900 shadow-soft ring-1 ring-sandal-200">
+      <section className="relative animate-rise-in overflow-hidden rounded-3xl bg-gradient-to-br from-brand-50 via-white to-sandal-100 text-maroon-900 shadow-soft ring-1 ring-sandal-200">
         <img
           src={heroImage}
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 h-full w-[50%] object-cover object-[45%_20%] opacity-80 [mask-image:linear-gradient(to_right,transparent,black_70%)] sm:w-[42%] sm:opacity-100"
+          className="pointer-events-none absolute inset-y-0 right-0 h-full w-[42%] object-cover object-[45%_20%] opacity-90 [mask-image:linear-gradient(to_right,transparent,black_65%)] sm:w-[36%] sm:opacity-100"
         />
-        <div className="relative p-4 sm:p-6">
-          <div className="max-w-[62%] sm:max-w-md">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brand-600">{dateLabel}</p>
-            <h1 className="mt-1.5 break-words text-2xl font-semibold leading-tight sm:text-[28px]">
-              {timeGreeting}, {name}
-            </h1>
-            <p className="mt-2 text-sm leading-relaxed text-maroon-900/65">{nudge}</p>
+        <div className="relative flex min-h-[128px] items-center px-5 py-5 sm:min-h-[144px] sm:px-7">
+          <div className="min-w-0 max-w-[66%] sm:max-w-md">
+            <p className="text-[13px] font-semibold tracking-wide text-brand-600">Welcome back</p>
+            <h1 className="mt-0.5 truncate text-xl font-semibold leading-tight sm:text-2xl">{name}</h1>
+            <p className="mt-1.5 truncate text-[13.5px] text-maroon-900/70">{thought}</p>
           </div>
-          <button
-            onClick={() => navigate('/planner')}
-            className="btn-primary mt-3 h-10 rounded-xl px-5 transition active:scale-[0.98]"
-          >
-            <PenLine size={16} /> Log today's sadhana
-          </button>
         </div>
       </section>
+
+      <GuestJoinBanner className="animate-rise-in" />
 
       {/* 2. Today's japa — compact */}
       <section className="animate-rise-in rounded-3xl bg-white p-3.5 shadow-soft ring-1 ring-sandal-200 sm:p-4">
@@ -358,12 +354,13 @@ const Dashboard: React.FC = () => {
         </Link>
       ) : (
         <p className="animate-rise-in rounded-2xl bg-sandal-50 px-4 py-3 text-sm text-[#6B5D58] ring-1 ring-sandal-200">
-          No upcoming dates yet.
+          No upcoming festivals or Ekadashi right now.
         </p>
       )}
 
       {/* 4. Quick actions */}
-      <section className="animate-rise-in grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <h2 className="animate-rise-in px-1 pt-2 text-[15px] font-semibold text-maroon-900">Explore more</h2>
+      <section className="animate-rise-in -mt-1 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {quickLinks.map((q) => (
           <Link
             key={q.to}
@@ -376,6 +373,8 @@ const Dashboard: React.FC = () => {
           </Link>
         ))}
       </section>
+
+      <InviteBanner className="animate-rise-in" />
     </div>
   );
 };

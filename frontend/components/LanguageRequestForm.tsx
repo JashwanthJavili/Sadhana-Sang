@@ -22,7 +22,7 @@ const LanguageRequestForm: React.FC<{ existing: string[]; onClose: () => void }>
     if (existing.some((x) => x.toLowerCase() === clean.toLowerCase())) return showError('This language is already available');
     setBusy(true);
     try {
-      await submitLanguageRequest(clean, { id: user.uid, name: user.displayName || 'Devotee', email: user.email || '' });
+      await submitLanguageRequest(clean, { id: user.uid, name: user.displayName || 'Member', email: user.email || '' });
       showSuccess('Request sent', 'It will appear after an admin approves it.');
       onClose();
     } catch (err) {

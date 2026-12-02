@@ -28,6 +28,7 @@ import {
   Ban,
   HeartHandshake,
   CalendarDays,
+  Share2,
 } from 'lucide-react';
 import { SEEKING, REFERRAL_SOURCES } from '../components/OnboardingModal';
 import { listenBlocked, unblockUser, unpublishProfile, getPublicProfile } from '../services/privacy';
@@ -38,6 +39,7 @@ import { useUserData } from '../contexts/UserDataContext';
 import { clearAllChats } from '../scripts/clearAllChats';
 import { useConfirm } from '../components/ConfirmDialog';
 import { useToast } from '../contexts/ToastContext';
+import { shareInvite } from '../services/invite';
 import { updateUserProfile } from '../services/chat';
 import { ref, remove, get } from 'firebase/database';
 import { db, auth } from '../services/firebase';
@@ -368,7 +370,7 @@ const Settings: React.FC = () => {
   useEffect(() => {
     if (!user || isGuest) return;
     return listenBlocked(user.uid, async (ids) => {
-      const named = await Promise.all(ids.map(async (uid) => ({ uid, name: (await getPublicProfile(uid))?.userName || 'Devotee' })));
+      const named = await Promise.all(ids.map(async (uid) => ({ uid, name: (await getPublicProfile(uid))?.userName || 'Member' })));
       setBlocked(named);
     });
   }, [user, isGuest]);
@@ -385,7 +387,7 @@ const Settings: React.FC = () => {
     if (editedSettings && user) {
       const ok = await ask({
         title: 'Save your profile?',
-        message: 'Other devotees will see your new name, guide and temple.',
+        message: 'Other people will see your new name, guide and temple.',
         confirmLabel: 'Save',
       });
       if (!ok) return;
@@ -649,7 +651,7 @@ const Settings: React.FC = () => {
     );
   }
 
-  const displayName = settings.userName || user?.displayName || 'Devotee';
+  const displayName = settings.userName || user?.displayName || 'Member';
   const guide = known(settings.guruName);
   const temple = known(settings.iskconCenter);
 
@@ -658,10 +660,13 @@ const Settings: React.FC = () => {
       {/* Profile card */}
       {isGuest && (
         <section className="rounded-3xl bg-white p-5 text-center shadow-soft ring-1 ring-sandal-200">
-          <p className="text-base font-semibold text-maroon-900">Sign in to keep your practice</p>
-          <p className="mx-auto mt-1 max-w-xs text-sm text-maroon-900/60">Save your journal, chant counts and connect with devotees.</p>
-          <button type="button" onClick={() => navigate('/login')} className="btn-primary mt-4 w-full sm:w-auto sm:px-10">
-            Sign in
+          <p className="text-base font-semibold text-maroon-900">Keep your practice safe</p>
+          <p className="mx-auto mt-1 max-w-xs text-sm text-maroon-900/60">Create a free account to save your rounds, plans and journal, and join the community.</p>
+          <button type="button" onClick={() => navigate('/signup')} className="btn-primary mt-4 w-full sm:w-auto sm:px-10">
+            Create free account
+          </button>
+          <button type="button" onClick={() => navigate('/login')} className="mt-3 block w-full text-sm font-semibold text-brand-700" style={{ minHeight: 0 }}>
+            I already have an account
           </button>
         </section>
       )}
@@ -714,7 +719,7 @@ const Settings: React.FC = () => {
                 <Avatar gender={editedSettings?.gender ?? settings?.gender} name={editedSettings?.userName || displayName} className="h-12 w-12 shrink-0" />
                 <div className="min-w-0">
                   <h3 className="text-lg font-semibold text-maroon-900">Edit profile</h3>
-                  <p className="text-xs text-[#6B5D58]">This is how other devotees see you.</p>
+                  <p className="text-xs text-[#6B5D58]">This is how other people see you.</p>
                 </div>
               </div>
 
@@ -763,7 +768,7 @@ const Settings: React.FC = () => {
                             active ? 'border-brand-400 bg-brand-50 text-brand-800' : 'border-sandal-300 bg-white text-maroon-900/70 hover:bg-sandal-50'
                           }`}
                         >
-                          {g === 'male' ? 'Prabhuji' : 'Mataji'}
+                          {g === 'male' ? 'Male' : 'Female'}
                         </button>
                       );
                     })}
@@ -857,15 +862,15 @@ const Settings: React.FC = () => {
           {settings.gender === 'female' && (
             <p className="flex items-start gap-2 bg-brand-50/70 px-4 py-3 text-xs leading-relaxed text-brand-900/80">
               <ShieldAlert size={15} className="mt-0.5 shrink-0 text-brand-600" />
-              Mataji, your journal, sadhana and email are never visible to anyone. Below you choose what devotees can see and who can reach you.
+              Your journal, sadhana and email are never visible to anyone. Below you choose what other people can see and who can reach you.
             </p>
           )}
-          <ChoiceRow icon={Eye} label="Who can find my profile" helper="Devotees outside this group cannot see you in the community">
+          <ChoiceRow icon={Eye} label="Who can find my profile" helper="People outside this group cannot see you in the community">
             <Segmented
               value={privacy.profileVisibility}
               options={[
-                ['everyone', 'All devotees'],
-                ['same-gender', settings.gender === 'female' ? 'Only Matajis' : 'Only Prabhujis'],
+                ['everyone', 'Everyone'],
+                ['same-gender', settings.gender === 'female' ? 'Only women' : 'Only men'],
               ]}
               onChange={(v) => setPrivacy({ ...privacy, profileVisibility: v as PrivacyState['profileVisibility'] })}
             />
@@ -875,7 +880,7 @@ const Settings: React.FC = () => {
               value={privacy.requestsFrom}
               options={[
                 ['everyone', 'Everyone'],
-                ['same-gender', settings.gender === 'female' ? 'Matajis' : 'Prabhujis'],
+                ['same-gender', settings.gender === 'female' ? 'Women only' : 'Men only'],
                 ['nobody', 'No one'],
               ]}
               onChange={(v) => setPrivacy({ ...privacy, requestsFrom: v as PrivacyState['requestsFrom'] })}
@@ -884,13 +889,13 @@ const Settings: React.FC = () => {
           <Row
             icon={UserRound}
             label="Show spiritual guide"
-            helper="Let other devotees see your guide"
+            helper="Let other people see your guide"
             right={<Toggle label="Show spiritual guide" checked={privacy.showGuruName} onChange={(v) => setPrivacy({ ...privacy, showGuruName: v })} />}
           />
           <Row
             icon={Building2}
             label="Show temple"
-            helper="Let other devotees see your temple"
+            helper="Let other people see your temple"
             right={<Toggle label="Show temple" checked={privacy.showIskconCenter} onChange={(v) => setPrivacy({ ...privacy, showIskconCenter: v })} />}
           />
           <Row
@@ -957,7 +962,7 @@ const Settings: React.FC = () => {
       )}
 
       {!isGuest && blocked.length > 0 && (
-        <Section title="Blocked devotees">
+        <Section title="Blocked people">
           {blocked.map((b) => (
             <Row
               key={b.uid}
@@ -985,6 +990,7 @@ const Settings: React.FC = () => {
           right={checkingUpdate ? <RefreshCw size={16} className="shrink-0 animate-spin text-[#6B5D58]" /> : undefined}
         />
         <Row icon={Compass} label="App guide" helper="A quick walk through the menu" onClick={startGuide} />
+        {!isGuest && <Row icon={Share2} label="Invite a friend" helper="Share Sadhana Sang with someone you know" onClick={() => shareInvite(user?.uid, { showSuccess, showError })} />}
         <Row icon={Mail} label="Contact and feedback" helper="Questions, ideas or privacy requests" href={`mailto:${CONTACT_EMAIL}`} />
       </Section>
 

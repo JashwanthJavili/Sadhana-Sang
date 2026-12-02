@@ -55,7 +55,7 @@ const NotificationPrompt: React.FC<{ open: boolean; onClose: () => void }> = ({ 
 
   const iosInstall = state === 'ios-needs-install';
   const rows = [
-    { Icon: MessageCircle, text: 'When a devotee messages you' },
+    { Icon: MessageCircle, text: 'When someone messages you' },
     { Icon: UserPlus, text: 'When someone wants to connect' },
     { Icon: CalendarDays, text: 'A day before festivals and Ekadashi' },
   ];
@@ -149,7 +149,7 @@ export const PushBridge: React.FC<{ suppressAsk: boolean }> = ({ suppressAsk }) 
         if (!document.hidden && window.location.hash === `#/chat/${c.id}`) return;
         if (!document.hidden) return; // visible app: the in-app badge is enough
         const other = c.participants.find((p) => p !== uid) || '';
-        const name = c.participantDetails?.[other]?.userName || 'A devotee';
+        const name = c.participantDetails?.[other]?.userName || 'A member';
         showLocalNotification(name, 'Sent you a message 🙏', `/#/chat/${c.id}`, `chat-${c.id}`).catch(() => undefined);
       });
       first = false;
@@ -158,7 +158,7 @@ export const PushBridge: React.FC<{ suppressAsk: boolean }> = ({ suppressAsk }) 
     const offReq = onChildAdded(query(ref(db, `userNotifications/${uid}`), orderByChild('timestamp'), startAt(since)), (snap) => {
       const n = snap.val();
       if (!n || n.type !== 'connection_request' || getPushState() !== 'granted' || !document.hidden) return;
-      showLocalNotification('New connection request', `${n.fromUserName || 'A devotee'} wants to connect with you`, '/#/connection-requests', `request-${n.requestId || snap.key}`).catch(() => undefined);
+      showLocalNotification('New connection request', `${n.fromUserName || 'A member'} wants to connect with you`, '/#/connection-requests', `request-${n.requestId || snap.key}`).catch(() => undefined);
     });
     return () => {
       offChats();

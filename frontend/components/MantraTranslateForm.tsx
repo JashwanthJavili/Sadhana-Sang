@@ -46,7 +46,7 @@ const MantraTranslateForm: React.FC<Props> = ({ sloka, lang, langName, onClose }
         purport: '',
         reference: `translation:${lang}:${sloka.id}`,
         requesterId: user.uid,
-        requesterName: user.displayName || 'Devotee',
+        requesterName: user.displayName || 'Member',
         requesterEmail: user.email || '',
       });
       showSuccess('Thank you', 'Your version will be shown after it is checked.');

@@ -4,10 +4,10 @@ import { useNavigate } from 'react-router-dom';
 export type GuestFeature = 'devotees' | 'messages' | 'answers' | 'ask' | 'journal' | 'requests';
 
 const COPY: Record<GuestFeature, { title: string; text: string }> = {
-  devotees: { title: 'Meet devotees on the same path', text: 'Sign in to find devotees, see their profiles and connect with them.' },
-  messages: { title: 'Your conversations live here', text: 'Sign in to chat privately with devotees you are connected to.' },
-  answers: { title: 'Read the answers', text: 'Sign in to read what devotees have shared and add your own answer.' },
-  ask: { title: 'Ask the community', text: 'Sign in to ask a question and get answers from devotees.' },
+  devotees: { title: 'Meet people on the same path', text: 'Join to find people, see their profiles and connect with them.' },
+  messages: { title: 'Your conversations live here', text: 'Join to chat privately with people you are connected to.' },
+  answers: { title: 'Read the answers', text: 'Join to read what people have shared and add your own answer.' },
+  ask: { title: 'Ask the community', text: 'Join to ask a question and get answers from people.' },
   journal: { title: 'Your private journal', text: 'Sign in to keep reflections that are saved safely and visible only to you.' },
   requests: { title: 'Connection requests', text: 'Sign in to see who would like to connect with you.' },
 };
@@ -59,13 +59,18 @@ const GuestPreview: React.FC<{ feature: GuestFeature }> = ({ feature }) => {
           <p className="mt-1.5 text-sm leading-relaxed text-maroon-900/65">{text}</p>
           <button
             type="button"
-            onClick={() => navigate('/login')}
+            onClick={() => navigate('/signup')}
             className="mt-5 h-12 w-full rounded-2xl text-[15px] font-semibold text-white shadow-md transition active:scale-[0.99]"
             style={{ background: 'linear-gradient(90deg, #8C5D3A 0%, #6E482D 100%)', minHeight: 0 }}
           >
-            Sign in to explore
+            Create free account
           </button>
-          <p className="mt-3 text-xs text-[#6B5D58]">Free, and takes less than a minute.</p>
+          <p className="mt-3 text-sm text-[#6B5D58]">
+            Already a member?{' '}
+            <button type="button" onClick={() => navigate('/login')} className="font-semibold text-brand-700 underline-offset-4 hover:underline" style={{ minHeight: 0 }}>
+              Sign in
+            </button>
+          </p>
         </div>
       </div>
     </div>

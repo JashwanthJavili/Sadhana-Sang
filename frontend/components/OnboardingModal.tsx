@@ -1,10 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
-// @ts-ignore
-import maleAvatar from '../utils/Images/avatar-male.png';
-// @ts-ignore
-import femaleAvatar from '../utils/Images/avatar-female.png';
 
 export interface OnboardingData {
   userName: string;
@@ -30,12 +26,12 @@ interface OnboardingModalProps {
 const TOTAL = 5;
 
 const DURATIONS = ['Just starting', 'Less than 1 year', '1–5 years', 'More than 5 years'];
-export const REFERRAL_SOURCES = ['A devotee', 'My temple', 'A friend or family', 'Social media', 'Found it myself'];
+export const REFERRAL_SOURCES = ['Another member', 'My temple', 'A friend or family', 'Social media', 'Found it myself'];
 export const SEEKING = [
   'Steady daily chanting',
   'More discipline in my day',
   'Peace of mind',
-  'Good devotee association',
+  'Good member association',
   'Deeper study of scripture',
   'Becoming a more responsible person',
   'Serving others with love',
@@ -118,7 +114,7 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onComplete, p
 
   const titles = [
     'What should we call you?',
-    'How may we address you?',
+    'What is your gender?',
     'Who is your spiritual guide?',
     'Are you connected to a temple?',
     'How long have you been practising?',
@@ -142,25 +138,7 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onComplete, p
     </button>
   );
 
-  const genderCard = (g: 'male' | 'female', label: string, honorific: string, img: string) => (
-    <button
-      type="button"
-      onClick={() => setGender(g)}
-      aria-pressed={gender === g}
-      className={`relative flex flex-col items-center rounded-3xl border-2 px-3 pb-4 pt-5 transition-all duration-200 ${
-        gender === g ? 'border-[#8C5D3A] bg-[#FDF8F2] shadow-card' : 'border-sandal-200 bg-white hover:border-[#D6A878]'
-      }`}
-    >
-      <img src={img} alt="" className="h-24 w-24 rounded-full" draggable={false} />
-      <span className="mt-3 text-[15px] font-semibold text-maroon-900">{label}</span>
-      <span className="text-xs text-[#6B5D58]">{honorific}</span>
-      {gender === g && (
-        <span className="absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full text-white" style={{ background: GOLD_DARK }}>
-          <Check size={14} strokeWidth={3} />
-        </span>
-      )}
-    </button>
-  );
+  const genderCard = (g: 'male' | 'female', label: string) => pill(label, gender === g, () => setGender(g));
 
   return createPortal(
     <div className="fixed inset-0 z-[150] flex items-start justify-center overflow-y-auto p-5 pt-[5dvh]" style={{ paddingBottom: kb + 20 }} role="dialog" aria-modal="true" aria-label="Set up your profile">
@@ -203,9 +181,9 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onComplete, p
               />
             )}
             {step === 2 && (
-              <div className="grid grid-cols-2 gap-3">
-                {genderCard('male', 'Male', 'Prabhuji', maleAvatar)}
-                {genderCard('female', 'Female', 'Mataji', femaleAvatar)}
+              <div className="grid gap-2.5">
+                {genderCard('male', 'Male')}
+                {genderCard('female', 'Female')}
               </div>
             )}
             {step === 3 && (

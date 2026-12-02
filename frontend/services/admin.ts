@@ -1,5 +1,6 @@
 import { ref, remove, get, set, update } from 'firebase/database';
 import { database, auth } from './firebase';
+import { isTestingAccount } from './testAccounts';
 
 /**
  * Admin email - only this user has admin privileges
@@ -135,6 +136,48 @@ export const getAllAdmins = async () => {
  * - Chat messages (where user is participant)
  * - Questions and answers posted by user
  */
+/** Everything a member leaves around the app, so a deleted person disappears from Explore and every list */
+const purgeMemberFootprint = async (userId: string) => {
+  const quiet = (p: string) => remove(ref(database, p)).catch(() => undefined);
+  // public directory cards
+  await Promise.all([`publicProfiles/${userId}`, `circleProfiles/male/${userId}`, `circleProfiles/female/${userId}`].map(quiet));
+  // connections (both directions)
+  try {
+    const mine = await get(ref(database, `connections/${userId}`));
+    const others: string[] = mine.exists() ? Object.keys(mine.val()) : [];
+    await Promise.all(others.map((o) => quiet(`connections/${o}/${userId}`)));
+  } catch { /* nothing to clean */ }
+  await Promise.all([`connections/${userId}`, `userChats/${userId}`, `userNotifications/${userId}`, `blocks/${userId}`, `pushSubscribers/${userId}`].map(quiet));
+  // pending and sent requests
+  try {
+    const reqs = await get(ref(database, 'connectionRequests'));
+    const jobs: Promise<void>[] = [];
+    reqs.forEach((r) => {
+      const v = r.val();
+      if (v?.fromUserId === userId || v?.toUserId === userId) jobs.push(quiet(`connectionRequests/${r.key}`));
+    });
+    await Promise.all(jobs);
+  } catch { /* nothing to clean */ }
+};
+
+/** Directory cards whose account no longer exists (left behind by earlier deletions) */
+const sweepOrphanCards = async (liveIds: Set<string>) => {
+  if (liveIds.size === 0) return;
+  const paths = ['publicProfiles', 'circleProfiles/male', 'circleProfiles/female'];
+  await Promise.all(
+    paths.map(async (p) => {
+      try {
+        const snap = await get(ref(database, p));
+        const jobs: Promise<void>[] = [];
+        snap.forEach((c) => {
+          if (c.key && !liveIds.has(c.key)) jobs.push(remove(ref(database, `${p}/${c.key}`)).catch(() => undefined));
+        });
+        await Promise.all(jobs);
+      } catch { /* not readable: skip */ }
+    })
+  );
+};
+
 /**
  * SUPER ADMIN ONLY: Delete a user permanently
  */
@@ -159,11 +202,18 @@ export const deleteUserPermanently = async (userId: string): Promise<void> => {
     
     const userData = userSnapshot.val();
     const userName = userData.userName || userData.settings?.userName || 'Unknown User';
+
+    // Real devotees are never deleted from here: only testing accounts
+    const userEmail = userData.email || userData.settings?.email || '';
+    if (!isTestingAccount(userEmail) && !userData.isTesting) {
+      throw new Error('Only testing accounts can be deleted. Real accounts are protected.');
+    }
     
     console.log(`Deleting user: ${userName} (${userId})`);
     
     // Delete user data
     await remove(userRef);
+    await purgeMemberFootprint(userId);
     
     // Delete chats where user is a participant
     const chatsRef = ref(database, 'chats');
@@ -227,14 +277,25 @@ export const deleteUserPermanently = async (userId: string): Promise<void> => {
  * ADMIN ONLY: Get all users with their basic info
  */
 export const getAllUsersAdmin = async () => {
-  verifyAdminAccess();
+  await verifyAdminAccess();
   
   const usersRef = ref(database, 'users');
   const snapshot = await get(usersRef);
   
   if (!snapshot.exists()) return [];
-  
+
+  // remove stale directory cards of people deleted earlier (runs quietly in the background)
+  const liveIds = new Set<string>();
+  snapshot.forEach((c) => { if (c.key) liveIds.add(c.key); });
+  sweepOrphanCards(liveIds);
+
   const users: any[] = [];
+  // how many people joined through each member's invite link
+  const invites: Record<string, number> = {};
+  snapshot.forEach((c) => {
+    const by = c.val()?.settings?.referredBy;
+    if (by) invites[by] = (invites[by] || 0) + 1;
+  });
   snapshot.forEach((childSnapshot) => {
     const userData = childSnapshot.val();
     const feedbackData = userData.feedback || null;
@@ -252,6 +313,9 @@ export const getAllUsersAdmin = async () => {
       joinedDate: userData.usage?.firstLogin || userData.joinedDate || Date.now(),
       lastActive: userData.usage?.lastActive || userData.lastSeen || 0,
       loginCount: userData.usage?.loginCount || 0,
+      referredBy: userData.settings?.referredBy || null,
+      invitesJoined: invites[childSnapshot.key as string] || 0,
+      isTesting: !!userData.isTesting || isTestingAccount(userEmail),
       feedbackRating: feedbackData?.rating || null,
       feedbackTimestamp: feedbackData?.timestamp || null
     });

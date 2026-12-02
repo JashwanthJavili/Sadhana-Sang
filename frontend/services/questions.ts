@@ -67,7 +67,7 @@ export const createQuestion = async (
 const fromPublic = (id: string, q: any): Question => ({
   id,
   userId: '',
-  userName: q.guestName || 'A devotee',
+  userName: q.guestName || 'A member',
   title: q.title || '',
   content: q.content || '',
   category: q.category || 'general',

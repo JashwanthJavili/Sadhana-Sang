@@ -348,7 +348,7 @@ export const reviewSlokaRequest = async (
           title: request.title,
           mantra: request.sanskrit,
           meaning: request.translation || '',
-          lines: 0, // keep the lines and gaps exactly as the devotee typed them
+          lines: 0, // keep the lines and gaps exactly as the member typed them
           addedBy: request.requesterId,
           addedByName: request.requesterName,
           timestamp: Date.now(),

@@ -15,7 +15,7 @@ interface AvatarProps {
 }
 
 const getInitials = (name?: string | null) =>
-  (name || 'Devotee')
+  (name || 'Member')
     .split(' ')
     .filter(Boolean)
     .slice(0, 2)
@@ -32,7 +32,7 @@ const Avatar: React.FC<AvatarProps> = ({ name, gender, className = 'h-10 w-10', 
     return (
       <img
         src={gender === 'female' ? femaleAvatar : maleAvatar}
-        alt={name || 'Devotee'}
+        alt={name || 'Member'}
         loading="lazy"
         draggable={false}
         className={`${className} shrink-0 rounded-full bg-amber-50 object-cover`}
@@ -42,7 +42,7 @@ const Avatar: React.FC<AvatarProps> = ({ name, gender, className = 'h-10 w-10', 
   return (
     <span
       className={`${className} ${textClassName} flex shrink-0 select-none items-center justify-center rounded-full bg-gradient-to-br from-marigold-400 to-brand-600 font-semibold text-white`}
-      aria-label={name || 'Devotee'}
+      aria-label={name || 'Member'}
     >
       {getInitials(name)}
     </span>
