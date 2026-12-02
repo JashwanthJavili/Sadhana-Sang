@@ -413,13 +413,13 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         key={to}
         onClick={() => navigate(to)}
         className={`relative flex flex-col items-center justify-center gap-1 text-[11px] transition-colors duration-200 active:scale-95 ${
-          active ? 'font-semibold text-maroon-900' : 'font-medium text-[#7A6A64] hover:text-maroon-900'
+          active ? 'font-semibold text-brand-600' : 'font-medium text-[#7A6A64] hover:text-brand-600'
         }`}
         style={{ minHeight: 0 }}
         aria-current={active ? 'page' : undefined}
       >
         <span className="relative">
-          <Icon size={22} strokeWidth={active ? 2.4 : 1.7} fill={active ? 'currentColor' : 'none'} fillOpacity={active ? 0.16 : 0} />
+          <Icon size={22} strokeWidth={active ? 2.4 : 1.7} fill={active ? 'currentColor' : 'none'} fillOpacity={active ? 0.22 : 0} />
           {dot && <span className="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-brand-600 ring-2 ring-white" />}
         </span>
         {label}
