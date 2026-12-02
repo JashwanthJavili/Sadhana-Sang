@@ -61,8 +61,6 @@ interface Sloka {
 
 const t = i18n.getFixedT('en'); // the page is in English; only the mantras change language
 
-const TILE_TINTS = ['bg-saffron-50 text-saffron-600'];
-
 const fieldCls =
   'block h-11 w-full rounded-xl border border-sandal-300 bg-white px-3.5 text-sm text-maroon-900 placeholder:text-[#7A6A64] focus:border-saffron-500 focus:outline-none focus:ring-1 focus:ring-saffron-500/60';
 
@@ -563,9 +561,6 @@ const SlokasLibrary: React.FC = () => {
                 className="group flex w-full items-center gap-3 rounded-2xl bg-white px-4 py-3.5 text-left shadow-soft ring-1 ring-sandal-200 transition-all duration-200 hover:-translate-y-px hover:shadow-card hover:ring-saffron-200 active:scale-[0.99] active:bg-saffron-50"
                 style={{ minHeight: 0 }}
               >
-                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${TILE_TINTS[i % TILE_TINTS.length]}`} aria-hidden="true">
-                  <BookHeart size={18} />
-                </span>
                 <span className="min-w-0 flex-1 break-words text-[15px] font-semibold leading-snug text-maroon-900 [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] overflow-hidden">{s.title}</span>
                 <ChevronRight size={18} className="shrink-0 text-maroon-900/30 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-saffron-600" />
               </button>
